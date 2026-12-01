@@ -41,7 +41,7 @@ export const PROFILE_STAGES: Record<ProfileLevel, {
     name: 'Defender',
     canary: CanaryLevel1,
     description: 'Your membership is being challenged. Show members that your Proof of Ink still exists.',
-    actions: ['proof', 'vote', 'payouts']
+    actions: ['proof', 'vote', 'vouch', 'payouts']
   }
 }
 

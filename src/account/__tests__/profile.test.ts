@@ -27,7 +27,7 @@ it.each<[ProfileLevel, ProfileAction[]]>([
   ['bidder', ['unbid']],
   ['candidate', ['proof', 'claim']],
   ['cyborg', ['vote', 'defenderVote', 'vouch', 'payouts']],
-  ['defender', ['proof', 'vote', 'payouts']]
+  ['defender', ['proof', 'vote', 'vouch', 'payouts']]
 ])('enables only actions belonging to the current %s stage', (level, allowed) => {
   for (const action of actions) {
     expect(canUseProfileAction(action, level, state(level))).toBe(allowed.includes(action))
