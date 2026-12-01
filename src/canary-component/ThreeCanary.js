@@ -14,6 +14,7 @@ const ThreeCanary = (props) => {
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
 
   const config = props.config ? props.config : defaultConfig["canary"]
+  const showPoints = Array.isArray(props.nodes) && props.nodes.length > 0
 
   return (
     <Canvas shadows dpr={[1, 2]} performance={{ min: 0.1 }}>
@@ -41,12 +42,14 @@ const ThreeCanary = (props) => {
           meshScale={config.meshScale}
           model={config.model}
         />
-        <Points
-          objectUrl={props.objectUrl}
-          nodesData={props.nodes}
-          onNodeClick={props.onNodeClick}
-          config={config}
-        />
+        {showPoints ? (
+          <Points
+            objectUrl={props.objectUrl}
+            nodesData={props.nodes}
+            onNodeClick={props.onNodeClick}
+            config={config}
+          />
+        ) : null}
         <Particles count={isMobile ? 50 : 200} />
 
         <EffectComposer multisampling={16}>

@@ -210,17 +210,26 @@ const Model = (props) => {
     scene.traverse((obj) => {
       obj.type === "Mesh" && (obj.receiveShadow = obj.castShadow = true)
     })
-    // 0.8 0.2
-    const material = materials[props.model.material]
-    Object.assign(material, {
-      wireframe: true,
-      metalness: props.model.metalness,
-      roughness: Math.min(props.model.roughness ?? props.model.moughness ?? 0.5, 1),
-      opacity: props.model.opacity,
-      color: new THREE.Color(brandPalette[props.model.color]),
-    })
-    material.needsUpdate = true
-  }, [scene, nodes, materials])
+    // CLI / trimesh exports may not keep the original material name — style every mesh material.
+    const materialNames = Object.keys(materials || {})
+    const preferred = props.model.material
+    const targets =
+      preferred && materials[preferred]
+        ? [materials[preferred]]
+        : materialNames.map((name) => materials[name]).filter(Boolean)
+
+    for (const material of targets) {
+      Object.assign(material, {
+        wireframe: true,
+        metalness: props.model.metalness ?? 0.8,
+        roughness: Math.min(props.model.roughness ?? props.model.moughness ?? 0.2, 1),
+        opacity: props.model.opacity ?? 1,
+        color: new THREE.Color(brandPalette[props.model.color] || brandPalette.white),
+        side: THREE.FrontSide,
+      })
+      material.needsUpdate = true
+    }
+  }, [scene, nodes, materials, props.model, props.meshScale])
 
   return <primitive object={scene} {...props} />
 }
@@ -236,8 +245,9 @@ const Lights = ({ config }) => {
   const lightL = useRef(null)
   const lightR = useRef(null)
   const lightF = useRef(null)
-
   useFrame((state) => {
+    if (!groupL.current || !groupR.current || !front.current) return
+
     const t = state.clock.getElapsedTime()
 
     // storm effect

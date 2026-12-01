@@ -3,9 +3,7 @@ import { isSameAddress } from '@/chain/ss58'
 import type {
   SocietyBid,
   SocietyCandidateRecord,
-  SocietyInfo,
   SocietyMemberRecord,
-  SocietyPayoutRecord,
   SocietyVote,
   AccountId
 } from '@/chain/types'
@@ -94,27 +92,6 @@ export async function getSocietyTotals(api: AssetHubApi): Promise<SocietyTotals>
   }
 }
 
-export async function getSocietyInfo(api: AssetHubApi): Promise<SocietyInfo> {
-  const [founder, head, skeptic, pot, parameters, defending] = await Promise.all([
-    society(api).Founder.getValue(),
-    society(api).Head.getValue(),
-    society(api).Skeptic.getValue(),
-    society(api).Pot.getValue(),
-    society(api).Parameters.getValue(),
-    society(api).Defending.getValue()
-  ])
-
-  return {
-    founder,
-    head,
-    skeptic,
-    defender: defending?.[0],
-    defenderSkeptic: defending?.[1],
-    pot,
-    parameters
-  }
-}
-
 export type SocietyMemberSnapshot = {
   accountId: AccountId
   rank: number
@@ -125,34 +102,4 @@ export type SocietyMemberSnapshot = {
   vote?: SocietyVote
   isDefenderVoter: boolean
   isSuspended: boolean
-}
-
-export async function getSocietyMembers(api: AssetHubApi): Promise<SocietyMemberSnapshot[]> {
-  const currentChallengeRound = await society(api).ChallengeRoundCount.getValue()
-  const memberEntries = await getSocietyMembersEntries(api)
-  const accountIds = memberEntries.map(({ accountId }) => accountId)
-
-  const [payouts, defenderVotes, suspendedMembers] = await Promise.all([
-    society(api).Payouts.getValues(accountIds.map((accountId) => [accountId])),
-    society(api).DefenderVotes.getValues(accountIds.map((accountId) => [currentChallengeRound, accountId])),
-    society(api).SuspendedMembers.getValues(accountIds.map((accountId) => [accountId]))
-  ])
-
-  return memberEntries.map(({ accountId, member }, index) => {
-    const payout = payouts[index] as SocietyPayoutRecord
-    const defenderVote = defenderVotes[index]
-    const suspendedMember = suspendedMembers[index]
-
-    return {
-      accountId,
-      rank: member.rank,
-      strikes: member.strikes,
-      vouching: member.vouching,
-      payouts: payout?.payouts ?? [],
-      paid: payout?.paid ?? 0n,
-      vote: defenderVote,
-      isDefenderVoter: defenderVote !== undefined,
-      isSuspended: suspendedMember !== undefined
-    }
-  })
 }

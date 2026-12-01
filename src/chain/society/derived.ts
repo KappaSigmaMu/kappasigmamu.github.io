@@ -1,5 +1,4 @@
-import { getSocietyCandidates, getSocietyInfo, getSocietyMembers, type SocietyMemberSnapshot } from './queries'
-import type { AssetHubApi } from '@/chain/client'
+import { getSocietyCandidates, type SocietyMemberSnapshot } from './queries'
 import { isSameAddress } from '@/chain/ss58'
 import type { SocietyCandidate, SocietyInfo, SocietyMember } from '@/chain/types'
 
@@ -55,11 +54,6 @@ export function buildSocietyMembersArray(
     .sort(sortSocietyMembersArray)
 }
 
-export async function getSocietyMembersWithInfo(api: AssetHubApi, graceStrikes: number): Promise<SocietyMember[]> {
-  const [info, members] = await Promise.all([getSocietyInfo(api), getSocietyMembers(api)])
-  return buildSocietyMembersArray(members, info, graceStrikes)
-}
-
 export type SocietyMembersWithPayouts = SocietyMember & {
   extendedPayouts: { block: number; pending: bigint; paid: bigint }
 }
@@ -90,12 +84,4 @@ export function buildSocietyMembersWithPayouts(
         Number(b.extendedPayouts.paid - a.extendedPayouts.paid)
       )
     })
-}
-
-export async function getSocietyMembersWithPayouts(
-  api: AssetHubApi,
-  graceStrikes: number
-): Promise<SocietyMembersWithPayouts[]> {
-  const [info, rawMembers] = await Promise.all([getSocietyInfo(api), getSocietyMembers(api)])
-  return buildSocietyMembersWithPayouts(rawMembers, info, graceStrikes)
 }

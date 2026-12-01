@@ -1,51 +1,71 @@
 describe('Primary Routes Smoke Tests', () => {
-  const primaryRoutes = [
-    { path: '/', name: 'Landing Page', hasCustomNav: true },
-    { path: '/welcome', name: 'Welcome Page', hasCustomNav: false },
-    { path: '/journey', name: 'Journey Page', hasCustomNav: false },
-    { path: '/guide', name: 'Cyborg Guide Page', hasCustomNav: false },
-    { path: '/wiki', name: 'Wiki Page', hasCustomNav: false },
-    { path: '/gilbertogil', name: 'Gilberto Gil Page', hasCustomNav: false },
-    { path: '/futurivel', name: 'Futurivel Page', hasCustomNav: false }
+  const primaryRoutes: { path: string; name: string; assertContent: () => void }[] = [
+    {
+      path: '/',
+      name: 'Landing Page',
+      assertContent: () => {
+        cy.get('h1').should('be.visible')
+        cy.get('img[alt="Kappa Sigma Mu Title"]').should('be.visible')
+      }
+    },
+    {
+      path: '/welcome',
+      name: 'Welcome Page',
+      assertContent: () => {
+        cy.get('h1').should('be.visible')
+        cy.get('a[href^="/journey"][role="button"]').should('be.visible')
+      }
+    },
+    {
+      path: '/journey',
+      name: 'Journey Page',
+      assertContent: () => {
+        cy.get('h1', { timeout: 20000 }).should('be.visible')
+        cy.get('a[href^="/explore/"]').should('be.visible')
+      }
+    },
+    {
+      path: '/guide',
+      name: 'Cyborg Guide Page',
+      assertContent: () => cy.contains('.display-1', 'Cyborg Guide').should('be.visible')
+    },
+    {
+      path: '/wiki',
+      name: 'Wiki Page',
+      assertContent: () => cy.get('h1').should('be.visible')
+    },
+    {
+      path: '/gilbertogil',
+      name: 'Gilberto Gil Page',
+      assertContent: () => {
+        cy.get('h1').should('be.visible')
+        cy.get('img[alt="Kappa Sigma Mu Title"]').should('be.visible')
+      }
+    },
+    {
+      path: '/futurivel',
+      name: 'Futurivel Page',
+      assertContent: () => cy.contains('.display-1', 'Gil Futurível').should('be.visible')
+    }
   ]
 
-  primaryRoutes.forEach(({ path, name, hasCustomNav }) => {
+  primaryRoutes.forEach(({ path, name, assertContent }) => {
     it(`should load ${name} (${path})`, () => {
-      cy.visit(path, { timeout: 5000 })
-
-      cy.get('body').should('be.visible')
-
-      if (!hasCustomNav) {
-        cy.get('nav').should('exist')
+      if (path === '/futurivel') {
+        // Route rendering does not depend on the third-party video host.
+        cy.intercept('GET', 'https://drive.google.com/file/d/*/preview', {
+          statusCode: 200,
+          headers: { 'content-type': 'text/html' },
+          body: '<html><body></body></html>'
+        })
       }
 
-      cy.window().then((win) => {
-        expect(win.document.readyState).to.equal('complete')
-      })
+      cy.visit(path, { timeout: 5000 })
+
+      cy.get('nav').should('exist')
+
+      assertContent()
     })
-  })
-
-  it('should render all primary routes without crashes', () => {
-    cy.visit('/')
-    cy.get('body').should('be.visible')
-
-    cy.visit('/welcome')
-    cy.get('body').should('be.visible')
-
-    cy.visit('/journey')
-    cy.get('body').should('be.visible')
-
-    cy.visit('/guide')
-    cy.get('body').should('be.visible')
-
-    cy.visit('/wiki')
-    cy.get('body').should('be.visible')
-
-    cy.visit('/gilbertogil')
-    cy.get('body').should('be.visible')
-
-    cy.visit('/futurivel')
-    cy.get('body').should('be.visible')
   })
 })
 
