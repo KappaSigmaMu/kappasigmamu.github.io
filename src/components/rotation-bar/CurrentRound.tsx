@@ -1,22 +1,14 @@
 import { Col, Row } from 'react-bootstrap'
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar'
 import styled from 'styled-components'
-import {
-  calculateChallengePercentage,
-  calculateClaimPercentage,
-  calculateVotingPercentage,
-  isVotingPeriod
-} from './helpers/periods'
-import { useConsts } from '@/hooks/useConsts'
-import { useRelayChainBlockNumber } from '@/hooks/useRelayChainBlockNumber'
+import { useSocietyPeriods } from '@/hooks/useSocietyPeriods'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
 
 const CurrentRound = () => {
-  const currentBlock = useRelayChainBlockNumber() ?? 0
-  const { challengePeriod, votingPeriod, claimPeriod } = useConsts()
-  if (challengePeriod <= 0 || votingPeriod <= 0 || claimPeriod <= 0) return <LoadingSpinner center={false} small />
+  const periods = useSocietyPeriods()
+  if (!periods) return <LoadingSpinner center={false} small />
 
-  const isVoting = isVotingPeriod(votingPeriod, claimPeriod, currentBlock)
+  const { isVoting } = periods
   const text = isVoting ? 'Waiting for voting period to end' : 'Waiting for claim period to end'
 
   return (
@@ -25,18 +17,18 @@ const CurrentRound = () => {
         title="Claim Period"
         inactive={isVoting}
         text={text}
-        info={calculateClaimPercentage(currentBlock, votingPeriod, claimPeriod)}
+        info={periods.claim}
       />
       <CurrentRoundItem
         title="Voting Period"
         inactive={!isVoting}
         text={text}
-        info={calculateVotingPercentage(currentBlock, votingPeriod, claimPeriod)}
+        info={periods.voting}
       />
       <CurrentRoundItem
         title="Challenge Period"
         inactive={false}
-        info={calculateChallengePercentage(currentBlock, challengePeriod)}
+        info={periods.challenge}
       />
     </>
   )

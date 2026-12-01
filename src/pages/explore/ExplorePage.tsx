@@ -13,6 +13,7 @@ import { SuspendedPage } from './SuspendedPage'
 import { ChainState, useAssetHub } from '@/chain/ChainProvider'
 import type { SocietyTotals } from '@/chain/society/queries'
 import { useSociety } from '@/chain/society/SocietyContext'
+import { SocietyPeriods } from '@/components/rotation-bar/SocietyPeriods'
 
 const initialState: SocietyTotals = { bidders: 0, candidates: 0, members: 0, maxMembers: 0, suspendedMembers: 0 }
 
@@ -24,6 +25,7 @@ const ExplorePage = (): JSX.Element => {
   const isDashboard = pathname === '/explore' || pathname === '/explore/'
   return (
     <Container>
+      {!isDashboard && <SocietyPeriods />}
       {!isDashboard && (
         <Row>
           <Col>
