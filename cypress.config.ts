@@ -1,9 +1,7 @@
 import { defineConfig } from 'cypress';
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { load } from 'js-yaml';
 import path from 'path';
-
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const yaml = require('js-yaml');
 
 const CHOPSTICKS_RPC = 'http://localhost:8000';
 const FAILED_TESTS_CACHE = path.join(__dirname, 'cypress/.cache/failed-tests.json');
@@ -53,12 +51,11 @@ async function waitForTransactionInclusion(): Promise<void> {
 }
 
 function loadImportStorage() {
-  const config = yaml.load(readFileSync('config/kusama.yml', 'utf8')) as Record<string, unknown>;
+  const config = load(readFileSync('config/kusama.yml', 'utf8')) as Record<string, unknown>;
   return config['import-storage'];
 }
 
 export default defineConfig({
-  allowCypressEnv: false,
   e2e: {
     baseUrl: 'http://localhost:3000',
     setupNodeEvents(on, config) {
