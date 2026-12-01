@@ -96,7 +96,20 @@ const CandidatesList = ({ activeAccount, candidates, handleUpdate }: Props): JSX
           <Col lg={1} className="text-center">
             <Identicon value={candidate.accountId} size={32} theme="polkadot" />
           </Col>
-          <StyledCol lg={2} className="text-truncate" onClick={() => showCandidateDetails(candidate.accountId)}>
+          <StyledCol
+            lg={2}
+            className="text-truncate"
+            role="button"
+            tabIndex={0}
+            aria-label={`View account details for ${candidate.accountId}`}
+            onClick={() => showCandidateDetails(candidate.accountId)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                showCandidateDetails(candidate.accountId)
+              }
+            }}
+          >
             <AccountIdentity accountId={candidate.accountId} />
           </StyledCol>
           <Col lg={1} className="d-none d-lg-inline">
