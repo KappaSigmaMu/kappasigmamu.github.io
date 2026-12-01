@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unescaped-entities */
-import { ReactElement, useState } from 'react'
+import { type ReactElement, useState } from 'react'
 import { Button } from 'react-bootstrap'
 import { useLocation } from 'react-router'
 import styled from 'styled-components'

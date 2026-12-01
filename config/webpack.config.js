@@ -328,9 +328,13 @@ module.exports = function (webpackEnv) {
     },
     module: {
       strictExportPresence: true,
+      parser: {
+        javascript: {
+          // Disable require.ensure as it's not a standard language feature.
+          requireEnsure: false
+        }
+      },
       rules: [
-        // Disable require.ensure as it's not a standard language feature.
-        { parser: { requireEnsure: false } },
         {
           test: /\.js$/,
           loader: require.resolve('@open-wc/webpack-import-meta-loader')

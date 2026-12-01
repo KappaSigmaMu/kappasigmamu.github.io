@@ -1,4 +1,4 @@
-import { ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { Badge } from 'react-bootstrap'
 import styled from 'styled-components'
 import { useAccount } from '@/account/AccountContext'
