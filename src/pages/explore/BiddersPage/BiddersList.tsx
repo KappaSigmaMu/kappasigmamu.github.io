@@ -6,7 +6,8 @@ import { useAccount } from '@/account/AccountContext'
 import { useAssetHub } from '@/chain/ChainProvider'
 import { submitTx } from '@/chain/society/tx'
 import { isSameAddress } from '@/chain/ss58'
-import type { ExtrinsicResult } from '@/chain/types'
+import type { AccountId, ExtrinsicResult } from '@/chain/types'
+import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { AccountIdentity } from '@/components/AccountIdentity'
 import { DataHeaderRow, DataRow } from '@/components/base'
 import { FormatBalance } from '@/components/FormatBalance'
@@ -23,6 +24,7 @@ const BiddersList = ({ bids, activeAccount, handleResult }: Props): JSX.Element 
   const { api } = useAssetHub()
   const { txCreator } = useAccount()
   const [loading, setLoading] = useState(false)
+  const [selectedAccount, setSelectedAccount] = useState<AccountId | null>(null)
 
   const onStatusChange = ({ loading: nextLoading, message, status }: ExtrinsicResult) => {
     setLoading(Boolean(nextLoading))
@@ -58,6 +60,13 @@ const BiddersList = ({ bids, activeAccount, handleResult }: Props): JSX.Element 
 
   return (
     <div data-test="bidders-list">
+      {selectedAccount && (
+        <AccountDetailsOffcanvas
+          accountId={selectedAccount}
+          show={true}
+          onClose={() => setSelectedAccount(null)}
+        />
+      )}
       <DataHeaderRow className="d-none d-lg-flex text-center">
         <Col lg={1}>#</Col>
         <Col lg={3} className="text-center text-lg-start">
@@ -81,7 +90,20 @@ const BiddersList = ({ bids, activeAccount, handleResult }: Props): JSX.Element 
             <Col lg={1} className="text-center">
               <Identicon value={bid.who} size={32} theme="polkadot" />
             </Col>
-            <Col lg={3} className="text-center text-lg-start text-truncate">
+            <Col
+              lg={3}
+              className="text-center text-lg-start text-truncate"
+              role="button"
+              tabIndex={0}
+              aria-label={`View account details for ${bid.who}`}
+              onClick={() => setSelectedAccount(bid.who)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  setSelectedAccount(bid.who)
+                }
+              }}
+            >
               <AccountIdentity accountId={bid.who} />
             </Col>
             <Col lg={2} className="text-center text-lg-start text-truncate">
