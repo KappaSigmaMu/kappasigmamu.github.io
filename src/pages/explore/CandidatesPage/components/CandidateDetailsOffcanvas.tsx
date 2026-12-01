@@ -30,7 +30,7 @@ export function CandidateDetailsOffcanvas({ candidateId, show, onClose }: Props)
         )
       : null
   return (
-    <AccountDetailsOffcanvas accountId={candidateId} show={show} onClose={onClose}>
+    <AccountDetailsOffcanvas accountId={candidateId} show={show} onClose={onClose} title="Candidate">
       {members.error || votes.error ? (
         <ChainError
           error={members.error ?? votes.error!}
