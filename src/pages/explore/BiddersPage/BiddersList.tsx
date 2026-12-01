@@ -21,7 +21,7 @@ type Props = {
 
 const BiddersList = ({ bids, activeAccount, handleResult }: Props): JSX.Element => {
   const { api } = useAssetHub()
-  const { polkadotSigner } = useAccount()
+  const { txCreator } = useAccount()
   const [loading, setLoading] = useState(false)
 
   const onStatusChange = ({ loading: nextLoading, message, status }: ExtrinsicResult) => {
@@ -31,7 +31,7 @@ const BiddersList = ({ bids, activeAccount, handleResult }: Props): JSX.Element 
 
   const handleUnbid = () => {
     if (!api) return
-    void submitTx(api.tx.Society.unbid(), polkadotSigner, {
+    void submitTx(api.tx.Society.unbid(), txCreator, {
       finalizedText: 'Bid removed successfully. You became Human again.',
       onStatusChange
     })
@@ -39,7 +39,7 @@ const BiddersList = ({ bids, activeAccount, handleResult }: Props): JSX.Element 
 
   const handleUnvouch = () => {
     if (!api) return
-    void submitTx(api.tx.Society.unvouch(), polkadotSigner, {
+    void submitTx(api.tx.Society.unvouch(), txCreator, {
       finalizedText: 'Vouch removed successfully.',
       onStatusChange
     })

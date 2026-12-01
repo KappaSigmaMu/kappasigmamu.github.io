@@ -96,7 +96,7 @@ const ClaimMembershipStep = ({
   handleUpdate: () => void
 }) => {
   const { api } = useAssetHub()
-  const { polkadotSigner, isSignerLoading } = useAccount()
+  const { txCreator, isSignerLoading } = useAccount()
   const [loading, setLoading] = useState(false)
   const onStatusChange: StatusChangeHandler = ({ loading: nextLoading, message, status }) => {
     setLoading(Boolean(nextLoading))
@@ -106,7 +106,7 @@ const ClaimMembershipStep = ({
   const handleClaim = async () => {
     if (!api) return
     setLoading(true)
-    await submitTx(api.tx.Society.claim_membership(), polkadotSigner, {
+    await submitTx(api.tx.Society.claim_membership(), txCreator, {
       finalizedText: 'Claim request sent.',
       onStatusChange
     })
@@ -116,7 +116,7 @@ const ClaimMembershipStep = ({
     <>
       <h5>It's claim time!</h5>
       <p>If you were approved, go ahead and claim your membership:</p>&nbsp;&nbsp;
-      <Button data-test="claim-membership-button" onClick={handleClaim} disabled={!polkadotSigner}>
+      <Button data-test="claim-membership-button" onClick={handleClaim} disabled={!txCreator}>
         Claim Membership
       </Button>
     </>
