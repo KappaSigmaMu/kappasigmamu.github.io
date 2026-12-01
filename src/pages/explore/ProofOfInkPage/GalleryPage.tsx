@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Container, Row, Col, Modal, Spinner } from 'react-bootstrap'
+import { Alert, Button, Container, Row, Col, Modal, Spinner } from 'react-bootstrap'
 import styled from 'styled-components'
 import { useSociety } from '@/chain/society/SocietyContext'
 import { AccountIdentity } from '@/components/AccountIdentity'
+import { LinkWithQuery } from '@/components/LinkWithQuery'
 import { getLatestPinnedHash, fastestGateway, imageUrl } from '@/helpers/ipfs'
 import { ChainError } from '@/pages/explore/components/ChainError'
 import { Identicon } from '@/pages/explore/components/Identicon'
@@ -14,42 +15,71 @@ const GalleryPage = (): JSX.Element => {
     .filter((accountId) => accountId !== info.data?.founder)
   const [folderHash, setFolderHash] = useState('')
   const [gateway, setGateway] = useState('')
+  const [imageError, setImageError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let cancelled = false
+    setImageError(false)
+    setFolderHash('')
+    setGateway('')
     ;(async () => {
       try {
         const nextFolderHash = await getLatestPinnedHash()
+        if (!nextFolderHash) throw new Error('PoI folder unavailable')
         const nextGateway = await fastestGateway(nextFolderHash)
+        if (!nextGateway) throw new Error('PoI gateways unavailable')
         if (!cancelled) {
           setFolderHash(nextFolderHash)
           setGateway(nextGateway)
         }
-      } catch {}
+      } catch {
+        if (!cancelled) setImageError(true)
+      }
     })()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [attempt])
   const error = memberEntries.error ?? info.error
-  if (error)
-    return (
-      <ChainError
-        error={error}
-        onRetry={() => {
-          memberEntries.refetch()
-          info.refetch()
-        }}
-      />
-    )
-  if (!folderHash || !gateway || !members || !info.data)
-    return <Spinner className="mx-auto d-block" animation="border" role="status" variant="primary" />
   return (
     <Container>
-      <Row>
-        {members.map((member) => (
-          <ProofOfInkImage key={member} gateway={gateway} folderHash={folderHash} member={member} />
-        ))}
-      </Row>
+      <h1>Proof-of-Ink Gallery</h1>
+      <p>
+        Member photos are hosted on IPFS. <LinkWithQuery to="/explore/poi/submit">How to submit your PoI</LinkWithQuery>
+      </p>
+      {imageError ? (
+        <Alert variant="warning">
+          <p>The Proof-of-Ink gallery is temporarily unavailable. Your membership is not affected.</p>
+          <Button variant="outline-light" onClick={() => setAttempt((value) => value + 1)}>
+            Retry gallery
+          </Button>
+        </Alert>
+      ) : error ? (
+        <ChainError
+          error={error}
+          onRetry={() => {
+            memberEntries.refetch()
+            info.refetch()
+          }}
+        />
+      ) : !folderHash || !gateway || !members || !info.data ? (
+        <Spinner className="mx-auto d-block" animation="border" role="status" variant="primary">
+          <span className="visually-hidden">Loading Proof-of-Ink gallery</span>
+        </Spinner>
+      ) : members.length === 0 ? (
+        <p>No member photos to display yet.</p>
+      ) : (
+        <Row>
+          {members.map((member) => (
+            <ProofOfInkImage
+              key={`${folderHash}:${gateway}:${member}`}
+              gateway={gateway}
+              folderHash={folderHash}
+              member={member}
+            />
+          ))}
+        </Row>
+      )}
     </Container>
   )
 }

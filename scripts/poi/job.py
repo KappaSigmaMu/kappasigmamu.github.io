@@ -1,101 +1,44 @@
-import os
-import requests
-import shutil
+import argparse
 import sys
-import traceback
+import tempfile
+from pathlib import Path
+
+import requests
 from dotenv import load_dotenv
 from download import download
-from rename_and_optimize import rename_and_optimize
-from upload import unpin, upload
-
-load_dotenv()
-
-API_KEY = os.getenv('PINATA_API_KEY')
-API_SECRET = os.getenv('PINATA_API_SECRET')
+from rename_and_optimize import resize_image
+from upload import IMAGE_PATTERN, MANIFEST_PATH, SCRIPT_DIR, read_manifest, upload
 
 
-def get_latest_pinned_hash():
-    url = 'https://api.pinata.cloud/data/pinList'
-
-    headers = {
-        'pinata_api_key': API_KEY,
-        'pinata_secret_api_key': API_SECRET
-    }
-
-    try:
-        response = requests.get(url, headers=headers)
-
-        if response.status_code == 200:
-            pinned_items = response.json().get('rows', [])
-
-            if not pinned_items:
-                print("No pinned items found.")
-                return None
-
-            latest_item = max(
-                pinned_items, key=lambda x: x.get('date_pinned', ''))
-
-            print(f"Latest pinned item: {latest_item.get('ipfs_pin_hash')}")
-            return latest_item.get('ipfs_pin_hash')
-        else:
-            print(f"Error fetching pinned items: {response.text}")
-            return None
-
-    except Exception as e:
-        print(f"Exception occurred: {e}")
-        return None
-
-
-def move_file_to_folder(file_path, destination_folder, force):
-    if not os.path.exists(destination_folder):
-        os.makedirs(destination_folder)
-
-    destination_file_path = os.path.join(
-        destination_folder, os.path.basename(file_path))
-
-    if os.path.exists(destination_file_path) and not force:
-        print(
-            f"Error: The file {file_path} already exists. Use `force` to overwrite.")
-        sys.exit(1)
-
-    shutil.move(file_path, destination_file_path)
-
-    print(f"File {file_path} moved to {destination_file_path}")
-
-
-def job(image_path, member_hash, force):
-    try:
-        image_folder = 'images'
-        current_pinned_hash = get_latest_pinned_hash()
-
-        download(current_pinned_hash, image_folder)
-        new_filename = rename_and_optimize(image_path, member_hash)
-        move_file_to_folder(new_filename, image_folder, force)
-        success, new_pinned_hash = upload(image_folder)
-        if success and new_pinned_hash != current_pinned_hash:
-            unpin(current_pinned_hash)
-    except Exception as e:
-        tb = traceback.format_exc()
-        print(f"An error occurred: {e}")
-        print("Traceback details:")
-        print(tb)
+def job(image_path, member_hash, force=False, manifest_path=MANIFEST_PATH):
+    filename = f'{member_hash}.jpg'
+    if not IMAGE_PATTERN.fullmatch(filename):
+        raise ValueError('Expected a member SS58 address, not a path or account index')
+    current_hash = read_manifest(manifest_path)
+    with tempfile.TemporaryDirectory(prefix='ksm-poi-') as temporary:
+        image_folder = Path(temporary) / 'images'
+        download(current_hash, image_folder)
+        destination = image_folder / filename
+        if destination.exists() and not force:
+            raise ValueError('This member already has an image. Use force to replace it.')
+        resize_image(image_path, destination)
+        return upload(image_folder, manifest_path)
 
 
 def main():
-    if len(sys.argv) < 3 or len(sys.argv) > 4:
-        print(
-            "Usage: python3 job.py <image_path> <member_hash> [optional=force]")
-        sys.exit(1)
+    parser = argparse.ArgumentParser(description='Add a PoI image to the published folder')
+    parser.add_argument('image_path')
+    parser.add_argument('member_hash')
+    parser.add_argument('force', nargs='?', choices=['force'])
+    args = parser.parse_args()
+    load_dotenv(SCRIPT_DIR / '.env')
+    try:
+        job(args.image_path, args.member_hash, args.force == 'force')
+    except (OSError, ValueError, requests.RequestException) as error:
+        print(f'PoI update failed: {error}', file=sys.stderr)
+        return 1
+    return 0
 
-    image_path = sys.argv[1]
-    member_hash = sys.argv[2]
-    force = False
 
-    if len(sys.argv) == 4 and sys.argv[3] == 'force':
-        force = True
-
-    job(image_path, member_hash, force)
-
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    sys.exit(main())

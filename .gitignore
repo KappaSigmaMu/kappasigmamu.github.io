@@ -13,11 +13,12 @@
 /build
 
 # config
-.env.local
-.env.development
-.env.development.local
-.env.test.local
-.env.production.local
+.env
+.env.*
+!.env.example
+!/.env.development.sample
+!/.env.production
+!/.env.test
 config/kusama.yml
 scripts/poi/.env
 scripts/poi/images
@@ -32,6 +33,7 @@ yarn-error.log*
 **/*/*.swp
 db.sqlite*
 *.wasm
+__pycache__/
 
 # internal notes
 docs/internal/
