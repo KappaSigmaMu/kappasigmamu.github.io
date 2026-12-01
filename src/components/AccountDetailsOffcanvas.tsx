@@ -16,12 +16,20 @@ type Props = {
   show: boolean
   onClose: () => void
   placement?: 'start' | 'end'
+  title?: string
   children?: ReactNode
 }
 
-export function AccountDetailsOffcanvas({ accountId, show, onClose, placement = 'end', children }: Props) {
+export function AccountDetailsOffcanvas({
+  accountId,
+  show,
+  onClose,
+  placement = 'end',
+  title = 'Account details',
+  children
+}: Props) {
   return (
-    <Offcanvas show={show} placement={placement} onClose={onClose} header={<h3>Account details</h3>}>
+    <Offcanvas show={show} placement={placement} onClose={onClose} header={<h3>{title}</h3>}>
       <>
         {show && <AccountDetails key={accountId} accountId={accountId} />}
         {children}
