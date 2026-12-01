@@ -7,6 +7,7 @@ import { FuturivelPage } from './FuturivelPage'
 import { GilbertoGilPage } from './GilbertoGilPage'
 import { JourneyPage } from './JourneyPage'
 import { LandingPage } from './LandingPage'
+import { ProfilePage } from './ProfilePage'
 import { WelcomePage } from './WelcomePage'
 import { WikiPage } from './WikiPage'
 import { AccountContextProvider } from '@/account/AccountContext'
@@ -46,6 +47,8 @@ const AppRouter = () => {
           <Route path="/gilbertogil" element={<GilbertoGilPage />} />
           <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/journey" element={<JourneyPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/account" element={<JourneyPage />} />
           <Route path="/explore/*" element={<ExplorePage />} />
           <Route path="/guide" element={<CyborgGuidePage />} />
           <Route path="/futurivel" element={<FuturivelPage />} />

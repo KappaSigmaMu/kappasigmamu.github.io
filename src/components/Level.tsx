@@ -1,56 +1,42 @@
-import { type ReactElement } from 'react'
 import { Badge } from 'react-bootstrap'
 import styled from 'styled-components'
 import { useAccount } from '@/account/AccountContext'
+import { PROFILE_LEVELS, PROFILE_STAGES, type ProfileLevel } from '@/account/profile'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
-import CanarySvgLevel1 from '@/static/canary-level-1.svg'
 
-interface LevelsType {
-  [key: string]: { badge: string; name: string; canary: ReactElement; text?: string }
-}
+const Level = ({ level: selectedLevel }: { level?: ProfileLevel }) => {
+  const { level: accountLevel, isLevelLoading } = useAccount()
+  const level = selectedLevel ?? accountLevel
+  const stage = PROFILE_STAGES[level]
 
-// Find a better way for positioning the canary (responsive)
-const CanaryImg = styled.img`
-  position: absolute;
-  top: 35%;
-  left: 8%;
-  z-index: -1;
-`
-
-const CanaryLevel1 = <CanaryImg src={CanarySvgLevel1} alt="Canary Level 1" />
-const CanaryLevel2 = <CanaryImg src={CanarySvgLevel1} alt="Canary Level 2" />
-const CanaryLevel3 = <CanaryImg src={CanarySvgLevel1} alt="Canary Level 3" />
-const CanaryLevel4 = <CanaryImg src={CanarySvgLevel1} alt="Canary Level 4" />
-
-const LEVELS: LevelsType = {
-  human: { badge: 'Step 1', name: 'Human', canary: CanaryLevel1 },
-  bidder: { badge: 'Step 2', name: 'Bidder', canary: CanaryLevel2, text: "You're bidding" },
-  candidate: {
-    badge: 'Step 3',
-    name: 'Candidate',
-    canary: CanaryLevel3,
-    text: "You're a candidate!\nHurry up and provide Proof of Ink."
-  },
-  cyborg: { badge: 'Step 4', name: 'Cyborg', canary: CanaryLevel4 }
-}
-
-const Level = () => {
-  const { level, isLevelLoading } = useAccount()
-
-  if (isLevelLoading) return <LoadingSpinner />
+  if (!selectedLevel && isLevelLoading) return <LoadingSpinner />
 
   return (
-    <>
-      <p>
-        <Badge pill>{LEVELS[level].badge}</Badge>
-      </p>
-      {LEVELS[level].canary}
-      <h1>
-        <u>{LEVELS[level].name}</u>
-      </h1>
-      <p style={{ whiteSpace: 'pre-line' }}>{LEVELS[level].text}</p>
-    </>
+    <LevelCard>
+      <Badge pill bg="secondary" text="dark">Step {PROFILE_LEVELS.indexOf(level) + 1}</Badge>
+      <CanaryImg src={stage.canary} alt={`${stage.name} journey canary`} />
+      <h2>{stage.name}</h2>
+    </LevelCard>
   )
 }
+
+const LevelCard = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  border-radius: 32px;
+  background: ${(props) => props.theme.colors.black};
+  border: 1px solid ${(props) => props.theme.colors.lightGrey};
+  min-height: 280px;
+`
+
+const CanaryImg = styled.img`
+  display: block;
+  max-width: 100%;
+  height: auto;
+`
 
 export { Level }
