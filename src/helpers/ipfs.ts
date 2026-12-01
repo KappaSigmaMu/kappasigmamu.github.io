@@ -1,57 +1,44 @@
-interface PinataResponse {
-  rows: Array<{ ipfs_pin_hash: string; date_pinned: string }>
-}
+const isFolderHash = (value: unknown): value is string =>
+  typeof value === 'string' && /^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[a-z2-7]{55})$/.test(value)
 
 async function getLatestPinnedHash(): Promise<string> {
-  const pinataApiKey = process.env.REACT_APP_PINATA_API_KEY
-  const pinataApiSecret = process.env.REACT_APP_PINATA_API_SECRET
-
-  if (!pinataApiKey || !pinataApiSecret) {
-    return ''
-  }
-
-  const url = 'https://api.pinata.cloud/data/pinList?status=pinned&sort=date_pinned,desc'
-
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 10_000)
   try {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        pinata_api_key: pinataApiKey,
-        pinata_secret_api_key: pinataApiSecret
-      }
+    const response = await fetch(`${process.env.PUBLIC_URL || ''}/poi.json`, {
+      cache: 'no-cache',
+      signal: controller.signal
     })
-
-    if (!response.ok) {
-      throw new Error(`Error: ${response.status}`)
-    }
-
-    const data: PinataResponse = await response.json()
-    if (data.rows.length > 0) {
-      return data.rows[0].ipfs_pin_hash
-    }
-
+    if (!response.ok) return ''
+    const data = await response.json()
+    return isFolderHash(data?.folderHash) ? data.folderHash : ''
+  } catch {
     return ''
-  } catch (error) {
-    console.error(error)
-    return ''
+  } finally {
+    clearTimeout(timeout)
   }
 }
 
-async function fastestGateway(folderHash: string) {
-  const publicGateways = ['https://ipfs.rmrk.link', 'https://ipfs2.rmrk.link', 'https://dweb.link']
-
+async function fastestGateway(folderHash: string): Promise<string> {
+  if (!isFolderHash(folderHash)) return ''
+  const gateway = process.env.REACT_APP_PINATA_GATEWAY || 'https://gateway.pinata.cloud'
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 10_000)
   try {
-    const fetchPromises = publicGateways.map((gateway) =>
-      fetch(`${gateway}/ipfs/${folderHash}`).then((response) => (response.ok ? gateway : Promise.reject()))
-    )
-    return await Promise.race(fetchPromises)
-  } catch (_) {
+    const response = await fetch(`${gateway}/ipfs/${folderHash}/`, {
+      method: 'HEAD',
+      signal: controller.signal
+    })
+    return response.ok ? gateway : ''
+  } catch {
     return ''
+  } finally {
+    clearTimeout(timeout)
   }
 }
 
 const imageUrl = ({ gateway, folderHash, member }: { gateway: string; folderHash: string; member: string }) => {
-  const ipfsGateway = gateway ? gateway : process.env.REACT_APP_PINATA_GATEWAY
+  const ipfsGateway = gateway || process.env.REACT_APP_PINATA_GATEWAY || 'https://gateway.pinata.cloud'
   return `${ipfsGateway}/ipfs/${folderHash}/${member}.jpg`
 }
 

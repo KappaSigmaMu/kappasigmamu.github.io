@@ -83,12 +83,14 @@ yarn chopsticks
 
 ### Managing Proof-of-Ink images
 
-We use IPFS to host the images and Pinata to pin the folder. The images are optimized and renamed to `<member_hash>.jpg` before getting uploaded. The scripts can be found inside `scripts/poi`.
+Curators publish approved photos to IPFS using the Python scripts in `scripts/poi`.
+The website reads the public folder CID from `public/poi.json`; it never needs Pinata credentials.
+Direct website uploads are not available. See [UPLOAD-POI-STATUS.md](UPLOAD-POI-STATUS.md) for release prerequisites.
 
 #### Requirements:
 - Python libraries:
 ```
-pip3 install Pillow pillow-heif python-dotenv
+pip3 install requests Pillow pillow-heif python-dotenv
 ```
 
 #### Optimizing images
@@ -102,22 +104,34 @@ python3 rename_and_optimize.py <image_path> <member_hash>
 ```
 
 #### Interacting with IPFS/Pinata
-- PS: requires a `.env` inside `scripts/poi` with `PINATA_API_KEY` and `PINATA_API_SECRET`
+- Copy `scripts/poi/.env.example` to `scripts/poi/.env` and set curator-only `PINATA_API_KEY` and `PINATA_API_SECRET`.
+- Never put credentials in `REACT_APP_*` variables. Those variables are public build inputs.
 - Install IPFS and run it:
 ```
 ipfs daemon
 ```
-- Upload folder to Pinata and pin it:
+- Upload a complete folder containing only optimized `<member_address>.jpg` images:
 ```
-python3 upload.py <file_path>
+python3 scripts/poi/upload.py <folder_path>
 ```
 - Download pinned folder:
 ```
-python3 download.py <ipfs_hash> <download_path>
+python3 scripts/poi/download.py <ipfs_hash> <download_path>
 ```
-- Full job - takes a new image, renames and optimizes it, uploads the new folder to Pinata and pins it, and finally unpins the old folder. The optional param `force` let's you overwrite an image that already exists.
+- Add one approved photo to the folder currently recorded in `public/poi.json`:
 ```
-python3 job.py <image_path> <member_hash> [optional=force]
+python3 scripts/poi/job.py <image_path> <member_address> [force]
+```
+
+The job downloads the existing folder into a temporary directory and leaves the source photo unchanged.
+It stops if any download or upload fails. `force` explicitly replaces an existing member photo.
+After pinning succeeds, the uploader atomically updates `public/poi.json`. It never unpins the previous folder.
+Review and commit that manifest, then publish it through the site's normal release process.
+Run one curator update at a time. Git history records earlier CIDs for rollback.
+
+Run the uploader's isolated tests without contacting Pinata or IPFS:
+```
+python3 -m unittest discover scripts/poi
 ```
 
 ## Application:
