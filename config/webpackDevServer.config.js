@@ -1,8 +1,7 @@
 'use strict'
 
 const fs = require('fs')
-const errorOverlayMiddleware = require('react-dev-utils/errorOverlayMiddleware')
-const evalSourceMapMiddleware = require('react-dev-utils/evalSourceMapMiddleware')
+const path = require('path')
 const noopServiceWorkerMiddleware = require('react-dev-utils/noopServiceWorkerMiddleware')
 const ignoredFiles = require('react-dev-utils/ignoredFiles')
 const redirectServedPath = require('react-dev-utils/redirectServedPathMiddleware')
@@ -36,6 +35,43 @@ function getServerConfig() {
   }
 }
 
+function getProxyConfig(target) {
+  if (!target) {
+    return undefined
+  }
+  if (typeof target !== 'string' || !/^https?:\/\//.test(target)) {
+    throw new Error('When specified, "proxy" in package.json must be an HTTP(S) URL.')
+  }
+
+  return [
+    {
+      target,
+      pathFilter: (pathname, req) => {
+        if (req.method !== 'GET') {
+          return true
+        }
+        const publicPath = pathname.startsWith(paths.publicUrlOrPath)
+          ? pathname.slice(paths.publicUrlOrPath.length)
+          : pathname
+        const isPublicFile = fs.existsSync(path.resolve(paths.appPublic, publicPath.replace(/^\/+/, '')))
+        const isSocket = !sockHost && pathname.startsWith(sockPath || '/ws')
+        return !isPublicFile && !isSocket && Boolean(req.headers.accept && !req.headers.accept.includes('text/html'))
+      },
+      on: {
+        proxyReq: (proxyReq) => {
+          if (proxyReq.getHeader('origin')) {
+            proxyReq.setHeader('origin', target)
+          }
+        }
+      },
+      secure: false,
+      changeOrigin: true,
+      ws: true,
+      xfwd: true
+    }
+  ]
+}
+
 module.exports = function (proxy, allowedHost) {
   return {
     ...getServerConfig(),
@@ -66,21 +102,8 @@ module.exports = function (proxy, allowedHost) {
       disableDotRule: true,
       index: paths.publicUrlOrPath
     },
-    proxy,
+    proxy: getProxyConfig(proxy),
     setupMiddlewares: (middlewares, devServer) => {
-      if (!devServer) {
-        throw new Error('webpack-dev-server is not defined')
-      }
-
-      middlewares.unshift({
-        name: 'eval-source-map',
-        middleware: evalSourceMapMiddleware(devServer)
-      })
-      middlewares.unshift({
-        name: 'error-overlay',
-        middleware: errorOverlayMiddleware()
-      })
-
       if (fs.existsSync(paths.proxySetup)) {
         require(paths.proxySetup)(devServer.app)
       }
