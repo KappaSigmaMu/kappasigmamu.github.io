@@ -1,4 +1,4 @@
-import { Wallet as WalletType, WalletAccount } from '@talismn/connect-wallets'
+import { type Wallet as WalletType, type WalletAccount } from '@talismn/connect-wallets'
 import { useEffect, useState } from 'react'
 import { Col, Modal, Row } from 'react-bootstrap'
 import { FaChevronLeft, FaChevronRight, FaCircleCheck, FaDownload, FaPowerOff, FaXmark } from 'react-icons/fa6'

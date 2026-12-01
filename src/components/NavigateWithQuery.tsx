@@ -1,4 +1,4 @@
-import { Navigate, NavigateProps, useLocation } from 'react-router'
+import { Navigate, type NavigateProps, useLocation } from 'react-router'
 
 const NavigateWithQuery = ({ to, ...props }: NavigateProps & React.RefAttributes<HTMLAnchorElement>) => {
   const { search } = useLocation()
