@@ -32,7 +32,7 @@ export function DropButton({
   ...buttonProps
 }: DropButtonProps) {
   const { api } = useAssetHub()
-  const { polkadotSigner, isSignerLoading } = useAccount()
+  const { txCreator, isSignerLoading } = useAccount()
   const [loading, setLoading] = useState(false)
   const onStatusChange: StatusChangeHandler = ({ loading: nextLoading, message, status }) => {
     setLoading(Boolean(nextLoading))
@@ -42,7 +42,7 @@ export function DropButton({
   const handleDrop = async () => {
     if (!api) return
     try {
-      await submitTx(api.tx.Society.drop_candidate({ candidate: drop.accountId }), polkadotSigner, {
+      await submitTx(api.tx.Society.drop_candidate({ candidate: drop.accountId }), txCreator, {
         finalizedText: successText,
         waitingText,
         onStatusChange
@@ -67,7 +67,7 @@ export function DropButton({
       }
     >
       <Button
-        disabled={disabled || !polkadotSigner}
+        disabled={disabled || !txCreator}
         variant="link"
         onClick={handleDrop}
         size="sm"

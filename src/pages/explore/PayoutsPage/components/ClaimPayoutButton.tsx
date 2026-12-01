@@ -17,7 +17,7 @@ type Props = {
 
 export function ClaimPayoutButton({ activeAccount: _activeAccount, showMessage, handleUpdate, ...buttonProps }: Props) {
   const { api } = useAssetHub()
-  const { polkadotSigner } = useAccount()
+  const { txCreator } = useAccount()
   const [loading, setLoading] = useState(false)
   const onStatusChange: StatusChangeHandler = ({ loading: nextLoading, message, status }) => {
     setLoading(Boolean(nextLoading))
@@ -27,7 +27,7 @@ export function ClaimPayoutButton({ activeAccount: _activeAccount, showMessage, 
   const handleClaimPayout = async () => {
     if (!api) return
     try {
-      await submitTx(api.tx.Society.payout(), polkadotSigner, {
+      await submitTx(api.tx.Society.payout(), txCreator, {
         finalizedText: 'Payout claimed successfully!',
         onStatusChange
       })

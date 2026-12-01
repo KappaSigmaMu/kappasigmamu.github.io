@@ -30,7 +30,7 @@ const parseKsm = (value: string): bigint => {
 
 const BidVouch = ({ handleResult, dashboard = false, compact = false }: BidVouchProps) => {
   const { api } = useAssetHub()
-  const { polkadotSigner, isSignerLoading } = useAccount()
+  const { txCreator, isSignerLoading } = useAccount()
   const potState = useSociety().info
   const [bidAmount, setBidAmount] = useState<bigint | null>(null)
   const [vouch, setVouch] = useState<{ address: string; value: bigint; tip: bigint } | null>(null)
@@ -43,22 +43,22 @@ const BidVouch = ({ handleResult, dashboard = false, compact = false }: BidVouch
 
   useEffect(() => {
     if (!api || bidAmount === null) return
-    void submitTx(api.tx.Society.bid({ value: bidAmount }), polkadotSigner, {
+    void submitTx(api.tx.Society.bid({ value: bidAmount }), txCreator, {
       finalizedText: 'Bid submitted successfully. You are now a Bidder!',
       onStatusChange
     })
     setBidAmount(null)
-  }, [api, bidAmount, polkadotSigner])
+  }, [api, bidAmount, txCreator])
 
   useEffect(() => {
     if (!api || !vouch) return
     void submitTx(
       api.tx.Society.vouch({ who: MultiAddress.Id(vouch.address), value: vouch.value, tip: vouch.tip }),
-      polkadotSigner,
+      txCreator,
       { finalizedText: 'Vouch submitted successfully.', onStatusChange }
     )
     setVouch(null)
-  }, [api, polkadotSigner, vouch])
+  }, [api, txCreator, vouch])
 
   const handleBidSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()

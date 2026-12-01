@@ -4507,7 +4507,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noble/hashes@npm:1.8.0, @noble/hashes@npm:^1.3.1, @noble/hashes@npm:^1.3.3, @noble/hashes@npm:^1.8.0, @noble/hashes@npm:~1.8.0":
+"@noble/hashes@npm:1.8.0, @noble/hashes@npm:^1.3.1, @noble/hashes@npm:^1.3.3, @noble/hashes@npm:~1.8.0":
   version: 1.8.0
   resolution: "@noble/hashes@npm:1.8.0"
   checksum: 10c0/06a0b52c81a6fa7f04d67762e08b2c476a00285858150caeaaff4037356dd5e119f45b2a530f638b77a5eeca013168ec1b655db41bae3236cb2e9d511484fc77
@@ -4518,6 +4518,13 @@ __metadata:
   version: 2.2.0
   resolution: "@noble/hashes@npm:2.2.0"
   checksum: 10c0/cad8630c504d6b9271984f685cd0af9101b40988fc2dfbe17ccdf068a9941f95cc5c9957d89e9ca4b7ca94c15cb35f93510c5d53a09fbcc83ee503b93d0a1034
+  languageName: node
+  linkType: hard
+
+"@noble/hashes@npm:^2.4.0":
+  version: 2.4.0
+  resolution: "@noble/hashes@npm:2.4.0"
+  checksum: 10c0/f5820a38c52886073a69722a030688ad188bbacb822d01554545371259961c2b916266c57c013c2ce5a0d78aec977142fc68fd2a79be4c97b0644fcee9bb35f6
   languageName: node
   linkType: hard
 
@@ -4941,6 +4948,44 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-api/cli@npm:0.22.5":
+  version: 0.22.5
+  resolution: "@polkadot-api/cli@npm:0.22.5"
+  dependencies:
+    "@commander-js/extra-typings": "npm:^15.0.0"
+    "@polkadot-api/codegen": "npm:0.23.2"
+    "@polkadot-api/ink-contracts": "npm:0.7.2"
+    "@polkadot-api/json-rpc-provider": "npm:0.2.0"
+    "@polkadot-api/known-chains": "npm:0.12.5"
+    "@polkadot-api/metadata-compatibility": "npm:0.7.2"
+    "@polkadot-api/observable-client": "npm:0.19.4"
+    "@polkadot-api/sm-provider": "npm:0.3.10"
+    "@polkadot-api/smoldot": "npm:0.4.9"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/substrate-client": "npm:0.7.0"
+    "@polkadot-api/utils": "npm:0.4.0"
+    "@polkadot-api/wasm-executor": "npm:^0.2.3"
+    "@polkadot-api/ws-middleware": "npm:0.4.2"
+    "@polkadot-api/ws-provider": "npm:0.9.2"
+    "@types/node": "npm:^26.6.5"
+    commander: "npm:^15.0.0"
+    execa: "npm:^10.2.0"
+    fs.promises.exists: "npm:^1.1.4"
+    ora: "npm:^9.4.1"
+    read-pkg: "npm:^10.1.0"
+    rollup: "npm:^4.64.12"
+    rollup-plugin-esbuild: "npm:^6.2.1"
+    rxjs: "npm:^7.8.2"
+    tsc-prog: "npm:^2.3.0"
+    typescript: "npm:^6.0.3"
+    write-package: "npm:^7.2.0"
+  bin:
+    papi: ./dist/main/src/main.js
+    polkadot-api: ./dist/main/src/main.js
+  checksum: 10c0/481fc4d3fd2686496d325000551ac7b85f1379b0654a93af5022545b79c00dda1b3e8d7ff9006aef2da7888bba0c37877bf91afa88128a6099539c7dffa241bd
+  languageName: node
+  linkType: hard
+
 "@polkadot-api/codegen@npm:0.22.5":
   version: 0.22.5
   resolution: "@polkadot-api/codegen@npm:0.22.5"
@@ -4951,6 +4996,19 @@ __metadata:
     "@polkadot-api/substrate-bindings": "npm:0.20.3"
     "@polkadot-api/utils": "npm:0.4.0"
   checksum: 10c0/7d0ed7a48163a5b259e89b89f915c0a65ae5cb44bb05b9a650c7e78287710cb1de72b4abc4e0e46d0dba2695b48fdae96213a11bf5eb19f5ff3ebd57734a872f
+  languageName: node
+  linkType: hard
+
+"@polkadot-api/codegen@npm:0.23.2":
+  version: 0.23.2
+  resolution: "@polkadot-api/codegen@npm:0.23.2"
+  dependencies:
+    "@polkadot-api/ink-contracts": "npm:0.7.2"
+    "@polkadot-api/metadata-builders": "npm:0.15.2"
+    "@polkadot-api/metadata-compatibility": "npm:0.7.2"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/utils": "npm:0.4.0"
+  checksum: 10c0/b892b02fd7b538544ad406cc6e88d27922c734f0ce3525636fc3c1463b4091e1002f70ba30776778c063214c5be5715cd6f6f2b906ba0a9039b19d9efe5cc459
   languageName: node
   linkType: hard
 
@@ -4983,10 +5041,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-api/ink-contracts@npm:0.7.2":
+  version: 0.7.2
+  resolution: "@polkadot-api/ink-contracts@npm:0.7.2"
+  dependencies:
+    "@polkadot-api/metadata-builders": "npm:0.15.2"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/utils": "npm:0.4.0"
+  checksum: 10c0/b06b1663677b8104b293e59d4580409b6182ccaff89ddfa0556cdbb0612520b149262f9766c22b5ac752634daf706a0b6dd1328269706f9d6ad0de0a4e0dd2e1
+  languageName: node
+  linkType: hard
+
 "@polkadot-api/json-rpc-provider-proxy@npm:0.4.0":
   version: 0.4.0
   resolution: "@polkadot-api/json-rpc-provider-proxy@npm:0.4.0"
   checksum: 10c0/736b563aabb0aabe30f58d478ea4e2a9b48980a1d10bb67a461975662466116e9dfdd0c83ff14a74330bf2dd5a451a92fefd97fd88a09cb5f7679ea57891604e
+  languageName: node
+  linkType: hard
+
+"@polkadot-api/json-rpc-provider-proxy@npm:0.4.1":
+  version: 0.4.1
+  resolution: "@polkadot-api/json-rpc-provider-proxy@npm:0.4.1"
+  checksum: 10c0/849b263aa455254daff5182cfcc4a7c5d1b07b61e0844c65e52edcefad49b0c44cf778fe85d2d17c192589aa0b4ad21ebde46f7f544b272271a168219ae5aadb
   languageName: node
   linkType: hard
 
@@ -5018,6 +5094,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-api/known-chains@npm:0.12.5":
+  version: 0.12.5
+  resolution: "@polkadot-api/known-chains@npm:0.12.5"
+  checksum: 10c0/c8160013e889a3ac47caa7fa8b5c056405236d97d74bd10d858182bec7e6e52bbc667575b5aba36aadfb8ba85d636de90a893b83e4623462d8cb85cc1f050572
+  languageName: node
+  linkType: hard
+
 "@polkadot-api/logs-provider@npm:0.2.0":
   version: 0.2.0
   resolution: "@polkadot-api/logs-provider@npm:0.2.0"
@@ -5038,6 +5121,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-api/merkleize-metadata@npm:1.3.2":
+  version: 1.3.2
+  resolution: "@polkadot-api/merkleize-metadata@npm:1.3.2"
+  dependencies:
+    "@polkadot-api/metadata-builders": "npm:0.15.2"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/utils": "npm:0.4.0"
+  checksum: 10c0/09c49f4309e7c3974b461566c67cca606159dcf7b6db6183adcbd4968fad5ae2c212c3dc37dc407e6fe4f1ccb87793afeed4935b23a7522f47d999cba916fb1a
+  languageName: node
+  linkType: hard
+
 "@polkadot-api/metadata-builders@npm:0.14.3":
   version: 0.14.3
   resolution: "@polkadot-api/metadata-builders@npm:0.14.3"
@@ -5045,6 +5139,16 @@ __metadata:
     "@polkadot-api/substrate-bindings": "npm:0.20.3"
     "@polkadot-api/utils": "npm:0.4.0"
   checksum: 10c0/f84eaf5c27e1cfdb4cab4382b72cef2850a4cdae5203d96d08dbcc87562bc6c641efa31670589d731e23099dab01a3c878e1efddd4046348baf06d932d548be8
+  languageName: node
+  linkType: hard
+
+"@polkadot-api/metadata-builders@npm:0.15.2":
+  version: 0.15.2
+  resolution: "@polkadot-api/metadata-builders@npm:0.15.2"
+  dependencies:
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/utils": "npm:0.4.0"
+  checksum: 10c0/d5490418336e65ab09fb820aeddb0bd0485dd1cdf52bb87f36c24e73018fc7eba840ccb90305adf542596a2d8cb4e9bf10621b2d2f9523f804b68deb656deb60
   languageName: node
   linkType: hard
 
@@ -5068,6 +5172,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-api/metadata-compatibility@npm:0.7.2":
+  version: 0.7.2
+  resolution: "@polkadot-api/metadata-compatibility@npm:0.7.2"
+  dependencies:
+    "@polkadot-api/metadata-builders": "npm:0.15.2"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+  checksum: 10c0/0d0249dbf63841bed97975ca27ecd0da93b93ce7b597323ff79040a27ba33e741fa60b92e542721222335dbc930a02c034cf624055fe88efb46c1e0c862bc4e0
+  languageName: node
+  linkType: hard
+
 "@polkadot-api/observable-client@npm:0.18.7":
   version: 0.18.7
   resolution: "@polkadot-api/observable-client@npm:0.18.7"
@@ -5079,6 +5193,20 @@ __metadata:
   peerDependencies:
     rxjs: ">=7.8.0"
   checksum: 10c0/be7d1d9b12c23d77dcd1c1fa1e10c0e66b34d0286222b3cf7bd479e5a5bd25628b7855e72c6a272ccbd947af348dbc9b3c121aba1158c9b8f97e2509ee3f8e08
+  languageName: node
+  linkType: hard
+
+"@polkadot-api/observable-client@npm:0.19.4":
+  version: 0.19.4
+  resolution: "@polkadot-api/observable-client@npm:0.19.4"
+  dependencies:
+    "@polkadot-api/metadata-builders": "npm:0.15.2"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/substrate-client": "npm:0.7.0"
+    "@polkadot-api/utils": "npm:0.4.0"
+  peerDependencies:
+    rxjs: ">=7.8.0"
+  checksum: 10c0/b66996b57c50461d5130ea0d77780ab015e10fd3ddca7d7fc83140897b8b924660bd31d62eac560cb03eb4d0db7741b4fdc2e82251f2f8131f6724b336a6ed5c
   languageName: node
   linkType: hard
 
@@ -5109,6 +5237,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-api/pjs-signer@npm:0.9.0":
+  version: 0.9.0
+  resolution: "@polkadot-api/pjs-signer@npm:0.9.0"
+  dependencies:
+    "@polkadot-api/metadata-builders": "npm:0.15.2"
+    "@polkadot-api/raw-tx-creator": "npm:0.5.0"
+    "@polkadot-api/signers-common": "npm:0.4.0"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/tx-creator": "npm:0.2.0"
+    "@polkadot-api/utils": "npm:0.4.0"
+  checksum: 10c0/43e38defe3f4340fbdee0faca841c0e22ed95bb3ad990be1f72971c8ce9858ee82604fe897b86ee408a8e776b9f68a3ed9d944443b1116243a70a7ba4d186422
+  languageName: node
+  linkType: hard
+
 "@polkadot-api/polkadot-signer@npm:0.1.6":
   version: 0.1.6
   resolution: "@polkadot-api/polkadot-signer@npm:0.1.6"
@@ -5122,6 +5264,23 @@ __metadata:
   dependencies:
     "@polkadot-api/json-rpc-provider": "npm:0.2.0"
   checksum: 10c0/46e95e4fbddcdc0bf7e4f3a57211d1d64ea42b00b1b177d2226adffefb1ea08e4e54e8c40a8220b15310e2208dc0718fd098d00e84141c326c9f7d31b024c6ff
+  languageName: node
+  linkType: hard
+
+"@polkadot-api/raw-tx-creator@npm:0.5.0":
+  version: 0.5.0
+  resolution: "@polkadot-api/raw-tx-creator@npm:0.5.0"
+  dependencies:
+    "@noble/hashes": "npm:^2.4.0"
+    "@polkadot-api/merkleize-metadata": "npm:1.3.2"
+    "@polkadot-api/metadata-builders": "npm:0.15.2"
+    "@polkadot-api/signers-common": "npm:0.4.0"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/tx-creator": "npm:0.2.0"
+    "@polkadot-api/utils": "npm:0.4.0"
+  peerDependencies:
+    rxjs: ">=7.8.0"
+  checksum: 10c0/2c5335642b90774c33a6bb860788b72218ccc22c6175b12798c7f9d7e8dea2bb23c1cd27f87a04594527ad8ed67979915ac546883d645e5f6eca6ad9fb417b9b
   languageName: node
   linkType: hard
 
@@ -5166,6 +5325,32 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-api/signers-common@npm:0.4.0":
+  version: 0.4.0
+  resolution: "@polkadot-api/signers-common@npm:0.4.0"
+  dependencies:
+    "@polkadot-api/metadata-builders": "npm:0.15.2"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/tx-creator": "npm:0.2.0"
+    "@polkadot-api/utils": "npm:0.4.0"
+  peerDependencies:
+    rxjs: ">=7.8.0"
+  checksum: 10c0/e6b0b1b490cd8e5cb4dc13ba51735c4ef67442c0bd46124a5d0372fa572ff88d4fb5c7b037040bedc9351997937a3cf2e7ab38906f7c8975930268d5cb106581
+  languageName: node
+  linkType: hard
+
+"@polkadot-api/sm-provider@npm:0.3.10":
+  version: 0.3.10
+  resolution: "@polkadot-api/sm-provider@npm:0.3.10"
+  dependencies:
+    "@polkadot-api/json-rpc-provider": "npm:0.2.0"
+    "@polkadot-api/json-rpc-provider-proxy": "npm:0.4.1"
+  peerDependencies:
+    "@polkadot-api/smoldot": ">=0.3"
+  checksum: 10c0/4158bdda190d216214a24e05fcf65fa82a25f16c84a1a52ba0d37da1956f5eb95040b8a5841b79650c2956fe0dd53f5622067e4dbb01db3cef28780540280ac6
+  languageName: node
+  linkType: hard
+
 "@polkadot-api/sm-provider@npm:0.3.7":
   version: 0.3.7
   resolution: "@polkadot-api/sm-provider@npm:0.3.7"
@@ -5188,6 +5373,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-api/smoldot@npm:0.4.9":
+  version: 0.4.9
+  resolution: "@polkadot-api/smoldot@npm:0.4.9"
+  dependencies:
+    "@types/node": "npm:^26.6.5"
+    smoldot: "npm:~3.7.0"
+  checksum: 10c0/a25da265a7d444d681c90d7846af56efcc96b3ccb2d17922789421d7ddbb3260b85b9ae268d32c1430e147be040360b0f36a2d1024c4e6d7872844477d57f383
+  languageName: node
+  linkType: hard
+
 "@polkadot-api/substrate-bindings@npm:0.20.3":
   version: 0.20.3
   resolution: "@polkadot-api/substrate-bindings@npm:0.20.3"
@@ -5197,6 +5392,18 @@ __metadata:
     "@scure/base": "npm:^2.2.0"
     scale-ts: "npm:^1.6.1"
   checksum: 10c0/c58efad1f04c147171bccf2062b3441707e0d41d2a2c56ffa9b1c573fbffa74e546d594e9211e082875dcb6885848bee45b9d7f10be4e7d27d32a3df66618596
+  languageName: node
+  linkType: hard
+
+"@polkadot-api/substrate-bindings@npm:0.21.2":
+  version: 0.21.2
+  resolution: "@polkadot-api/substrate-bindings@npm:0.21.2"
+  dependencies:
+    "@noble/hashes": "npm:^2.4.0"
+    "@polkadot-api/utils": "npm:0.4.0"
+    "@scure/base": "npm:^2.4.0"
+    scale-ts: "npm:^1.6.1"
+  checksum: 10c0/4fa07b34d39c142a19e90cb2518c52b33716c2452c55c01e056f670ecebe265117ecd8f5148d3d4e9c12ab062a9919fa8ea2d2546520776ede6e2d609c64a971
   languageName: node
   linkType: hard
 
@@ -5245,6 +5452,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-api/tx-creator@npm:0.2.0":
+  version: 0.2.0
+  resolution: "@polkadot-api/tx-creator@npm:0.2.0"
+  peerDependencies:
+    rxjs: ^7.8.2
+  checksum: 10c0/b304a9ba763f1986db77a1ee9199b19b0018c61ff435f0933b60ac76c4d188eadc9f5f2852421870499b91c9efeba95931ba17995dd18616b657b104de038f6f
+  languageName: node
+  linkType: hard
+
 "@polkadot-api/utils@npm:0.1.0":
   version: 0.1.0
   resolution: "@polkadot-api/utils@npm:0.1.0"
@@ -5288,6 +5504,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-api/ws-middleware@npm:0.4.2":
+  version: 0.4.2
+  resolution: "@polkadot-api/ws-middleware@npm:0.4.2"
+  dependencies:
+    "@polkadot-api/json-rpc-provider": "npm:0.2.0"
+    "@polkadot-api/json-rpc-provider-proxy": "npm:0.4.1"
+    "@polkadot-api/raw-client": "npm:0.3.0"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/utils": "npm:0.4.0"
+  peerDependencies:
+    rxjs: ">=7.8.0"
+  checksum: 10c0/85ff5d79c30b3f9c4465a30595e3b268c3d0dcea57f69eac066097c2a29cbe1c526089a87740b3e13e6c52515c24136b552d2bc60ebd622443b66fa2bab04c62
+  languageName: node
+  linkType: hard
+
 "@polkadot-api/ws-provider@npm:0.9.0":
   version: 0.9.0
   resolution: "@polkadot-api/ws-provider@npm:0.9.0"
@@ -5298,6 +5529,19 @@ __metadata:
   peerDependencies:
     rxjs: ">=7.8.0"
   checksum: 10c0/cb636fb29c0fe612bfec9c076c99a9fefed495f2c8ab825f46fc7c91afb0c120bf7eb4b35cee7a3eea0864d46a6743a93b1e969b19808cbb1f3716aae6608a75
+  languageName: node
+  linkType: hard
+
+"@polkadot-api/ws-provider@npm:0.9.2":
+  version: 0.9.2
+  resolution: "@polkadot-api/ws-provider@npm:0.9.2"
+  dependencies:
+    "@polkadot-api/json-rpc-provider": "npm:0.2.0"
+    "@polkadot-api/json-rpc-provider-proxy": "npm:0.4.1"
+    "@polkadot-api/utils": "npm:0.4.0"
+  peerDependencies:
+    rxjs: ">=7.8.0"
+  checksum: 10c0/501442a871eb51f737af4cb958a51fd46d6b5eca7e035ddfdef711926edc2363a5d34eba5256f16088a77141a763351854b154d42a00592d2dd0a6eef8d2814f
   languageName: node
   linkType: hard
 
@@ -6077,6 +6321,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-android-arm-eabi@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-android-arm-eabi@npm:4.69.1"
+  conditions: os=android & cpu=arm
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-android-arm64@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-android-arm64@npm:4.62.2"
@@ -6084,9 +6335,30 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-android-arm64@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-android-arm64@npm:4.69.1"
+  conditions: os=android & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-android-x64@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-android-x64@npm:4.69.1"
+  conditions: os=android & cpu=x64
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-darwin-arm64@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-darwin-arm64@npm:4.62.2"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-darwin-arm64@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-darwin-arm64@npm:4.69.1"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
@@ -6098,9 +6370,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-darwin-x64@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-darwin-x64@npm:4.69.1"
+  conditions: os=darwin & cpu=x64
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-freebsd-arm64@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-freebsd-arm64@npm:4.62.2"
+  conditions: os=freebsd & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-freebsd-arm64@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-freebsd-arm64@npm:4.69.1"
   conditions: os=freebsd & cpu=arm64
   languageName: node
   linkType: hard
@@ -6112,9 +6398,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-freebsd-x64@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-freebsd-x64@npm:4.69.1"
+  conditions: os=freebsd & cpu=x64
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-linux-arm-gnueabihf@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-linux-arm-gnueabihf@npm:4.62.2"
+  conditions: os=linux & cpu=arm & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-linux-arm-gnueabihf@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-arm-gnueabihf@npm:4.69.1"
   conditions: os=linux & cpu=arm & libc=glibc
   languageName: node
   linkType: hard
@@ -6126,9 +6426,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-linux-arm-musleabihf@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-arm-musleabihf@npm:4.69.1"
+  conditions: os=linux & cpu=arm & libc=musl
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-linux-arm64-gnu@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-linux-arm64-gnu@npm:4.62.2"
+  conditions: os=linux & cpu=arm64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-linux-arm64-gnu@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-arm64-gnu@npm:4.69.1"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
@@ -6140,9 +6454,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-linux-arm64-musl@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-arm64-musl@npm:4.69.1"
+  conditions: os=linux & cpu=arm64 & libc=musl
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-linux-loong64-gnu@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-linux-loong64-gnu@npm:4.62.2"
+  conditions: os=linux & cpu=loong64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-linux-loong64-gnu@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-loong64-gnu@npm:4.69.1"
   conditions: os=linux & cpu=loong64 & libc=glibc
   languageName: node
   linkType: hard
@@ -6154,9 +6482,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-linux-loong64-musl@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-loong64-musl@npm:4.69.1"
+  conditions: os=linux & cpu=loong64 & libc=musl
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-linux-ppc64-gnu@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-linux-ppc64-gnu@npm:4.62.2"
+  conditions: os=linux & cpu=ppc64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-linux-ppc64-gnu@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-ppc64-gnu@npm:4.69.1"
   conditions: os=linux & cpu=ppc64 & libc=glibc
   languageName: node
   linkType: hard
@@ -6168,9 +6510,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-linux-ppc64-musl@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-ppc64-musl@npm:4.69.1"
+  conditions: os=linux & cpu=ppc64 & libc=musl
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-linux-riscv64-gnu@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-linux-riscv64-gnu@npm:4.62.2"
+  conditions: os=linux & cpu=riscv64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-linux-riscv64-gnu@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-riscv64-gnu@npm:4.69.1"
   conditions: os=linux & cpu=riscv64 & libc=glibc
   languageName: node
   linkType: hard
@@ -6182,9 +6538,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-linux-riscv64-musl@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-riscv64-musl@npm:4.69.1"
+  conditions: os=linux & cpu=riscv64 & libc=musl
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-linux-s390x-gnu@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-linux-s390x-gnu@npm:4.62.2"
+  conditions: os=linux & cpu=s390x & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-linux-s390x-gnu@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-s390x-gnu@npm:4.69.1"
   conditions: os=linux & cpu=s390x & libc=glibc
   languageName: node
   linkType: hard
@@ -6196,9 +6566,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-linux-x64-gnu@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-x64-gnu@npm:4.69.1"
+  conditions: os=linux & cpu=x64 & libc=glibc
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-linux-x64-musl@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-linux-x64-musl@npm:4.62.2"
+  conditions: os=linux & cpu=x64 & libc=musl
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-linux-x64-musl@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-linux-x64-musl@npm:4.69.1"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
@@ -6210,9 +6594,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-openbsd-x64@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-openbsd-x64@npm:4.69.1"
+  conditions: os=openbsd & cpu=x64
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-openharmony-arm64@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-openharmony-arm64@npm:4.62.2"
+  conditions: os=openharmony & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-openharmony-arm64@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-openharmony-arm64@npm:4.69.1"
   conditions: os=openharmony & cpu=arm64
   languageName: node
   linkType: hard
@@ -6224,9 +6622,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-win32-arm64-msvc@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-win32-arm64-msvc@npm:4.69.1"
+  conditions: os=win32 & cpu=arm64
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-win32-ia32-msvc@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-win32-ia32-msvc@npm:4.62.2"
+  conditions: os=win32 & cpu=ia32
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-win32-ia32-msvc@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-win32-ia32-msvc@npm:4.69.1"
   conditions: os=win32 & cpu=ia32
   languageName: node
   linkType: hard
@@ -6238,9 +6650,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@rollup/rollup-win32-x64-gnu@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-win32-x64-gnu@npm:4.69.1"
+  conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
 "@rollup/rollup-win32-x64-msvc@npm:4.62.2":
   version: 4.62.2
   resolution: "@rollup/rollup-win32-x64-msvc@npm:4.62.2"
+  conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@rollup/rollup-win32-x64-msvc@npm:4.69.1":
+  version: 4.69.1
+  resolution: "@rollup/rollup-win32-x64-msvc@npm:4.69.1"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -6261,7 +6687,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@scure/base@npm:^1.1.1, @scure/base@npm:^1.1.7, @scure/base@npm:^1.2.6":
+"@scure/base@npm:^1.1.1, @scure/base@npm:^1.1.7":
   version: 1.2.6
   resolution: "@scure/base@npm:1.2.6"
   checksum: 10c0/49bd5293371c4e062cb6ba689c8fe3ea3981b7bb9c000400dc4eafa29f56814cdcdd27c04311c2fec34de26bc373c593a1d6ca6d754398a488d587943b7c128a
@@ -6272,6 +6698,13 @@ __metadata:
   version: 2.2.0
   resolution: "@scure/base@npm:2.2.0"
   checksum: 10c0/30158ccf5da86b0f06928f1cfe24a29fbea22824adf6f8895222910cade1ad4fe7593958aacf563287e6b4c55746f47395178e7a4763b059c22d6ee8e6f76387
+  languageName: node
+  linkType: hard
+
+"@scure/base@npm:^2.4.0":
+  version: 2.4.0
+  resolution: "@scure/base@npm:2.4.0"
+  checksum: 10c0/985a4bdcafa4289e0cb8b6d53453347308d5ff6ffcbe84d8fac102374fb419b52db565e98fa3931b79a4be1cc3218583065bbca27dfaabca687aac0f3db3639d
   languageName: node
   linkType: hard
 
@@ -6741,6 +7174,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/estree@npm:^1.0.10":
+  version: 1.0.11
+  resolution: "@types/estree@npm:1.0.11"
+  checksum: 10c0/1a3f48546509f10e6359eeabaf35e8f033aa0e170e1812348a6e819e8e3d0697b5121efba7fc4b4061ba1da98b74792ce225d52d0f22ed276eea5fdb2c6c71e3
+  languageName: node
+  linkType: hard
+
 "@types/express-serve-static-core@npm:*, @types/express-serve-static-core@npm:^5.0.0":
   version: 5.1.1
   resolution: "@types/express-serve-static-core@npm:5.1.1"
@@ -6907,6 +7347,15 @@ __metadata:
   dependencies:
     undici-types: "npm:>=7.24.0 <7.24.7"
   checksum: 10c0/addbfe55f14d6a7f149a8796c2fca68463ac6caf911c623f552d07385691d36c0669a9c38724350d0e958131827d59a63c18781e753dede8113a903dd62b7932
+  languageName: node
+  linkType: hard
+
+"@types/node@npm:^26.6.5":
+  version: 26.6.11
+  resolution: "@types/node@npm:26.6.11"
+  dependencies:
+    undici-types: "npm:~8.9.0"
+  checksum: 10c0/9771f1140557ee98f65de05fdc50a4da8d0e602bbbedf206b41f679f95fb52c9a39d854ad813dc3e4f1fb9a4c22f1b4d324607eb299670c515d3ab093701e815
   languageName: node
   linkType: hard
 
@@ -10740,6 +11189,26 @@ __metadata:
   languageName: node
   linkType: hard
 
+"execa@npm:^10.2.0":
+  version: 10.2.1
+  resolution: "execa@npm:10.2.1"
+  dependencies:
+    "@sindresorhus/merge-streams": "npm:^4.0.0"
+    figures: "npm:^6.1.0"
+    get-stream: "npm:^9.0.1"
+    human-signals: "npm:^8.0.1"
+    is-plain-obj: "npm:^4.1.0"
+    is-stream: "npm:^4.0.1"
+    npm-run-path: "npm:^6.0.0"
+    pretty-ms: "npm:^9.3.1"
+    signal-exit: "npm:^4.1.0"
+    strip-final-newline: "npm:^4.0.0"
+    which-command: "npm:^0.1.0"
+    yoctocolors: "npm:^2.2.0"
+  checksum: 10c0/56024ace832edaa08562e73b9746f57751b6d9f458be5640b86b53e10a7cc2cc878a79e92ff22791ae04a3d61421e73096c86595559231a2225f40fcdcb9f5ea
+  languageName: node
+  linkType: hard
+
 "execa@npm:^9.6.1":
   version: 9.6.1
   resolution: "execa@npm:9.6.1"
@@ -11398,7 +11867,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"get-stream@npm:^9.0.0":
+"get-stream@npm:^9.0.0, get-stream@npm:^9.0.1":
   version: 9.0.1
   resolution: "get-stream@npm:9.0.1"
   dependencies:
@@ -13445,7 +13914,7 @@ __metadata:
     "@chainsafe/cypress-polkadot-wallet": "npm:^2.3.0"
     "@cypress/grep": "npm:^6.0.2"
     "@eslint/eslintrc": "npm:^3.3.5"
-    "@noble/hashes": "npm:^1.8.0"
+    "@noble/hashes": "npm:^2.4.0"
     "@open-wc/webpack-import-meta-loader": "npm:^0.4.7"
     "@pmmmwh/react-refresh-webpack-plugin": "npm:^0.6.2"
     "@polkadot-api/descriptors": "portal:.papi/descriptors"
@@ -13455,7 +13924,7 @@ __metadata:
     "@react-three/drei": "npm:^10.7.7"
     "@react-three/fiber": "npm:^9.6.1"
     "@react-three/postprocessing": "npm:^3.0.4"
-    "@scure/base": "npm:^1.2.6"
+    "@scure/base": "npm:^2.4.0"
     "@svgr/webpack": "npm:^8.1.0"
     "@talismn/connect-wallets": "npm:^1.2.8"
     "@testing-library/dom": "npm:^10.4.1"
@@ -13498,7 +13967,7 @@ __metadata:
     marked: "npm:^18.0.5"
     mini-css-extract-plugin: "npm:^2.10.2"
     optimize-css-assets-webpack-plugin: "npm:^6.0.1"
-    polkadot-api: "npm:^2.1.8"
+    polkadot-api: "npm:^3.3.0"
     postcss: "npm:^8.5.25"
     postcss-flexbugs-fixes: "npm:^5.0.2"
     postcss-loader: "npm:^8.2.1"
@@ -14940,7 +15409,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"polkadot-api@npm:^2.0.0-rc.2, polkadot-api@npm:^2.1.8":
+"polkadot-api@npm:^2.0.0-rc.2":
   version: 2.1.8
   resolution: "polkadot-api@npm:2.1.8"
   dependencies:
@@ -14969,6 +15438,39 @@ __metadata:
     papi: bin/cli.js
     polkadot-api: bin/cli.js
   checksum: 10c0/18915cac982fb7d9c63029b49fb7387ebd8f572d582a811f2b9e87d5af93d9ca6dead4e483964bc8fc52416ff2beda867477f94831981059b1718133f94199dd
+  languageName: node
+  linkType: hard
+
+"polkadot-api@npm:^3.3.0":
+  version: 3.3.0
+  resolution: "polkadot-api@npm:3.3.0"
+  dependencies:
+    "@polkadot-api/cli": "npm:0.22.5"
+    "@polkadot-api/ink-contracts": "npm:0.7.2"
+    "@polkadot-api/json-rpc-provider": "npm:0.2.0"
+    "@polkadot-api/known-chains": "npm:0.12.5"
+    "@polkadot-api/logs-provider": "npm:0.2.0"
+    "@polkadot-api/metadata-builders": "npm:0.15.2"
+    "@polkadot-api/metadata-compatibility": "npm:0.7.2"
+    "@polkadot-api/observable-client": "npm:0.19.4"
+    "@polkadot-api/pjs-signer": "npm:0.9.0"
+    "@polkadot-api/raw-tx-creator": "npm:0.5.0"
+    "@polkadot-api/signers-common": "npm:0.4.0"
+    "@polkadot-api/sm-provider": "npm:0.3.10"
+    "@polkadot-api/smoldot": "npm:0.4.9"
+    "@polkadot-api/substrate-bindings": "npm:0.21.2"
+    "@polkadot-api/substrate-client": "npm:0.7.0"
+    "@polkadot-api/tx-creator": "npm:0.2.0"
+    "@polkadot-api/utils": "npm:0.4.0"
+    "@polkadot-api/ws-middleware": "npm:0.4.2"
+    "@polkadot-api/ws-provider": "npm:0.9.2"
+    "@rx-state/core": "npm:^0.1.4"
+  peerDependencies:
+    rxjs: ">=7.8.0"
+  bin:
+    papi: ./bin/cli.js
+    polkadot-api: ./bin/cli.js
+  checksum: 10c0/c3458763cb47740af0ea7272e94943199f9c81e7117d538cb7ac0ff615bc4d417ffd9084e37842a57f432e994e2704eefe77092615b3f0efe907c844e49a2cb2
   languageName: node
   linkType: hard
 
@@ -15872,6 +16374,15 @@ __metadata:
   dependencies:
     parse-ms: "npm:^4.0.0"
   checksum: 10c0/555ea39a1de48a30601938aedb76d682871d33b6dee015281c37108921514b11e1792928b1648c2e5589acc73c8ef0fb5e585fb4c718e340a28b86799e90fb34
+  languageName: node
+  linkType: hard
+
+"pretty-ms@npm:^9.3.1":
+  version: 9.3.1
+  resolution: "pretty-ms@npm:9.3.1"
+  dependencies:
+    parse-ms: "npm:^4.0.0"
+  checksum: 10c0/f034e6197922da40d6f0e73c835baa0f87d89f660966deb651305ee0567e20d5258b9c1782de098069b479036653bd1ad4ee1d6d816d1fde0e47c62d0ce5763d
   languageName: node
   linkType: hard
 
@@ -16782,6 +17293,99 @@ __metadata:
   languageName: node
   linkType: hard
 
+"rollup@npm:^4.64.12":
+  version: 4.69.1
+  resolution: "rollup@npm:4.69.1"
+  dependencies:
+    "@rollup/rollup-android-arm-eabi": "npm:4.69.1"
+    "@rollup/rollup-android-arm64": "npm:4.69.1"
+    "@rollup/rollup-android-x64": "npm:4.69.1"
+    "@rollup/rollup-darwin-arm64": "npm:4.69.1"
+    "@rollup/rollup-darwin-x64": "npm:4.69.1"
+    "@rollup/rollup-freebsd-arm64": "npm:4.69.1"
+    "@rollup/rollup-freebsd-x64": "npm:4.69.1"
+    "@rollup/rollup-linux-arm-gnueabihf": "npm:4.69.1"
+    "@rollup/rollup-linux-arm-musleabihf": "npm:4.69.1"
+    "@rollup/rollup-linux-arm64-gnu": "npm:4.69.1"
+    "@rollup/rollup-linux-arm64-musl": "npm:4.69.1"
+    "@rollup/rollup-linux-loong64-gnu": "npm:4.69.1"
+    "@rollup/rollup-linux-loong64-musl": "npm:4.69.1"
+    "@rollup/rollup-linux-ppc64-gnu": "npm:4.69.1"
+    "@rollup/rollup-linux-ppc64-musl": "npm:4.69.1"
+    "@rollup/rollup-linux-riscv64-gnu": "npm:4.69.1"
+    "@rollup/rollup-linux-riscv64-musl": "npm:4.69.1"
+    "@rollup/rollup-linux-s390x-gnu": "npm:4.69.1"
+    "@rollup/rollup-linux-x64-gnu": "npm:4.69.1"
+    "@rollup/rollup-linux-x64-musl": "npm:4.69.1"
+    "@rollup/rollup-openbsd-x64": "npm:4.69.1"
+    "@rollup/rollup-openharmony-arm64": "npm:4.69.1"
+    "@rollup/rollup-win32-arm64-msvc": "npm:4.69.1"
+    "@rollup/rollup-win32-ia32-msvc": "npm:4.69.1"
+    "@rollup/rollup-win32-x64-gnu": "npm:4.69.1"
+    "@rollup/rollup-win32-x64-msvc": "npm:4.69.1"
+    "@types/estree": "npm:^1.0.10"
+    fsevents: "npm:~2.3.2"
+  dependenciesMeta:
+    "@rollup/rollup-android-arm-eabi":
+      optional: true
+    "@rollup/rollup-android-arm64":
+      optional: true
+    "@rollup/rollup-android-x64":
+      optional: true
+    "@rollup/rollup-darwin-arm64":
+      optional: true
+    "@rollup/rollup-darwin-x64":
+      optional: true
+    "@rollup/rollup-freebsd-arm64":
+      optional: true
+    "@rollup/rollup-freebsd-x64":
+      optional: true
+    "@rollup/rollup-linux-arm-gnueabihf":
+      optional: true
+    "@rollup/rollup-linux-arm-musleabihf":
+      optional: true
+    "@rollup/rollup-linux-arm64-gnu":
+      optional: true
+    "@rollup/rollup-linux-arm64-musl":
+      optional: true
+    "@rollup/rollup-linux-loong64-gnu":
+      optional: true
+    "@rollup/rollup-linux-loong64-musl":
+      optional: true
+    "@rollup/rollup-linux-ppc64-gnu":
+      optional: true
+    "@rollup/rollup-linux-ppc64-musl":
+      optional: true
+    "@rollup/rollup-linux-riscv64-gnu":
+      optional: true
+    "@rollup/rollup-linux-riscv64-musl":
+      optional: true
+    "@rollup/rollup-linux-s390x-gnu":
+      optional: true
+    "@rollup/rollup-linux-x64-gnu":
+      optional: true
+    "@rollup/rollup-linux-x64-musl":
+      optional: true
+    "@rollup/rollup-openbsd-x64":
+      optional: true
+    "@rollup/rollup-openharmony-arm64":
+      optional: true
+    "@rollup/rollup-win32-arm64-msvc":
+      optional: true
+    "@rollup/rollup-win32-ia32-msvc":
+      optional: true
+    "@rollup/rollup-win32-x64-gnu":
+      optional: true
+    "@rollup/rollup-win32-x64-msvc":
+      optional: true
+    fsevents:
+      optional: true
+  bin:
+    rollup: dist/bin/rollup
+  checksum: 10c0/56803c01c25e1ae0aad2a96b049e0f0d036d64e5de78d8fe8f2aaf6dd93ea2d6cbe38d42529fe956d508b6b1b4a7c67c2e3af4100cf4044981f146f52cb80232
+  languageName: node
+  linkType: hard
+
 "rrweb-cssom@npm:^0.8.0":
   version: 0.8.0
   resolution: "rrweb-cssom@npm:0.8.0"
@@ -17260,6 +17864,15 @@ __metadata:
   dependencies:
     ws: "npm:^8.8.1"
   checksum: 10c0/e2b052734d688e0b88a33b947b15b12e2e58a9279f95bc9134cd308ccc6f5fe46c97dcb40f4ace2434fd039c6b136288d0c7417e4be4621cbda3cb24ca29dc26
+  languageName: node
+  linkType: hard
+
+"smoldot@npm:~3.7.0":
+  version: 3.7.0
+  resolution: "smoldot@npm:3.7.0"
+  dependencies:
+    ws: "npm:^8.8.1"
+  checksum: 10c0/cee5ccb2ecddf0e1cf71bf22dfb37acdb920edd2a5b9d34578d1b263222aa9643095adbe85781146390cced226eb0ca7bd0905efe6b92c56fea1c97d0ab09b65
   languageName: node
   linkType: hard
 
@@ -18482,6 +19095,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"undici-types@npm:~8.9.0":
+  version: 8.9.0
+  resolution: "undici-types@npm:8.9.0"
+  checksum: 10c0/51c712c20c087368f62c6fc0f2bc49fa76bfe5dec28ff01584bb677ff29b0622569783c02d43e151143808c48c0503f804093bd2c491b10f2a830138034cb451
+  languageName: node
+  linkType: hard
+
 "undici@npm:^6.25.0":
   version: 6.29.0
   resolution: "undici@npm:6.29.0"
@@ -19089,6 +19709,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"which-command@npm:^0.1.0":
+  version: 0.1.0
+  resolution: "which-command@npm:0.1.0"
+  bin:
+    which-command: cli.js
+  checksum: 10c0/15b3952b466961ce147de197ef2d40d0f6242dac7d07785936541f7b8f6dba632bd6eab0abac362b80efc0029c536d044717c10aa96562831b0d0a7d548a0029
+  languageName: node
+  linkType: hard
+
 "which-typed-array@npm:^1.1.16, which-typed-array@npm:^1.1.19":
   version: 1.1.20
   resolution: "which-typed-array@npm:1.1.20"
@@ -19327,6 +19956,13 @@ __metadata:
   version: 2.1.2
   resolution: "yoctocolors@npm:2.1.2"
   checksum: 10c0/b220f30f53ebc2167330c3adc86a3c7f158bcba0236f6c67e25644c3188e2571a6014ffc1321943bb619460259d3d27eb4c9cc58c2d884c1b195805883ec7066
+  languageName: node
+  linkType: hard
+
+"yoctocolors@npm:^2.2.0":
+  version: 2.2.0
+  resolution: "yoctocolors@npm:2.2.0"
+  checksum: 10c0/ca179aa83401aa0711f268fda38145a44c828e612a5f5265439efb5796cd63c46ca6b786bae3b74c75440a48518c36b5b23cba7fbb76ea8af5a9f85f830a5754
   languageName: node
   linkType: hard
 

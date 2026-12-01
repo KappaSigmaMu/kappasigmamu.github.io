@@ -1,5 +1,5 @@
-import type { PolkadotSigner, Transaction, TxEvent } from 'polkadot-api'
-import type { Observable, Subscription } from 'rxjs'
+import type { Transaction, TxCreator } from 'polkadot-api'
+import type { Subscription } from 'rxjs'
 
 export type StatusChangeHandler = (info: ExtrinsicResult) => void
 
@@ -23,10 +23,10 @@ const errorText = (error: { type: string; value: unknown }): string => {
 
 export function submitTx(
   tx: Transaction,
-  signer: PolkadotSigner | undefined,
+  txCreator: TxCreator | undefined,
   { finalizedText, waitingText = 'Request sent. Waiting for response...', onStatusChange }: SubmitTxOptions
 ): Promise<void> {
-  if (!signer) {
+  if (!txCreator) {
     onStatusChange({ loading: false, message: 'No wallet connected', status: 'error' })
     return Promise.resolve()
   }
@@ -36,7 +36,7 @@ export function submitTx(
   return new Promise((resolve) => {
     let settled = false
     const subscriptionRef: { current?: Subscription } = {}
-    const observable = tx.signSubmitAndWatch(signer) as Observable<TxEvent>
+    const observable = tx.createSubmitAndWatch(txCreator)
 
     const settle = () => {
       if (settled) return
@@ -49,7 +49,7 @@ export function submitTx(
       next: (event) => {
         if (settled) return
 
-        if (event.type === 'txBestBlocksState' && event.found) {
+        if (event.type === 'inBestBlock') {
           if (event.ok) {
             onStatusChange({ loading: false, message: 'Transaction submitted.', status: 'success' })
           } else {

@@ -61,7 +61,7 @@ function nthAvailableIndex(claimedSorted: number[], n: number): number {
 
 const IndexSelectorModal = ({ show, onHide }: IndexSelectorModalProps) => {
   const { api } = useAssetHub()
-  const { activeAccount, polkadotSigner, isSignerLoading } = useAccount()
+  const { activeAccount, txCreator, isSignerLoading } = useAccount()
   const [page, setPage] = useState(0)
   const [pageInput, setPageInput] = useState('1')
   const [onlyAvailable, setOnlyAvailable] = useState(true)
@@ -151,10 +151,10 @@ const IndexSelectorModal = ({ show, onHide }: IndexSelectorModalProps) => {
     !selectedAssignment!.frozen &&
     isSameAddress(selectedAssignment!.owner, activeAccount?.address)
   const busy = claimLoading || freezeLoading || freeLoading || isSignerLoading
-  const canClaim = Boolean(api && polkadotSigner && isSelectedAvailable && !busy)
+  const canClaim = Boolean(api && txCreator && isSelectedAvailable && !busy)
   const ownsSelected = selectedIndex !== null && (claimedIndex === selectedIndex || ownsSelectedUnfrozen)
-  const canFreeze = Boolean(api && polkadotSigner && ownsSelected && !busy)
-  const canFree = Boolean(api && polkadotSigner && ownsSelected && !busy)
+  const canFreeze = Boolean(api && txCreator && ownsSelected && !busy)
+  const canFree = Boolean(api && txCreator && ownsSelected && !busy)
   const isClaimedByOther = Boolean(selectedAssignment) && !ownsSelected
 
   const goToPage = (nextPage: number) => {
@@ -191,7 +191,7 @@ const IndexSelectorModal = ({ show, onHide }: IndexSelectorModalProps) => {
     }
 
     try {
-      await submitTx(claimIndexTx(api, selectedIndex), polkadotSigner, {
+      await submitTx(claimIndexTx(api, selectedIndex), txCreator, {
         finalizedText: `Index ${selectedIndex} claimed successfully.`,
         waitingText: 'Claim submitted. Waiting for confirmation...',
         onStatusChange
@@ -216,7 +216,7 @@ const IndexSelectorModal = ({ show, onHide }: IndexSelectorModalProps) => {
     }
 
     try {
-      await submitTx(freezeIndexTx(api, selectedIndex), polkadotSigner, {
+      await submitTx(freezeIndexTx(api, selectedIndex), txCreator, {
         finalizedText: `Index ${selectedIndex} frozen permanently.`,
         waitingText: 'Freeze submitted. Waiting for confirmation...',
         onStatusChange
@@ -241,7 +241,7 @@ const IndexSelectorModal = ({ show, onHide }: IndexSelectorModalProps) => {
     }
 
     try {
-      await submitTx(freeIndexTx(api, selectedIndex), polkadotSigner, {
+      await submitTx(freeIndexTx(api, selectedIndex), txCreator, {
         finalizedText: `Index ${selectedIndex} freed.`,
         waitingText: 'Free submitted. Waiting for confirmation...',
         onStatusChange
@@ -262,7 +262,7 @@ const IndexSelectorModal = ({ show, onHide }: IndexSelectorModalProps) => {
     onHide()
   }
 
-  const walletReady = Boolean(activeAccount && polkadotSigner)
+  const walletReady = Boolean(activeAccount && txCreator)
   const hasFrozenIndex = Boolean(ownFrozen)
 
   const renderIndexRow = (item: ListItem) => {

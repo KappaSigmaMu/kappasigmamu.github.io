@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@noble/hashes": "^1.8.0",
+    "@noble/hashes": "^2.4.0",
     "@polkadot-api/descriptors": "portal:.papi/descriptors",
     "@polkadot-api/sdk-accounts": "^0.7.0",
     "@polkadot/react-identicon": "^3.16.7",
@@ -14,11 +14,11 @@
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "@react-three/postprocessing": "^3.0.4",
-    "@scure/base": "^1.2.6",
+    "@scure/base": "^2.4.0",
     "@talismn/connect-wallets": "^1.2.8",
     "bootstrap": "^5.3.8",
     "marked": "^18.0.5",
-    "polkadot-api": "^2.1.8",
+    "polkadot-api": "^3.3.0",
     "react": "^19.2.7",
     "react-bootstrap": "^2.10.10",
     "react-circular-progressbar": "^2.2.0",

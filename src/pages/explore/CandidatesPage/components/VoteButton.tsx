@@ -35,7 +35,7 @@ export function VoteButton({
   ...buttonProps
 }: VoteButtonProps) {
   const { api } = useAssetHub()
-  const { polkadotSigner, isSignerLoading } = useAccount()
+  const { txCreator, isSignerLoading } = useAccount()
   const [loading, setLoading] = useState(false)
   const onStatusChange: StatusChangeHandler = ({ loading: nextLoading, message, status }) => {
     setLoading(Boolean(nextLoading))
@@ -50,7 +50,7 @@ export function VoteButton({
         ? api.tx.Society.vote({ candidate: MultiAddress.Id(vote.accountId), approve: vote.approve })
         : api.tx.Society.defender_vote({ approve: vote.approve })
     try {
-      await submitTx(tx, polkadotSigner, { finalizedText: successText, waitingText, onStatusChange })
+      await submitTx(tx, txCreator, { finalizedText: successText, waitingText, onStatusChange })
     } catch (error) {
       console.error(error)
     }
@@ -58,7 +58,7 @@ export function VoteButton({
 
   return (
     <IconButton
-      disabled={disabled || isSignerLoading || !polkadotSigner}
+      disabled={disabled || isSignerLoading || !txCreator}
       loading={loading || isSignerLoading}
       icon={icon}
       onClick={handleVote}
