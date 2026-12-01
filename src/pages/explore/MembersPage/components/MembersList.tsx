@@ -17,12 +17,31 @@ import { toastByStatus } from '@/pages/explore/helpers'
 const StyledDataRow = styled(DataRow)`
   background-color: ${(props) => (props.$isDefender ? props.theme.colors.black : '')};
   border: ${(props) => (props.$isDefender ? `2px solid ${props.theme.colors.secondary}` : '')};
-  &:hover {
-    cursor: pointer;
-  }
-  @media (max-width: 992px) {
-    padding-block: 12px;
-    margin-inline: 2px;
+  @media (max-width: 991.98px) {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 0;
+    padding: 12px 0;
+    margin-inline: 0;
+    line-height: 1.5;
+
+    > * {
+      min-width: 0;
+      width: 100%;
+    }
+
+    > :first-child {
+      grid-row: span 2;
+    }
+
+    > :nth-child(n + 4) {
+      grid-column: 1 / -1;
+    }
+
+    .badge {
+      margin-block: 4px;
+    }
   }
 `
 type Props = { members: SocietyMember[]; activeAccount: WalletAccount | undefined; handleUpdate: () => void }
