@@ -40,6 +40,7 @@ const formatWebpackMessages = require('react-dev-utils/formatWebpackMessages');
 const printHostingInstructions = require('react-dev-utils/printHostingInstructions');
 const FileSizeReporter = require('react-dev-utils/FileSizeReporter');
 const printBuildError = require('react-dev-utils/printBuildError');
+const checkCssUrls = require('./check-css-urls');
 
 const measureFileSizesBeforeBuild =
   FileSizeReporter.measureFileSizesBeforeBuild;
@@ -81,6 +82,12 @@ checkBrowsers(paths.appPath, isInteractive)
   })
   .then(
     ({ stats, previousFileSizes, warnings }) => {
+      for (const { name } of stats.compilation.getAssets()) {
+        if (name.endsWith('.css')) {
+          checkCssUrls(fs.readFileSync(path.join(paths.appBuild, name), 'utf8'), name);
+        }
+      }
+
       if (warnings.length) {
         console.log(chalk.yellow('Compiled with warnings.\n'));
         console.log(warnings.join('\n\n'));
