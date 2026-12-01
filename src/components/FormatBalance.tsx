@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { formatBalance } from '@/chain/format'
 import type { Balance } from '@/chain/types'
 

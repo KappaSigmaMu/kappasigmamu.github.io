@@ -1,5 +1,5 @@
 import IIdenticon from '@polkadot/react-identicon'
-import { IconTheme } from '@polkadot/react-identicon/types'
+import { type IconTheme } from '@polkadot/react-identicon/types'
 import { toastByStatus } from '@/pages/explore/helpers'
 
 type IdenticonProps = {

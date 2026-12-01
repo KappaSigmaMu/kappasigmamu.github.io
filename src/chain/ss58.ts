@@ -1,4 +1,4 @@
-import { blake2b } from '@noble/hashes/blake2b'
+import { blake2b } from '@noble/hashes/blake2.js'
 import { fromBufferToBase58 } from '@polkadot-api/substrate-bindings'
 import { base58 } from '@scure/base'
 import { getSs58AddressInfo, type SS58String } from 'polkadot-api'

@@ -1,5 +1,6 @@
 import type { WalletAccount } from '@talismn/connect-wallets'
-import { getPolkadotSignerFromPjs, type PolkadotSigner, type SignPayload, type SignRaw } from 'polkadot-api/pjs-signer'
+import type { TxCreator } from 'polkadot-api'
+import { getTxCreatorFromPjs, type SignPayload, type SignRaw } from 'polkadot-api/pjs-signer'
 import React, { useContext, useEffect, useMemo, useState } from 'react'
 import { getAccountLevelFromCollections, type SocietyAccountLevel } from '@/chain/society/queries'
 import { useSociety } from '@/chain/society/SocietyContext'
@@ -25,7 +26,7 @@ type StateType = {
   isSignerLoading: boolean
   setActiveAccount: (account: WalletAccount | undefined) => void
   activeAccount: WalletAccount | undefined
-  polkadotSigner: PolkadotSigner | undefined
+  txCreator: TxCreator | undefined
 }
 
 const INIT_STATE: StateType = {
@@ -34,7 +35,7 @@ const INIT_STATE: StateType = {
   level: 'human',
   isLevelLoading: false,
   isSignerLoading: false,
-  polkadotSigner: undefined
+  txCreator: undefined
 }
 
 const AccountContext = React.createContext<StateType>(INIT_STATE)
@@ -42,18 +43,18 @@ const AccountContext = React.createContext<StateType>(INIT_STATE)
 const AccountContextProvider = ({ children }: { children: React.ReactNode }) => {
   const { bids, candidates, memberEntries } = useSociety()
   const [activeAccount, _setActiveAccount] = useState<WalletAccount | undefined>(storedActiveAccount)
-  const [polkadotSigner, setPolkadotSigner] = useState<PolkadotSigner | undefined>(undefined)
+  const [txCreator, setTxCreator] = useState<TxCreator | undefined>(undefined)
   const [isSignerLoading, setIsSignerLoading] = useState(Boolean(storedActiveAccount))
 
   const setActiveAccount = (account: WalletAccount | undefined) => {
     _setActiveAccount(account)
-    setPolkadotSigner(undefined)
+    setTxCreator(undefined)
     localStorage.setItem('activeAccount', JSON.stringify(account))
   }
 
   useEffect(() => {
     if (!activeAccount) {
-      setPolkadotSigner(undefined)
+      setTxCreator(undefined)
       setIsSignerLoading(false)
       return
     }
@@ -67,14 +68,14 @@ const AccountContextProvider = ({ children }: { children: React.ReactNode }) => 
         const signer = wallet?.signer as { signPayload?: SignPayload; signRaw?: SignRaw } | undefined
 
         if (!signer?.signPayload || !signer.signRaw) throw new Error('This wallet does not expose a compatible signer.')
-        const papiSigner = getPolkadotSignerFromPjs(activeAccount.address, signer.signPayload, signer.signRaw)
+        const creator = getTxCreatorFromPjs(activeAccount.address, signer.signPayload, signer.signRaw)
         if (!cancelled) {
-          setPolkadotSigner(papiSigner)
+          setTxCreator(() => creator)
           setIsSignerLoading(false)
         }
       } catch (error) {
         if (!cancelled) {
-          setPolkadotSigner(undefined)
+          setTxCreator(undefined)
           setIsSignerLoading(false)
           toastByStatus.error(error instanceof Error ? error.message : String(error), {})
         }
@@ -106,7 +107,7 @@ const AccountContextProvider = ({ children }: { children: React.ReactNode }) => 
 
   return (
     <AccountContext.Provider
-      value={{ level, isLevelLoading, isSignerLoading, activeAccount, setActiveAccount, polkadotSigner }}
+      value={{ level, isLevelLoading, isSignerLoading, activeAccount, setActiveAccount, txCreator }}
     >
       {children}
     </AccountContext.Provider>

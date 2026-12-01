@@ -1,4 +1,4 @@
-import { getSocietyCandidates, getSocietyInfo, getSocietyMembers, type SocietyMemberSnapshot } from './queries'
+import { type getSocietyCandidates, getSocietyInfo, getSocietyMembers, type SocietyMemberSnapshot } from './queries'
 import type { AssetHubApi } from '@/chain/client'
 import { isSameAddress } from '@/chain/ss58'
 import type { SocietyCandidate, SocietyInfo, SocietyMember } from '@/chain/types'
