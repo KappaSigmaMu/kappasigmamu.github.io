@@ -10,7 +10,6 @@ import { selectNextRoundBidderIds } from './dashboardHelpers'
 import { toastByStatus } from './helpers'
 import { useAccount } from '@/account/AccountContext'
 import { useAssetHub } from '@/chain/ChainProvider'
-import type { TimeParts } from '@/chain/format'
 import { useChainQuery, useChainSub } from '@/chain/hooks'
 import { getAccountIndex } from '@/chain/indices'
 import { buildSocietyCandidatesArray, buildSocietyMembersArray } from '@/chain/society/derived'
@@ -20,10 +19,9 @@ import type { AccountId, ExtrinsicResult, SocietyCandidate } from '@/chain/types
 import { AccountIdentity } from '@/components/AccountIdentity'
 import { FormatBalance } from '@/components/FormatBalance'
 import { LinkWithQuery } from '@/components/LinkWithQuery'
-import { calculateChallengePercentage } from '@/components/rotation-bar/helpers/periods'
+import { SocietyPeriods } from '@/components/rotation-bar/SocietyPeriods'
 import { mapBidToRow, type BidRow } from '@/helpers/bidKind'
 import { useConsts } from '@/hooks/useConsts'
-import { useRelayChainBlockNumber } from '@/hooks/useRelayChainBlockNumber'
 
 type FeaturedMember = {
   accountId: AccountId
@@ -37,8 +35,7 @@ const DashboardPage = (): JSX.Element => {
   const { api } = useAssetHub()
   const { activeAccount } = useAccount()
   const { bids, candidates: candidateState, memberSnapshots, info, totals } = useSociety()
-  const { challengePeriod, graceStrikes, maxCandidateIntake, periodSpend } = useConsts()
-  const relayBlock = useRelayChainBlockNumber()
+  const { graceStrikes, maxCandidateIntake, periodSpend } = useConsts()
   const roundState = useChainSub(
     () =>
       api?.query.Society.RoundCount.watchValue({ at: 'best' }).pipe(
@@ -121,12 +118,6 @@ const DashboardPage = (): JSX.Element => {
       ),
     [bidders, nextPot, maxCandidateIntake, availableMemberships]
   )
-  const challengeInfo =
-    relayBlock !== null && challengePeriod > 0
-      ? calculateChallengePercentage(relayBlock, challengePeriod)
-      : null
-  const challengeProgress = Math.min(100, Math.max(0, challengeInfo?.percentageDone ?? 0))
-  const challengeTime = challengeInfo ? formatRemainingTime(challengeInfo.time) : '—'
   const showVoteMessage = (result: ExtrinsicResult) => {
     setDisabledVote(result.status === 'loading')
     if (result.status === 'success') candidateVoteState.refetch()
@@ -137,24 +128,7 @@ const DashboardPage = (): JSX.Element => {
     <Dashboard data-test="explore-dashboard">
       <OverviewHeader>
         <OverviewTitle>ROUND OVERVIEW</OverviewTitle>
-        <OverviewStatus>
-          <StatusLabels>
-            <span>Challenge Period</span>
-            <InlineRound data-test="dashboard-round">
-              <span>ROUND</span>
-              <RoundNumber>{roundState.data?.value ?? <Spinner animation="border" size="sm" />}</RoundNumber>
-            </InlineRound>
-          </StatusLabels>
-          <ProgressTrack
-            aria-label="Challenge period progress"
-            aria-valuenow={Math.round(challengeProgress)}
-            aria-valuetext={`${challengeTime} remaining`}
-            role="progressbar"
-          >
-            <ProgressValue $percentage={challengeProgress} />
-            <ProgressTime data-test="dashboard-challenge-time">{challengeTime} remaining</ProgressTime>
-          </ProgressTrack>
-        </OverviewStatus>
+        <SocietyPeriods />
       </OverviewHeader>
 
       <DashboardGrid>
@@ -331,10 +305,6 @@ const DashboardPage = (): JSX.Element => {
       </DashboardGrid>
     </Dashboard>
   )
-}
-
-const formatRemainingTime = ({ days, hours, minutes, seconds }: TimeParts): string => {
-  return `${days}d ${hours}h ${minutes}m ${seconds}s`
 }
 
 const LinkedCardHeader = ({ title, to, label }: { title: string; to: string; label: string }) => (
@@ -588,56 +558,6 @@ const OverviewTitle = styled.h1`
   }
 `
 
-const OverviewStatus = styled.div`
-  display: grid;
-  grid-column: 3;
-  gap: 8px;
-  font-size: 1rem;
-
-  @media (max-width: 991.98px) {
-    grid-column: 1;
-    font-size: 0.85rem;
-  }
-`
-
-const StatusLabels = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-`
-
-const ProgressTrack = styled.div`
-  position: relative;
-  width: 100%;
-  height: 20px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: #495057;
-`
-
-const ProgressValue = styled.div<{ $percentage: number }>`
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: ${(props) => props.$percentage}%;
-  border-radius: inherit;
-  background: #01ffff;
-  transition: width 300ms ease;
-`
-
-const ProgressTime = styled.span`
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1;
-  text-shadow: 0 1px 2px #212529;
-`
-
 const DashboardGrid = styled.div`
   display: grid;
   margin-top: 24px;
@@ -725,20 +645,6 @@ const CardBody = styled.div`
   @media (max-width: 991.98px) {
     padding: 12px;
   }
-`
-
-const InlineRound = styled.div`
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: flex-end;
-  font-size: inherit;
-  white-space: nowrap;
-`
-
-const RoundNumber = styled.strong`
-  color: #01ffff;
-  font-weight: 400;
 `
 
 const PotBalances = styled.div`

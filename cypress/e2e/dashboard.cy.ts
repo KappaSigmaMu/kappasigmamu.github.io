@@ -23,8 +23,8 @@ describe('Explore Dashboard', () => {
   it('renders the overview and every dashboard card', () => {
     cy.contains('h1', 'ROUND OVERVIEW').should('be.visible')
     cy.getBySel('dashboard-round').should('contain.text', 'ROUND').and('contain.text', '6')
-    cy.getBySel('dashboard-challenge-time')
-      .invoke('text')
+    cy.get('[role="progressbar"][aria-label="Challenge Period progress"]')
+      .invoke('attr', 'aria-valuetext')
       .should('match', /\d+d \d+h \d+m \d+s remaining/)
 
     DASHBOARD_CARDS.forEach((selector) => cy.getBySel(selector).should('be.visible'))
