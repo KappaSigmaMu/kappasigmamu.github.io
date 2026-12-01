@@ -23,7 +23,7 @@ module.exports = {
     "^(?!.*\\.(js|jsx|mjs|cjs|ts|tsx|css|json)$)": "<rootDir>/config/jest/fileTransform.js"
   },
   transformIgnorePatterns: [
-    "/node_modules/(?!@kappasigmamu|@babel|@polkadot|polkadot-api|@polkadot-api|scale-ts|@noble|@scure|react-router|cookie-es)"
+    "/node_modules/(?!@kappasigmamu|@babel|@polkadot|polkadot-api|@polkadot-api|scale-ts|@noble|@scure|react-router|@remix-run/route-pattern|cookie-es)"
   ],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1"
