@@ -1,6 +1,13 @@
 import type { StatusChange } from 'polkadot-api/ws'
 import React, { useContext, useEffect, useMemo, useState } from 'react'
-import { createChainClient, getTypedApi, type ChainApi, type ChainClient } from './client'
+import {
+  createChainClient,
+  getTypedApi,
+  type AssetHubApi,
+  type ChainApi,
+  type ChainClient,
+  type PeopleApi
+} from './client'
 import { type ChainName } from './endpoints'
 import { LoadingContainer } from '@/components/LoadingContainer'
 
@@ -21,8 +28,8 @@ export type ChainConnection = {
   activeProviderEndpoint: string | null
 }
 
-export type AssetHubConnection = Omit<ChainConnection, 'api'> & { api: import('./client').AssetHubApi | null }
-export type PeopleConnection = Omit<ChainConnection, 'api'> & { api: import('./client').PeopleApi | null }
+export type AssetHubConnection = Omit<ChainConnection, 'api'> & { api: AssetHubApi | null }
+export type PeopleConnection = Omit<ChainConnection, 'api'> & { api: PeopleApi | null }
 
 type ChainContextValue = Partial<Record<ChainName, ChainConnection>>
 

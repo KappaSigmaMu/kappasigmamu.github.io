@@ -1,5 +1,5 @@
-import { FC, HTMLAttributes } from 'react'
-import { Button, ButtonProps, Row } from 'react-bootstrap'
+import { type FC, type HTMLAttributes } from 'react'
+import { Button, type ButtonProps, Row } from 'react-bootstrap'
 import styled from 'styled-components'
 
 type DataRowProps = HTMLAttributes<HTMLDivElement> & Record<string, unknown>
