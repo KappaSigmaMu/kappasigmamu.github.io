@@ -63,8 +63,8 @@ const WelcomePage = (): JSX.Element => {
 
 const StyledContainer = styled(Container)`
   position: absolute;
-  width: 564px;
-  height: 492px;
+  width: min(564px, calc(100% - 24px));
+  min-height: 492px;
   border-radius: 12px;
   background: rgba(52, 58, 64, 0.5);
   text-align: center;
@@ -74,12 +74,32 @@ const StyledContainer = styled(Container)`
   transform: translate(-50%, -50%);
 
   padding: 59px;
+
+  @media (max-width: 575.98px) {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin: 24px auto;
+    padding: 24px 16px;
+    transform: none;
+
+    .col {
+      min-width: 0;
+    }
+  }
 `
 
 const LevelContainer = styled(Container)`
   display: flex;
   flex-direction: column;
   justify-content: center;
+
+  @media (max-width: 767.98px) {
+    img {
+      max-width: 84vw;
+      height: auto;
+    }
+  }
 `
 
 export { WelcomePage }
