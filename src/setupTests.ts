@@ -5,4 +5,10 @@
 import '@testing-library/jest-dom'
 import { TextDecoder, TextEncoder } from 'util'
 
-Object.assign(globalThis, { TextEncoder, TextDecoder })
+class ResizeObserver {
+  public observe() {}
+  public unobserve() {}
+  public disconnect() {}
+}
+
+Object.assign(globalThis, { TextEncoder, TextDecoder, ResizeObserver })

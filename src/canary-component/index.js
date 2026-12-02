@@ -1,11 +1,11 @@
 // @ts-nocheck
 import { Lights, Particles, Points, CameraControls, Model } from "./Components"
 import { defaultConfig } from "./helpers"
-import { ThreeCanary } from "./ThreeCanary"
+import { InteractiveModel } from "./InteractiveModel"
 
 export {
   defaultConfig,
-  ThreeCanary,
+  InteractiveModel,
   CameraControls,
   Lights,
   Model,

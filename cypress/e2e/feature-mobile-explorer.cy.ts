@@ -20,7 +20,8 @@ viewports.forEach(({ name, width, height }) => {
 
     it('leaves Home through the drawer and scrolls the explorer', () => {
       cy.visit(`/${RPC}`)
-      cy.contains('button', /Explore\s*Society/, { timeout: 20000 }).should('be.visible')
+      cy.contains('h1', /A NEW\s+SOCIETY/, { timeout: 20000 }).should('be.visible')
+      cy.contains('a, button', 'Join Society').should('be.visible')
       cy.get('body').should('have.css', 'overflow', 'hidden')
       cy.getBySel('mobile-menu-open').should('be.visible').click()
       cy.getBySel('mobile-menu').should('be.visible').and('not.have.class', 'offcanvas-toggling').within(() => {
