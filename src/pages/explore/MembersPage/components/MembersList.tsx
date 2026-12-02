@@ -104,7 +104,6 @@ const MembersList = ({ members, activeAccount, handleUpdate }: Props): JSX.Eleme
             className="text-center text-lg-start text-truncate"
             role="button"
             tabIndex={0}
-            aria-label={`View account details for ${member.accountId}`}
             onKeyDown={(event) => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault()

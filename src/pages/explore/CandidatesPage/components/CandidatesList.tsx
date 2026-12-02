@@ -101,7 +101,6 @@ const CandidatesList = ({ activeAccount, candidates, handleUpdate }: Props): JSX
             className="text-truncate"
             role="button"
             tabIndex={0}
-            aria-label={`View account details for ${candidate.accountId}`}
             onClick={() => showCandidateDetails(candidate.accountId)}
             onKeyDown={(event) => {
               if (event.key === 'Enter' || event.key === ' ') {
