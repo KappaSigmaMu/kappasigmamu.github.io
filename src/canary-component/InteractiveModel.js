@@ -30,6 +30,7 @@ const InteractiveModel = (props) => {
       <PerspectiveCamera
         makeDefault
         position={config.cameraPosition}
+        fov={config.cameraFov ?? 50}
         near={0.1}
         far={1000}
         zoom={1}
