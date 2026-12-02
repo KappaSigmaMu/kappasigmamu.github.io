@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Container, Row, Col, Modal, Spinner } from 'react-bootstrap'
 import styled from 'styled-components'
 import { useSociety } from '@/chain/society/SocietyContext'
@@ -17,6 +17,7 @@ const GalleryPage = (): JSX.Element => {
   const [gateway, setGateway] = useState('')
   const [imageError, setImageError] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const reportImageUnavailable = useCallback(() => setImageError(true), [])
   useEffect(() => {
     let cancelled = false
     setImageError(false)
@@ -72,10 +73,11 @@ const GalleryPage = (): JSX.Element => {
         <Row>
           {members.map((member) => (
             <ProofOfInkImage
-              key={`${folderHash}:${gateway}:${member}`}
+              key={`${attempt}:${folderHash}:${gateway}:${member}`}
               gateway={gateway}
               folderHash={folderHash}
               member={member}
+              onUnavailable={reportImageUnavailable}
             />
           ))}
         </Row>
@@ -87,26 +89,45 @@ const GalleryPage = (): JSX.Element => {
 const ProofOfInkImage = ({
   gateway,
   folderHash,
-  member
+  member,
+  onUnavailable
 }: {
   gateway: string
   folderHash: string
   member: string
+  onUnavailable: () => void
 }): JSX.Element => {
   const [error, setError] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [imageFailed, setImageFailed] = useState(false)
   const [selectedImage, setSelectedImage] = useState('')
   const [modalShow, setModalShow] = useState(false)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (loading && !error) {
-        setError(true)
-        setLoading(false)
-      }
-    }, 10_000)
-    return () => clearTimeout(timer)
-  }, [loading, error])
   const image = imageUrl({ gateway, folderHash, member })
+  useEffect(() => {
+    if (!loading || error) return
+    const controller = new AbortController()
+    const timer = setTimeout(onUnavailable, 10_000)
+    if (imageFailed) {
+      // Image errors hide HTTP status; only a confirmed 404 means the photo is missing.
+      fetch(image, { method: 'HEAD', cache: 'no-store', signal: controller.signal })
+        .then((response) => {
+          if (controller.signal.aborted) return
+          if (response.status === 404) {
+            setError(true)
+            setLoading(false)
+          } else {
+            onUnavailable()
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) onUnavailable()
+        })
+    }
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [loading, error, imageFailed, image, onUnavailable])
   return (
     <>
       <Col xs={12} sm={6} md={6} lg={3} className="mb-3">
@@ -132,6 +153,7 @@ const ProofOfInkImage = ({
                     setError(false)
                     setLoading(false)
                   }}
+                  onError={() => setImageFailed(true)}
                   style={loading || error ? { display: 'none' } : {}}
                 />
               </Col>

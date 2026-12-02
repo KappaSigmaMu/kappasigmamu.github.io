@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { ThemeProvider } from 'styled-components'
 import { GalleryPage } from '../GalleryPage'
@@ -68,5 +68,49 @@ it('shows an error when the CID is unpinned or every gateway fails', async () =>
   renderPage(<GalleryPage />)
   expect(await screen.findByRole('alert')).toHaveTextContent('Your membership is not affected')
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
+it.each([429, 503, 200])('retries a failed JPEG after a successful folder probe (status %s)', async (status) => {
+  const { container } = renderPage(<GalleryPage />)
+  await screen.findByText('member')
+  jest.mocked(fetch).mockResolvedValueOnce({ status } as Response)
+  fireEvent.error(container.querySelector('img')!)
+  expect(await screen.findByRole('alert')).toHaveTextContent('temporarily unavailable')
+  expect(screen.queryByText('Missing Proof-of-Ink')).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Retry gallery' }))
+  await screen.findByText('member')
+  const image = container.querySelector('img')!
+  fireEvent.load(image)
+  expect(image).toBeVisible()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
+it('shows missing only for a confirmed absent photo', async () => {
+  const { container } = renderPage(<GalleryPage />)
+  await screen.findByText('member')
+  jest.mocked(fetch).mockResolvedValueOnce({ status: 404 } as Response)
+  fireEvent.error(container.querySelector('img')!)
+  expect(await screen.findByText('Missing Proof-of-Ink')).toBeVisible()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
+it('shows unavailable instead of missing when the image status request fails', async () => {
+  const { container } = renderPage(<GalleryPage />)
+  await screen.findByText('member')
+  jest.mocked(fetch).mockRejectedValueOnce(new TypeError('Network error'))
+  fireEvent.error(container.querySelector('img')!)
+  expect(await screen.findByRole('alert')).toHaveTextContent('temporarily unavailable')
+  expect(screen.queryByText('Missing Proof-of-Ink')).not.toBeInTheDocument()
+})
+
+it('shows unavailable instead of missing when an image times out', async () => {
+  jest.useFakeTimers()
+  renderPage(<GalleryPage />)
+  await screen.findByText('member')
+  act(() => jest.advanceTimersByTime(10_000))
+  expect(screen.getByRole('alert')).toHaveTextContent('temporarily unavailable')
+  expect(screen.queryByText('Missing Proof-of-Ink')).not.toBeInTheDocument()
 })
 
