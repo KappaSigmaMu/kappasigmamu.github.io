@@ -12,5 +12,14 @@ async function loadSource(): Promise<ProofOfInkSource> {
 }
 
 export function useProofOfInkSource() {
-  return useChainQuery(() => (source ??= loadSource()), [])
+  return useChainQuery(() => (source ??= loadSource().then(
+    (result) => {
+      if (!result) source = undefined
+      return result
+    },
+    (error: unknown) => {
+      source = undefined
+      throw error
+    }
+  )), [])
 }
