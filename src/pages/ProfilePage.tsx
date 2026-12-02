@@ -6,7 +6,7 @@ import { PROFILE_LEVELS, PROFILE_STAGES, type ProfileLevel } from '@/account/pro
 import { useProfile, type ProfileState } from '@/account/useProfile'
 import { useAssetHub } from '@/chain/ChainProvider'
 import { useChainQuery } from '@/chain/hooks'
-import { getAccountIndex } from '@/chain/indices'
+import { clearIndicesCache, getAccountIndex } from '@/chain/indices'
 import { AccountIdentity } from '@/components/AccountIdentity'
 import { IndexSelectorModal } from '@/components/IndexSelectorModal'
 import { Level } from '@/components/Level'
@@ -34,6 +34,10 @@ const ProfileContent = ({ profile }: { profile: ProfileState }) => {
     () => api && activeAccount ? getAccountIndex(api, activeAccount.address) : undefined,
     [api, activeAccount?.address]
   )
+  const openIndexSelector = () => {
+    if (api) clearIndicesCache(api)
+    setShowIndex(true)
+  }
   const copyAddress = async () => {
     if (!activeAccount) return
     try {
@@ -63,7 +67,7 @@ const ProfileContent = ({ profile }: { profile: ProfileState }) => {
           <ProfileGrid>
             <Artwork>
               <Level level={viewedLevel} />
-              <LinkWithQuery to="/explore/poi" className="btn btn-outline-light w-100 mt-3">
+              <LinkWithQuery to="/explore/poi/gallery" className="btn btn-outline-light w-100 mt-3">
                 View Gallery
               </LinkWithQuery>
             </Artwork>
@@ -89,7 +93,7 @@ const ProfileContent = ({ profile }: { profile: ProfileState }) => {
                       : index.isLoading ? 'Loading…' : index.error ? 'Unavailable' : index.data ?? 'Not set'}
                   </span>
                   {activeAccount && (
-                    <Button size="sm" variant="outline-light" onClick={() => setShowIndex(true)}>
+                    <Button size="sm" variant="outline-light" onClick={openIndexSelector}>
                       Set Index
                     </Button>
                   )}
@@ -165,7 +169,13 @@ const ProfileContent = ({ profile }: { profile: ProfileState }) => {
         </>
       )}
       <Wallets show={showWallets} setShow={setShowWallets} />
-      <IndexSelectorModal show={showIndex} onHide={() => { setShowIndex(false); index.refetch() }} />
+      {showIndex && (
+        <IndexSelectorModal
+          show={showIndex}
+          onHide={() => { setShowIndex(false); index.refetch() }}
+          onIndexChange={index.refetch}
+        />
+      )}
     </Page>
   )
 }
@@ -203,6 +213,7 @@ const Details = styled.div`
   dt { font-weight: 400; color: ${(props) => props.theme.colors.grey}; margin-bottom: 4px; }
   dd { margin-bottom: 24px; }
   .identity { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 24px; }
+  .identity > div { min-width: 0; overflow-wrap: anywhere; }
   .identity .badge { font-size: 12px; }
 `
 

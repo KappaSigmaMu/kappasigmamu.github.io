@@ -114,6 +114,17 @@ it.each([
   expect(screen.getByRole('img', { name: `${title} journey canary` })).toBeInTheDocument()
 })
 
+it('links directly to the Proof of Ink gallery and rules with the RPC settings', () => {
+  mockLevel = 'candidate'
+  renderProfile()
+  expect(screen.getByRole('link', { name: 'View Gallery' }))
+    .toHaveAttribute('href', '/explore/poi/gallery?rpc=ws://localhost:8000')
+  expect(screen.getByRole('link', { name: 'Proof of Ink rules' }))
+    .toHaveAttribute('href', '/explore/poi/rules?rpc=ws://localhost:8000')
+  expect(screen.getByRole('link', { name: 'Proof of Ink gallery' }))
+    .toHaveAttribute('href', '/explore/poi/gallery?rpc=ws://localhost:8000')
+})
+
 it('recognizes the defending member across address prefixes', () => {
   mockLevel = 'cyborg'
   mockDefender = normalizeAddress(ADDRESS, 2)
