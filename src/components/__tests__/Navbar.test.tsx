@@ -64,7 +64,7 @@ describe('Navbar', () => {
 
     expect(screen.getAllByRole('link', { name: 'Home' })).toHaveLength(1)
     expect(screen.getAllByRole('link', { name: 'Explore' })).toHaveLength(1)
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/journey')
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
     expect(screen.getAllByRole('link', { name: 'Wiki' })[0]).toHaveAttribute('aria-current', 'page')
     expect(screen.getAllByRole('link', { name: 'Gilberto Gil Partnership' })).toHaveLength(1)
     expect(screen.getByRole('button', { name: 'Connect Wallet' })).toBeInTheDocument()
@@ -135,8 +135,8 @@ describe('Navbar', () => {
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('marks Profile active on the journey route', () => {
-    renderNavbar('/journey')
+  it('marks Profile active on the profile route', () => {
+    renderNavbar('/profile')
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page')
   })
 
