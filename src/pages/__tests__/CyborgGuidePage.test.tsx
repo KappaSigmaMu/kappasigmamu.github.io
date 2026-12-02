@@ -4,7 +4,7 @@ import { ThemeProvider } from 'styled-components'
 import { CyborgGuidePage } from '../CyborgGuidePage'
 import { Theme } from '@/styles/Theme'
 
-it('offers the guide resources as external links in the three footer groups', () => {
+it('offers the guide resources in new tabs in the three footer groups', () => {
   render(
     <ThemeProvider theme={Theme}>
       <MemoryRouter><CyborgGuidePage /></MemoryRouter>
@@ -14,6 +14,10 @@ it('offers the guide resources as external links in the three footer groups', ()
   for (const group of ['About', 'Community', 'Development']) {
     expect(footer.getByRole('heading', { name: group })).toBeInTheDocument()
   }
+  expect(footer.getByRole('link', { name: 'Become a Cyborg' })).toHaveAttribute('href', '/wiki')
+  expect(footer.getByRole('link', { name: 'Subsocial' })).toHaveAttribute(
+    'href', 'https://docs.subsocial.network/'
+  )
   expect(footer.getByRole('link', { name: 'Cyborg Lounge' })).toHaveAttribute(
     'href', 'https://matrix.to/#/!BUmiAAnAYSRGarqwOt:matrix.parity.io?via=matrix.parity.io'
   )
