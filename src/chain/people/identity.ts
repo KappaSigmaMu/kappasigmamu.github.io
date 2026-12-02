@@ -13,8 +13,27 @@ function getSdk(api: PeopleApi) {
   return sdk
 }
 
-export const getIdentity = (api: PeopleApi, accountId: AccountId): Promise<Identity | null> =>
-  getSdk(api).getIdentity(accountId)
+type IdentityBatch = {
+  accountIds: Set<AccountId>
+  result: Promise<Record<string, Identity | null>>
+}
+
+const pendingBatches = new WeakMap<PeopleApi, IdentityBatch>()
+
+export function getIdentity(api: PeopleApi, accountId: AccountId): Promise<Identity | null> {
+  let batch = pendingBatches.get(api)
+  if (!batch) {
+    const accountIds = new Set<AccountId>()
+    const result = Promise.resolve().then(() => {
+      pendingBatches.delete(api)
+      return getIdentities(api, [...accountIds])
+    })
+    batch = { accountIds, result }
+    pendingBatches.set(api, batch)
+  }
+  batch.accountIds.add(accountId)
+  return batch.result.then((identities) => identities[accountId])
+}
 
 export const getIdentities = (api: PeopleApi, accountIds: AccountId[]): Promise<Record<string, Identity | null>> =>
   getSdk(api).getIdentities(accountIds)
