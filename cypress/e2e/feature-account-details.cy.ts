@@ -3,12 +3,11 @@ const CHOPSTICKS_TASK_TIMEOUT = 30000
 const openDetails = (rowPrefix: string) => {
   cy.getBySelLike(rowPrefix, { timeout: 20000 })
     .first()
-    .find('[aria-label^="View account details for "]')
-    .as('accountCell')
-    .invoke('attr', 'aria-label')
-    .then((label) => {
-      const address = String(label).replace('View account details for ', '')
-      cy.get('@accountCell').click()
+    .as('accountRow')
+    .invoke('attr', 'data-test')
+    .then((rowId) => {
+      const address = String(rowId).slice(rowPrefix.length)
+      cy.get('@accountRow').find('[role="button"]').first().click()
       cy.wrap(address).as('address')
     })
 }

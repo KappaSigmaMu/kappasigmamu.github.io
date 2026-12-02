@@ -6,6 +6,7 @@ import { ChainState, useAssetHub, usePeople } from '@/chain/ChainProvider'
 import { getAccountIndex } from '@/chain/indices'
 import { getIdentity } from '@/chain/people/identity'
 import { useSociety } from '@/chain/society/SocietyContext'
+import { accountIndexToString } from '@/chain/ss58'
 import type { SocietyMember } from '@/chain/types'
 import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { BiddersList } from '@/pages/explore/BiddersPage/BiddersList'
@@ -18,7 +19,10 @@ jest.mock('../../chain/ChainProvider', () => ({
   useAssetHub: jest.fn(),
   usePeople: jest.fn()
 }))
-jest.mock('../../chain/indices', () => ({ getAccountIndex: jest.fn() }))
+jest.mock('../../chain/indices', () => ({
+  ...jest.requireActual('../../chain/indices'),
+  getAccountIndex: jest.fn()
+}))
 jest.mock('../../chain/people/identity', () => ({ getIdentity: jest.fn() }))
 jest.mock('../../chain/society/SocietyContext', () => ({ useSociety: jest.fn() }))
 jest.mock('../../chain/society/tx', () => ({ submitTx: jest.fn() }))
@@ -101,7 +105,7 @@ it.each(['member', 'defender', 'candidate', 'bidder'])('opens shared account det
       />
     )
   renderPanel(list)
-  const trigger = await screen.findByRole('button', { name: `View account details for ${accountId}` })
+  const trigger = await screen.findByRole('button', { name: 'Cyborg Alice' })
   fireEvent.keyDown(trigger, { key: 'Enter' })
   const panel = await screen.findByRole('dialog')
   expect(await within(panel).findByText('alice@example.org')).toBeInTheDocument()
@@ -120,6 +124,60 @@ it('shows an address and Subscan link without an identity or index', async () =>
   expect(screen.getByText(accountId)).toBeInTheDocument()
   expect(screen.queryByText(/^Index:/)).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'View on Subscan' })).toHaveAttribute('rel', 'noopener noreferrer')
+})
+
+it.each([
+  { rank: 0, strikes: 0 },
+  { rank: 1, strikes: 3 }
+])('shows the selected member level, rank $rank and strikes $strikes', async ({ rank, strikes }) => {
+  ;(useSociety as jest.Mock).mockReturnValue({
+    memberEntries: { data: [{ accountId, member: { rank, strikes } }], error: null }
+  })
+  renderPanel(<AccountDetailsOffcanvas accountId={accountId} show onClose={jest.fn()} />)
+  expect(await screen.findByText('CYBORG')).toBeInTheDocument()
+  expect(screen.getByText(`Rank: ${rank}`)).toBeInTheDocument()
+  expect(screen.getByText(`Strikes: ${strikes}`)).toBeInTheDocument()
+  await screen.findByText('alice@example.org')
+})
+
+it('does not show member badges for a non-member', async () => {
+  ;(useSociety as jest.Mock).mockReturnValue({
+    memberEntries: { data: [{ accountId, member: { rank: 1, strikes: 3 } }], error: null }
+  })
+  renderPanel(<AccountDetailsOffcanvas accountId={otherAccountId} show onClose={jest.fn()} />)
+  await screen.findByText('alice@example.org')
+  expect(screen.queryByText('CYBORG')).not.toBeInTheDocument()
+  expect(screen.queryByText(/^Rank:/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/^Strikes:/)).not.toBeInTheDocument()
+})
+
+it('retries a cached index rejection without blocking identity or Subscan', async () => {
+  const getEntries = jest
+    .fn()
+    .mockRejectedValueOnce(new Error('Index lookup failed'))
+    .mockResolvedValue([{ keyArgs: [42], value: [accountId, 0n, false] }])
+  ;(useAssetHub as jest.Mock).mockReturnValue({
+    api: { query: { Indices: { Accounts: { getEntries } } } },
+    state: ChainState.ready
+  })
+  ;(getAccountIndex as jest.Mock).mockImplementation(
+    jest.requireActual<{ getAccountIndex: typeof getAccountIndex }>('../../chain/indices').getAccountIndex
+  )
+  renderPanel(<AccountDetailsOffcanvas accountId={accountId} show onClose={jest.fn()} />)
+
+  const indexError = await screen.findByRole('region', { name: 'Account index' })
+  expect(within(indexError).getByText('Index lookup failed')).toBeInTheDocument()
+  expect(await screen.findByText('alice@example.org')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'View on Subscan' })).toHaveAttribute(
+    'href', `https://kusama.subscan.io/account/${accountId}`
+  )
+
+  fireEvent.click(within(indexError).getByRole('button', { name: 'Retry' }))
+
+  expect(await screen.findByText(`Index: ${accountIndexToString(42)}`)).toBeInTheDocument()
+  expect(screen.queryByText('Index lookup failed')).not.toBeInTheDocument()
+  expect(getEntries).toHaveBeenCalledTimes(2)
+  expect(screen.getByText('alice@example.org')).toBeInTheDocument()
 })
 
 it('keeps identity fields that have no display name', async () => {

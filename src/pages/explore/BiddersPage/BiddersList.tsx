@@ -95,7 +95,6 @@ const BiddersList = ({ bids, activeAccount, handleResult }: Props): JSX.Element 
               className="text-center text-lg-start text-truncate"
               role="button"
               tabIndex={0}
-              aria-label={`View account details for ${bid.who}`}
               onClick={() => setSelectedAccount(bid.who)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {

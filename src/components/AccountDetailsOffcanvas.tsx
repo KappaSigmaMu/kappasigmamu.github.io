@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
-import { Container } from 'react-bootstrap'
+import { Badge, Container } from 'react-bootstrap'
 import styled from 'styled-components'
 import { ChainState, useAssetHub, usePeople } from '@/chain/ChainProvider'
 import { useChainQuery } from '@/chain/hooks'
-import { getAccountIndex } from '@/chain/indices'
+import { clearIndicesCache, getAccountIndex } from '@/chain/indices'
 import { getIdentity } from '@/chain/people/identity'
+import { useSociety } from '@/chain/society/SocietyContext'
+import { isSameAddress } from '@/chain/ss58'
 import type { AccountId } from '@/chain/types'
 import { AccountHeader } from '@/pages/explore/components/AccountHeader'
 import { ChainError } from '@/pages/explore/components/ChainError'
@@ -41,6 +43,8 @@ export function AccountDetailsOffcanvas({
 function AccountDetails({ accountId }: { accountId: AccountId }) {
   const people = usePeople()
   const assetHub = useAssetHub()
+  const { memberEntries } = useSociety()
+  const member = memberEntries.data?.find((entry) => isSameAddress(entry.accountId, accountId))?.member
   const identity = useChainQuery(
     () => (people.api && people.state === ChainState.ready ? getIdentity(people.api, accountId) : undefined),
     [people.api, people.state, accountId]
@@ -49,6 +53,10 @@ function AccountDetails({ accountId }: { accountId: AccountId }) {
     () => (assetHub.api ? getAccountIndex(assetHub.api, accountId) : undefined),
     [assetHub.api, accountId]
   )
+  const retryIndex = () => {
+    if (assetHub.api) clearIndicesCache(assetHub.api)
+    index.refetch()
+  }
   const info = identity.data?.info
   const identityUnavailable = people.state === ChainState.error || people.state === ChainState.disconnected
   const fields = [
@@ -63,12 +71,26 @@ function AccountDetails({ accountId }: { accountId: AccountId }) {
   return (
     <Container>
       <AccountHeader accountId={accountId} />
+      {member && (
+        <div className="mt-3 d-flex justify-content-center gap-2">
+          <Badge pill>CYBORG</Badge>
+          <Badge pill>Rank: {member.rank}</Badge>
+          <Badge pill>Strikes: {member.strikes}</Badge>
+        </div>
+      )}
       <div className="mt-3 text-center">
         <a href={`https://kusama.subscan.io/account/${accountId}`} target="_blank" rel="noopener noreferrer">
           View on Subscan
         </a>
       </div>
-      {index.data !== undefined && <p className="mt-4">Index: {index.data}</p>}
+      {index.error ? (
+        <section className="mt-4" aria-label="Account index">
+          <h4>Index</h4>
+          <ChainError error={index.error} onRetry={retryIndex} />
+        </section>
+      ) : (
+        index.data !== undefined && <p className="mt-4">Index: {index.data}</p>
+      )}
       <section className="mt-4" aria-label="On-chain identity">
         <h4>Identity</h4>
         {identity.error ? (
