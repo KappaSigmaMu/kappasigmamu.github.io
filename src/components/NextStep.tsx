@@ -89,7 +89,9 @@ const NextStep = ({ level, state, onConnect }: {
               ? 'If you were approved, you can claim your membership.'
               : 'Claim membership becomes available after the voting period.'}
           </p>
-          <LinkWithQuery to="/explore/poi">Proof of Ink rules and gallery</LinkWithQuery>
+          <LinkWithQuery to="/explore/poi/rules">Proof of Ink rules</LinkWithQuery>
+          {' and '}
+          <LinkWithQuery to="/explore/poi/gallery">Proof of Ink gallery</LinkWithQuery>
           {!state.isClaimPeriod && (
             <Link to={{ pathname: '/profile', search: claimSearch.toString() }} className="d-block mt-2">
               I&apos;ve already submitted Proof of Ink

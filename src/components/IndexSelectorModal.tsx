@@ -32,6 +32,7 @@ import { toastByStatus } from '@/pages/explore/helpers'
 type IndexSelectorModalProps = {
   show: boolean
   onHide: () => void
+  onIndexChange?: () => void
 }
 
 type ListItem = {
@@ -59,7 +60,7 @@ function nthAvailableIndex(claimedSorted: number[], n: number): number {
   return n + low
 }
 
-const IndexSelectorModal = ({ show, onHide }: IndexSelectorModalProps) => {
+const IndexSelectorModal = ({ show, onHide, onIndexChange }: IndexSelectorModalProps) => {
   const { api } = useAssetHub()
   const { activeAccount, txCreator, isSignerLoading } = useAccount()
   const [page, setPage] = useState(0)
@@ -187,6 +188,7 @@ const IndexSelectorModal = ({ show, onHide }: IndexSelectorModalProps) => {
       if (!loading && status === 'success') {
         setClaimedIndex(selectedIndex)
         refreshIndices()
+        onIndexChange?.()
       }
     }
 
@@ -212,6 +214,7 @@ const IndexSelectorModal = ({ show, onHide }: IndexSelectorModalProps) => {
       if (!loading && status === 'success') {
         setClaimedIndex(null)
         refreshIndices()
+        onIndexChange?.()
       }
     }
 
@@ -237,6 +240,7 @@ const IndexSelectorModal = ({ show, onHide }: IndexSelectorModalProps) => {
       if (!loading && status === 'success') {
         setClaimedIndex(null)
         refreshIndices()
+        onIndexChange?.()
       }
     }
 
