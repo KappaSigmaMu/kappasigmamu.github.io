@@ -19,23 +19,26 @@ const SUITES = {
   'user-journeys': 'cypress/e2e/user-journeys.cy.ts',
   'error-handling': 'cypress/e2e/error-handling.cy.ts',
   suspended: 'cypress/e2e/suspended.cy.ts',
+  features: 'cypress/e2e/feature-*.cy.ts',
 }
 
 function parseArgs(argv) {
-  const flags = new Set(['--failed', '--headed'])
+  const flags = new Set(['--failed', '--headed', '--video'])
   const positional = []
   let failed = false
   let headed = false
+  let video = false
 
   for (const arg of argv) {
     if (arg === '--failed') failed = true
     else if (arg === '--headed') headed = true
+    else if (arg === '--video') video = true
     else if (flags.has(arg)) {
       // reserved for future flags
     } else positional.push(arg)
   }
 
-  return { positional, failed, headed }
+  return { positional, failed, headed, video }
 }
 
 function escapeRegex(value) {
@@ -92,8 +95,6 @@ function buildCypressCommand({ mode, spec, grep, headed }) {
     parts.push(`--spec ${spec}`)
   }
 
-  parts.push('--config video=false')
-
   if (grep) {
     const escapedGrep = grep.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
     parts.push(`--expose grep="${escapedGrep}",grepFilterSpecs=true,grepOmitFiltered=true`)
@@ -118,8 +119,8 @@ function runWithServers(cypressCommand) {
 function printUsage() {
   const suiteNames = Object.keys(SUITES).join(', ')
   console.error(`Usage:
-  yarn test:e2e <suite> [--failed] [--headed]
-  yarn test:e2e all [--failed] [--headed]
+  yarn test:e2e <suite|spec path> [--failed] [--headed] [--video]
+  yarn test:e2e all [--failed] [--headed] [--video]
   yarn test:e2e grep "<title substring>" [--failed]
   yarn test:e2e open
 
@@ -128,11 +129,14 @@ Suites: ${suiteNames}
 Options:
   --failed   Re-run only tests that failed in the last run (cached in cypress/.cache/failed-tests.json)
   --headed   Run Cypress in headed mode (local debugging)
+  --video    Record a video per spec (cypress/videos)
 `)
 }
 
 function main() {
-  const { positional, failed, headed } = parseArgs(process.argv.slice(2))
+  const { positional, failed, headed, video } = parseArgs(process.argv.slice(2))
+  // Cypress 16 ignores `--config video=…` here because cypress.config.ts sets it; read it from the env instead.
+  if (video) process.env.E2E_VIDEO = 'true'
 
   if (positional.length === 0) {
     printUsage()
@@ -179,9 +183,9 @@ function main() {
     process.exit(result.status ?? 1)
   }
 
-  const spec = SUITES[target]
+  const spec = SUITES[target] ?? (target.endsWith('.cy.ts') && existsSync(path.join(ROOT, target)) ? target : undefined)
   if (!spec) {
-    console.error(`Unknown e2e suite "${target}".`)
+    console.error(`Unknown e2e suite or spec "${target}".`)
     printUsage()
     process.exit(1)
   }
