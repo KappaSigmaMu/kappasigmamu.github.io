@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Button, Navbar as RBNavbar, OverlayTrigger, Tooltip } from 'react-bootstrap'
+import { useEffect, useRef, useState } from 'react'
+import { Button, Navbar as RBNavbar, Offcanvas, OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { FaBars, FaTriangleExclamation, FaXmark } from 'react-icons/fa6'
 import styled from 'styled-components'
 import { IndexSelectorModal } from './IndexSelectorModal'
@@ -15,7 +15,7 @@ import KappaSigmaMu from '@/static/kappa-sigma-mu-logo-trimmed.svg'
 const navigationItems = [
   { label: 'Home', to: '/', testId: 'nav-link-home' },
   { label: 'Explore', to: '/explore', testId: 'nav-link-explore' },
-  { label: 'Journey', to: '/journey', testId: 'nav-link-journey' },
+  { label: 'Profile', to: '/journey', testId: 'nav-link-journey' },
   { label: 'Wiki', to: '/wiki', testId: 'nav-link-wiki' },
   { label: 'Gilberto Gil Partnership', to: '/gilbertogil', testId: 'nav-link-gilberto-gil' }
 ]
@@ -28,19 +28,34 @@ const Navbar = ({
 }: NavRouteProps) => {
   const [showMenu, setShowMenu] = useState(false)
   const [showIndexSelector, setShowIndexSelector] = useState(false)
+  const [showWallets, setShowWallets] = useState(false)
+  const openWalletsAfterExit = useRef(false)
+  const { activeAccount, setActiveAccount } = useAccount()
 
   useEffect(() => {
-    if (!showMenu) return
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowMenu(false)
+    const desktop = window.matchMedia('(min-width: 992px)')
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setShowMenu(false)
     }
-
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [showMenu])
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
 
   const closeMenu = () => setShowMenu(false)
+  const openWallets = () => {
+    if (showMenu) {
+      openWalletsAfterExit.current = true
+      closeMenu()
+    } else {
+      setShowWallets(true)
+    }
+  }
+  const handleMenuExited = () => {
+    if (openWalletsAfterExit.current) {
+      openWalletsAfterExit.current = false
+      setShowWallets(true)
+    }
+  }
   const openIndexSelector = () => {
     setShowMenu(false)
     setShowIndexSelector(true)
@@ -87,41 +102,59 @@ const Navbar = ({
               <FaBars />
             </MenuButton>
           </MobileHeader>
-          {showAccount && <AccountNavbar />}
+          {showAccount && <AccountNavbar onClick={openWallets} />}
         </HeaderInner>
       </HeaderNavbar>
 
-      {showMenu && (
-        <>
-          <MenuBackdrop onClick={closeMenu} aria-hidden="true" />
-          <MobileDrawer id="mobile-navigation" aria-label="Mobile navigation" data-test="mobile-menu">
-            <DrawerHeader>
-              {showBrandIcon && <NavbarBrand onClick={closeMenu} />}
-              <CloseButton type="button" onClick={closeMenu} aria-label="Close navigation menu">
-                <FaXmark />
-              </CloseButton>
-            </DrawerHeader>
+      <MobileDrawer
+        id="mobile-navigation"
+        show={showMenu}
+        onHide={closeMenu}
+        onExited={handleMenuExited}
+        placement="start"
+        aria-label="Mobile navigation"
+        data-test="mobile-menu"
+      >
+        <DrawerHeader>
+          {showBrandIcon && <NavbarBrand onClick={closeMenu} />}
+          <CloseButton type="button" onClick={closeMenu} aria-label="Close navigation menu">
+            <FaXmark />
+          </CloseButton>
+        </DrawerHeader>
 
-            {showNavLinks && (
-              <MobileNavigation aria-label="Primary navigation">
-                {navigationItems.map((item) => (
-                  <MobileNavLink key={item.to} to={item.to} data-test={item.testId} onClick={closeMenu}>
-                    {item.label}
-                  </MobileNavLink>
-                ))}
-              </MobileNavigation>
-            )}
+        {showNavLinks && (
+          <MobileNavigation aria-label="Primary navigation">
+            {navigationItems.map((item) => (
+              <MobileNavLink key={item.to} to={item.to} data-test={item.testId} onClick={closeMenu}>
+                {item.label}
+              </MobileNavLink>
+            ))}
+          </MobileNavigation>
+        )}
 
-            <DrawerActions>
-              <SettingsDropdown mobile />
-              <MobileIndexAction type="button" onClick={openIndexSelector} data-test="mobile-index-selector">
-                <FaTriangleExclamation aria-hidden="true" />
-                <span>Account Index</span>
-              </MobileIndexAction>
-            </DrawerActions>
-          </MobileDrawer>
-        </>
-      )}
+        <DrawerActions>
+          <SettingsDropdown mobile />
+          <MobileIndexAction type="button" onClick={openIndexSelector} data-test="mobile-index-selector">
+            <FaTriangleExclamation aria-hidden="true" />
+            <span>Account Index</span>
+          </MobileIndexAction>
+        </DrawerActions>
+        {showAccount && (
+          <DrawerWalletAction>
+            <Button
+              variant={activeAccount ? 'outline-primary' : 'primary'}
+              onClick={activeAccount ? () => {
+                setActiveAccount(undefined)
+                closeMenu()
+              } : openWallets}
+            >
+              {activeAccount ? 'Log out' : 'Connect Wallet'}
+            </Button>
+          </DrawerWalletAction>
+        )}
+      </MobileDrawer>
+
+      {showWallets && <Wallets show={showWallets} setShow={setShowWallets} />}
 
       {showIndexSelector && (
         <IndexSelectorModal show={showIndexSelector} onHide={() => setShowIndexSelector(false)} />
@@ -152,22 +185,20 @@ const NavbarBrand = ({ onClick }: { onClick?: () => void }) => (
   </BrandLink>
 )
 
-const AccountNavbar = () => {
+const AccountNavbar = ({ onClick }: { onClick: () => void }) => {
   const { activeAccount } = useAccount()
-  const [showWallets, setShowWallets] = useState(false)
 
   return (
     <AccountContainer>
       <Button
         className={activeAccount ? 'p-0 px-2' : undefined}
         variant={activeAccount ? 'outline-primary' : 'primary'}
-        onClick={() => setShowWallets(true)}
+        onClick={onClick}
         style={{ minHeight: '38px' }}
         data-test={activeAccount ? 'connected-account' : 'connect-wallet-button'}
       >
         {activeAccount ? <SelectedAccount /> : 'Connect Wallet'}
       </Button>
-      {showWallets && <Wallets show={showWallets} setShow={setShowWallets} />}
     </AccountContainer>
   )
 }
@@ -314,8 +345,8 @@ const AccountContainer = styled.div`
 
 const MenuButton = styled.button`
   display: inline-flex;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -331,32 +362,15 @@ const MenuButton = styled.button`
   }
 `
 
-const MenuBackdrop = styled.div`
-  position: fixed;
-  z-index: 1040;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-
-  @media (min-width: 992px) {
-    display: none;
-  }
-`
-
-const MobileDrawer = styled.aside`
-  position: fixed;
-  z-index: 1045;
-  top: 0;
-  left: 0;
-  display: flex;
-  width: min(320px, 88vw);
+const MobileDrawer = styled(Offcanvas)`
+  --bs-offcanvas-width: min(375px, 100vw);
   height: 100dvh;
-  flex-direction: column;
   overflow-y: auto;
   background: #22272b;
   box-shadow: 8px 0 24px rgba(0, 0, 0, 0.35);
 
-  @media (min-width: 992px) {
-    display: none;
+  > * {
+    flex-shrink: 0;
   }
 `
 
@@ -427,6 +441,18 @@ const DrawerActions = styled.div`
   padding-top: 4px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   flex-direction: column;
+`
+
+const DrawerWalletAction = styled.div`
+  margin-top: auto;
+  padding: 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+
+  .btn {
+    width: 100%;
+    min-height: 44px;
+  }
 `
 
 const WarningButton = styled.button`

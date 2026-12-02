@@ -25,7 +25,7 @@ const NavigationBar = ({ totals, loading = false }: { totals: Totals; loading?: 
     <>
       <StyledNav
         defaultActiveKey="/explore/bidders"
-        className={showSubNav ? 'd-block d-lg-flex py-2 mt-4' : 'd-block d-lg-flex py-2 my-4'}
+        className={showSubNav ? 'py-2 mt-4' : 'py-2 my-4'}
       >
         <StyledNavItem>
           <Nav.Link as={LinkWithQuery} to="/explore/bidders">
@@ -59,7 +59,7 @@ const NavigationBar = ({ totals, loading = false }: { totals: Totals; loading?: 
         </StyledNavItem>
         <StyledNavItem>
           <Nav.Link as={LinkWithQuery} to="/journey">
-            Journey
+            Profile
           </Nav.Link>
         </StyledNavItem>
       </StyledNav>
@@ -94,9 +94,16 @@ const NavigationBar = ({ totals, loading = false }: { totals: Totals; loading?: 
 const StyledNav = styled(Nav)`
   border-bottom: 1px solid ${(props) => props.theme.colors.darkGrey};
   border-top: 1px solid ${(props) => props.theme.colors.darkGrey};
+
+  @media (max-width: 991.98px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 `
 
 const StyledNavItem = styled(Nav.Item)`
+  min-width: 0;
+
   .spinner-border {
     display: inline-block;
     width: 0.8rem;
@@ -104,10 +111,24 @@ const StyledNavItem = styled(Nav.Item)`
   }
   .nav-link {
     color: ${(props) => props.theme.colors.lightGrey};
+    display: flex;
+    min-height: 44px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    overflow-wrap: anywhere;
   }
 
-  .nav-link:hover {
-    color: ${(props) => props.theme.colors.darkGrey};
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      color: ${(props) => props.theme.colors.white};
+      background: ${(props) => props.theme.colors.darkGrey};
+    }
+  }
+
+  .nav-link:focus-visible {
+    outline: 2px solid ${(props) => props.theme.colors.secondary};
+    outline-offset: -2px;
   }
 
   .nav-link.active {
