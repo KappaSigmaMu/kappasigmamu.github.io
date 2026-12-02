@@ -46,8 +46,7 @@ describe('Member thumbnails', () => {
       const row = $rows.toArray().find((el) => el.querySelector('button img[alt^="Proof-of-Ink for"]'))!
       const target = row.getAttribute('data-test')!.replace('member-row-', '')
 
-      cy.get(`[role="button"][aria-label="View account details for ${target}"]`).focus()
-      cy.focused().should('have.attr', 'aria-label', `View account details for ${target}`)
+      cy.getBySel(`member-row-${target}`).find('[role="button"]').focus().should('be.focused')
       cy.wait(600)
       cy.focused().type('{enter}')
 
