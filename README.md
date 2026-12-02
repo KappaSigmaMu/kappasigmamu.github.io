@@ -85,7 +85,13 @@ yarn chopsticks
 
 Curators publish approved photos to IPFS using the Python scripts in `scripts/poi`.
 The website reads the public folder CID from `public/poi.json`; it never needs Pinata credentials.
-Direct website uploads are not available. See [UPLOAD-POI-STATUS.md](UPLOAD-POI-STATUS.md) for release prerequisites.
+Direct website uploads are not available.
+
+Release prerequisites:
+- After deploying the credential-free site, revoke the leaked Pinata key pair and rotate any credentials that used it.
+- Keep replacement credentials curator-only in `scripts/poi/.env`, never in browser build variables.
+- Before the external `upload-bot` uploads again, remove the old-folder unpinning in its `poi/job.py` (lines 78–80).
+  The bot uses a different key pair; updating this repository does not update that pipeline.
 
 #### Requirements:
 - Python libraries:
