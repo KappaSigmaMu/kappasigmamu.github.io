@@ -2,12 +2,11 @@ import { useAssetHub } from '@/chain/ChainProvider'
 import { useChainQuery } from '@/chain/hooks'
 import { useSociety } from '@/chain/society/SocietyContext'
 import type { AccountId, SocietyVote } from '@/chain/types'
+import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { AccountIdentity } from '@/components/AccountIdentity'
-import { AccountHeader } from '@/pages/explore/components/AccountHeader'
 import { ChainError } from '@/pages/explore/components/ChainError'
 import { Identicon } from '@/pages/explore/components/Identicon'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
-import { Offcanvas } from '@/pages/explore/components/Offcanvas'
 
 type VoteType = 'Skeptic' | 'Approve' | 'Reject'
 type GroupedVotes = Record<VoteType, AccountId[]>
@@ -31,10 +30,7 @@ export function CandidateDetailsOffcanvas({ candidateId, show, onClose }: Props)
         )
       : null
   return (
-    <Offcanvas placement="end" show={show} onClose={onClose} header={<h3>Candidate</h3>}>
-      <div className="mb-3">
-        <AccountHeader accountId={candidateId} />
-      </div>
+    <AccountDetailsOffcanvas accountId={candidateId} show={show} onClose={onClose} title="Candidate">
       {members.error || votes.error ? (
         <ChainError
           error={members.error ?? votes.error!}
@@ -48,7 +44,7 @@ export function CandidateDetailsOffcanvas({ candidateId, show, onClose }: Props)
       ) : (
         <LoadingSpinner />
       )}
-    </Offcanvas>
+    </AccountDetailsOffcanvas>
   )
 }
 

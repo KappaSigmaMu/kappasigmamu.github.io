@@ -2,10 +2,10 @@ import type { WalletAccount } from '@talismn/connect-wallets'
 import { useEffect, useState } from 'react'
 import { Badge, Col } from 'react-bootstrap'
 import styled from 'styled-components'
-import { MemberDetailsOffCanvas } from './MemberDetailsOffcanvas'
 import { useAccount } from '@/account/AccountContext'
 import { isSameAddress } from '@/chain/ss58'
 import type { AccountId, ExtrinsicResult, SocietyMember } from '@/chain/types'
+import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { AccountIdentity } from '@/components/AccountIdentity'
 import { AccountIndex } from '@/components/AccountIndex'
 import { DataHeaderRow, DataRow } from '@/components/base'
@@ -67,7 +67,11 @@ const MembersList = ({ members, activeAccount, handleUpdate }: Props): JSX.Eleme
     <div data-test="members-list">
       {selectedMember && (
         <div data-test="member-detail-panel">
-          <MemberDetailsOffCanvas accountId={selectedMember} show={showDetails} onClose={() => setShowDetails(false)} />
+          <AccountDetailsOffcanvas
+            accountId={selectedMember}
+            show={showDetails}
+            onClose={() => setShowDetails(false)}
+          />
         </div>
       )}
       <DataHeaderRow className="d-none d-lg-flex text-center">
@@ -98,6 +102,15 @@ const MembersList = ({ members, activeAccount, handleUpdate }: Props): JSX.Eleme
           <Col
             lg={3}
             className="text-center text-lg-start text-truncate"
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                setSelectedMember(member.accountId)
+                setShowDetails(true)
+              }
+            }}
             onClick={() => {
               setSelectedMember(member.accountId)
               setShowDetails(true)
