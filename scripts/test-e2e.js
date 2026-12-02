@@ -65,7 +65,10 @@ function loadFailedTests(spec) {
   }
 
   if (spec) {
-    failedTests = failedTests.filter((entry) => entry.spec === spec)
+    const pattern = spec.includes('*')
+      ? new RegExp(`^${spec.split('*').map(escapeRegex).join('[^/]*')}$`)
+      : undefined
+    failedTests = failedTests.filter((entry) => pattern ? pattern.test(entry.spec) : entry.spec === spec)
     if (failedTests.length === 0) {
       console.error(`No failed tests recorded for ${spec}.`)
       process.exit(1)
