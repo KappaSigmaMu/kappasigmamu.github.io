@@ -18,6 +18,32 @@ const visitHome = () => {
   cy.get(CANARY).should('be.visible')
 }
 
+const dispatchPointer = (
+  win: Cypress.AUTWindow,
+  type: string,
+  point: CanvasPoint,
+  pointerType: 'mouse' | 'touch' = 'mouse',
+  requireCanvas = false,
+  buttons = type === 'pointerdown' ? 1 : 0,
+  pointerId = 1
+) => {
+  const target = win.document.elementFromPoint(point.x, point.y)
+  expect(target, `element under ${type}`).not.to.equal(null)
+  if (requireCanvas) {
+    expect(target, 'uncovered canary node').to.equal(win.document.querySelector(CANVAS))
+  }
+  target!.dispatchEvent(new win.PointerEvent(type, {
+    bubbles: true,
+    clientX: point.x,
+    clientY: point.y,
+    pointerId,
+    pointerType,
+    isPrimary: pointerId === 1,
+    button: 0,
+    buttons,
+  }))
+}
+
 const withEmptyCanvasPoint = (action: (point: CanvasPoint) => void) => {
   cy.get<HTMLCanvasElement>(CANVAS, { timeout: MODEL_TIMEOUT }).should('be.visible').then(($canvas) => {
     const canvas = $canvas[0]
@@ -44,16 +70,13 @@ const withEmptyCanvasPoint = (action: (point: CanvasPoint) => void) => {
       })
       .then((nodes) => {
         const point = pointFor(nodes)!
-        const rect = canvas.getBoundingClientRect()
-        action({ x: point.x - rect.left, y: point.y - rect.top })
+        action(point)
       })
   })
 }
 
-const moveAway = () => withEmptyCanvasPoint(({ x, y }) => {
-  cy.get(CANARY).trigger('pointermove', x, y, {
-    eventConstructor: 'PointerEvent', pointerType: 'mouse', bubbles: true, scrollBehavior: false,
-  })
+const moveAway = () => withEmptyCanvasPoint((point) => {
+  cy.window().then((win) => dispatchPointer(win, 'pointermove', point))
 })
 
 const openMemberCard = (
@@ -69,34 +92,25 @@ const openMemberCard = (
     const maxAttempts = 30
     const attempt = (remaining: number): Cypress.Chainable<string> => cy.window().then((win) => {
       const canvas = win.document.querySelector<HTMLCanvasElement>(CANVAS)!
-      // Canvas has no custom eventSource: R3F listens on its outer wrapper.
-      const eventSource = win.document.querySelector<HTMLElement>(CANARY)!
       const nodes = model.nodes().filter(({ x, y }) => win.document.elementFromPoint(x, y) === canvas)
       const node = nodes[(maxAttempts - remaining) % nodes.length]
 
       if (node) {
         const events = action === 'hover'
           ? ['pointermove']
-          : ['pointermove', 'pointerdown', 'pointerup', 'click']
-        for (const type of events) {
-          // Reproject synchronously before every event, not before queued Cypress commands.
-          const point = model.nodes().find(({ hash }) => hash === node.hash)!
-          eventSource.dispatchEvent(new win.PointerEvent(type, {
-            bubbles: true,
-            clientX: point.x,
-            clientY: point.y,
-            pointerId: 1,
-            pointerType,
-            isPrimary: true,
-            button: 0,
-            buttons: type === 'pointerdown' ? 1 : 0,
-          }))
-        }
+          : ['pointermove', 'pointerdown', 'pointerup']
+        cy.wrap(events, { log: false }).each((type) => {
+          cy.window().then((eventWindow) => {
+            // Reproject after React has had a chance to mount the hover card.
+            const point = model.nodes().find(({ hash }) => hash === node.hash)!
+            dispatchPointer(eventWindow, type, point, pointerType, true)
+          })
+        })
       }
 
       // A click must pin the card, not merely leave a hover preview visible.
       if (action === 'click') moveAway()
-      return cy.wait(100, { log: false }).then(() => {
+      return cy.wait(300, { log: false }).then(() => {
         const card = Cypress.$(CARD, win.document)
         if (node && card.is(':visible') && card.text().includes(node.hash)) {
           return cy.wrap(node.hash, { log: false })
@@ -156,6 +170,52 @@ describe('Interactive Canary', () => {
       cy.get(CARD).should('not.exist')
     })
 
+    it('selects a member with the keyboard and clears the preview with Escape', () => {
+      cy.get(CANVAS, { timeout: MODEL_TIMEOUT }).should('be.visible')
+      cy.window().its('__interactiveModel', { timeout: MODEL_TIMEOUT })
+        .invoke<ProjectedNode[]>({ timeout: MODEL_TIMEOUT }, 'nodes')
+        .should('have.length.greaterThan', 0)
+      cy.get(CANARY).focus().trigger('keydown', { key: 'ArrowRight' })
+      cy.get(CARD).should('be.visible')
+      cy.get(CANARY).find('[role="status"]').should('contain.text', 'Selected member:')
+      cy.get(CANARY).should('be.focused').trigger('keydown', { key: 'Escape' })
+      cy.get(CARD).should('not.exist')
+      cy.get(CANARY).should('be.focused')
+    })
+
+    it('does not select when a drag returns to its starting node', () => {
+      cy.get(CANVAS, { timeout: MODEL_TIMEOUT }).should('be.visible')
+      cy.window().its('__interactiveModel', { timeout: MODEL_TIMEOUT })
+        .invoke<ProjectedNode[]>({ timeout: MODEL_TIMEOUT }, 'nodes')
+        .should('have.length.greaterThan', 0)
+      cy.window().its('__interactiveModel').then((model: { nodes: () => ProjectedNode[] }) => {
+        cy.window().then((win) => {
+          const canvas = win.document.querySelector(CANVAS)
+          const node = model.nodes().find(({ x, y }) => win.document.elementFromPoint(x, y) === canvas)!
+          expect(node, 'uncovered node').not.to.equal(undefined)
+          dispatchPointer(win, 'pointerdown', node, 'touch', true)
+          dispatchPointer(win, 'pointermove', { x: node.x + 40, y: node.y }, 'touch', false, 1)
+          dispatchPointer(win, 'pointermove', node, 'touch', true, 1)
+          dispatchPointer(win, 'pointerup', node, 'touch', true)
+          dispatchPointer(win, 'click', node, 'touch', true)
+        })
+      })
+      cy.get(CARD).should('not.exist')
+    })
+
+    it('keeps a pinned member when an empty-canvas drag returns to its start', () => {
+      openMemberCard('click', 'touch')
+      withEmptyCanvasPoint((point) => {
+        cy.window().then((win) => {
+          dispatchPointer(win, 'pointerdown', point, 'touch', true)
+          dispatchPointer(win, 'pointermove', { x: point.x + 40, y: point.y }, 'touch', false, 1)
+          dispatchPointer(win, 'pointermove', point, 'touch', true, 1)
+          dispatchPointer(win, 'pointerup', point, 'touch', true)
+        })
+      })
+      cy.get(CARD).should('be.visible')
+    })
+
     it('opens the selected member account details from View Profile', () => {
       openMemberCard('click').then((hash) => {
         cy.get(CARD).should('be.visible').contains('button', 'View Profile').click()
@@ -191,8 +251,13 @@ describe('Interactive Canary', () => {
       })
       // Recording only: keep the card on screen long enough to show up in the video.
       if (Cypress.config('video')) cy.wait(1500)
-      withEmptyCanvasPoint(({ x, y }) => {
-        cy.get(CANVAS).click(x, y, { scrollBehavior: false })
+      withEmptyCanvasPoint((point) => {
+        cy.window().then((win) => {
+          dispatchPointer(win, 'pointerdown', point, 'touch', true)
+          const drifted = { x: point.x + 4, y: point.y }
+          dispatchPointer(win, 'pointermove', drifted, 'touch', true, 1)
+          dispatchPointer(win, 'pointerup', drifted, 'touch', true)
+        })
       })
       cy.get(CARD).should('not.exist')
     })

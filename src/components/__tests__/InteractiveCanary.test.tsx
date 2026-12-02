@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { ThemeProvider } from 'styled-components'
 import type { InteractiveModelProps } from '@/canary-component'
@@ -9,6 +9,20 @@ import { Theme } from '@/styles/Theme'
 const ALICE = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY'
 const BOB = '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty'
 let mockModelError = false
+const members = [
+  { accountId: ALICE, member: { strikes: 2 } },
+  { accountId: BOB, member: { strikes: 0 } }
+]
+let mockMembers: typeof members | undefined = members
+
+beforeEach(() => {
+  mockMembers = members
+  jest.useFakeTimers()
+})
+
+afterEach(() => {
+  jest.useRealTimers()
+})
 
 jest.mock('../../canary-component', () => ({
   defaultConfig: { canary: {} },
@@ -16,6 +30,7 @@ jest.mock('../../canary-component', () => ({
     if (mockModelError) throw new Error('THREE.WebGLRenderer: Error creating WebGL context')
     return (
       <div>
+        <canvas aria-label="Canary model surface" />
         {nodes.map(({ hash }, index) => (
           <div key={hash}>
             <button onClick={() => onNodeHover?.(hash)}>Hover member {index + 1}</button>
@@ -31,10 +46,7 @@ jest.mock('../../canary-component', () => ({
 jest.mock('../../chain/society/SocietyContext', () => ({
   useSociety: () => ({
     memberEntries: {
-      data: [
-        { accountId: ALICE, member: { strikes: 2 } },
-        { accountId: BOB, member: { strikes: 0 } }
-      ]
+      data: mockMembers
     }
   })
 }))
@@ -57,7 +69,7 @@ jest.mock('../../components/AccountDetailsOffcanvas', () => ({
   ) : null
 }))
 
-const renderCanary = () => render(
+const canary = () => (
   <MemoryRouter>
     <ThemeProvider theme={Theme}>
       <InteractiveCanary />
@@ -65,9 +77,11 @@ const renderCanary = () => render(
   </MemoryRouter>
 )
 
+const renderCanary = () => render(canary())
+
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 
-it('previews a hovered member and hides the preview on hover-out', () => {
+it('previews a hovered member and allows a grace period on hover-out', () => {
   renderCanary()
   expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
 
@@ -79,7 +93,34 @@ it('previews a hovered member and hides the preview on hover-out', () => {
   expect(within(card).getByAltText(`Proof-of-Ink for ${ALICE}`)).toBeInTheDocument()
 
   click('Leave node')
+  act(() => { jest.advanceTimersByTime(249) })
+  expect(screen.getByTestId('member-preview-card')).toBeInTheDocument()
+  act(() => { jest.advanceTimersByTime(1) })
   expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
+})
+
+it('keeps an unpinned preview while entering the card and hides it after leaving', () => {
+  renderCanary()
+  click('Hover member 1')
+  click('Leave node')
+  act(() => { jest.advanceTimersByTime(200) })
+  const card = screen.getByTestId('member-preview-card')
+  fireEvent.pointerEnter(card)
+  act(() => { jest.advanceTimersByTime(500) })
+  expect(card).toBeInTheDocument()
+  fireEvent.pointerLeave(card)
+  act(() => { jest.advanceTimersByTime(250) })
+  expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
+})
+
+it('cancels an old hover timeout when entering another node', () => {
+  renderCanary()
+  click('Hover member 1')
+  click('Leave node')
+  act(() => { jest.advanceTimersByTime(200) })
+  click('Hover member 2')
+  act(() => { jest.advanceTimersByTime(250) })
+  expect(screen.getByTestId('member-preview-card')).toHaveTextContent('Bob')
 })
 
 it('pins a selected member through hover-out and hovering another member', () => {
@@ -87,6 +128,8 @@ it('pins a selected member through hover-out and hovering another member', () =>
   click('Hover member 1')
   click('Select member 1')
   click('Leave node')
+  fireEvent.pointerLeave(screen.getByTestId('member-preview-card'))
+  act(() => { jest.advanceTimersByTime(250) })
   expect(screen.getByTestId('member-preview-card')).toHaveTextContent('Alice')
 
   click('Hover member 2')
@@ -108,6 +151,89 @@ it.each(['Empty canvas', 'Close', 'Escape'])('clears both selection and hover vi
   expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
   click('Hover member 2')
   expect(screen.getByTestId('member-preview-card')).toHaveTextContent('Bob')
+})
+
+it.each(['Select', 'Hover'])('clears a stale %s id when the loaded member list changes', (action) => {
+  const { rerender } = renderCanary()
+  click(`${action} member 1`)
+  mockMembers = [members[1]]
+  rerender(canary())
+  expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
+  if (action === 'Select') {
+    expect(screen.getByRole('group', { name: /Interactive Canary/ })).toHaveFocus()
+  }
+  click('Hover member 1')
+  expect(screen.getByTestId('member-preview-card')).toHaveTextContent('Bob')
+  click('Leave node')
+  act(() => { jest.advanceTimersByTime(250) })
+  mockMembers = members
+  rerender(canary())
+  expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
+})
+
+it('keeps selection while a refreshed member list is not loaded', () => {
+  const { rerender } = renderCanary()
+  click('Select member 1')
+  mockMembers = undefined
+  rerender(canary())
+  mockMembers = members
+  rerender(canary())
+  expect(screen.getByTestId('member-preview-card')).toHaveTextContent('Alice')
+})
+
+it.each(['wrapper', 'canvas'])('selects, wraps, announces, and clears keyboard selection from the %s', (target) => {
+  renderCanary()
+  const model = screen.getByRole('group', { name: /Interactive Canary/ })
+  expect(model).toHaveAccessibleDescription(/arrow keys.*Escape/)
+  model.focus()
+  const eventTarget = target === 'wrapper' ? model : screen.getByLabelText('Canary model surface')
+  click('Hover member 2')
+  expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  fireEvent.keyDown(eventTarget, { key: 'ArrowRight' })
+  expect(screen.getByRole('region', { name: 'Alice' })).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent(`Selected member: ${ALICE}`)
+  expect(model).toHaveFocus()
+  fireEvent.keyDown(eventTarget, { key: 'ArrowLeft' })
+  expect(screen.getByRole('region', { name: 'Bob' })).toBeInTheDocument()
+  fireEvent.keyDown(eventTarget, { key: 'ArrowDown' })
+  expect(screen.getByRole('region', { name: 'Alice' })).toBeInTheDocument()
+  fireEvent.keyDown(eventTarget, { key: 'ArrowUp' })
+  expect(screen.getByRole('status')).toHaveTextContent(BOB)
+  fireEvent.keyDown(eventTarget, { key: 'Escape' })
+  expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
+  expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  expect(model).toHaveFocus()
+})
+
+it('does not change selection when arrow keys originate in the focused preview', () => {
+  renderCanary()
+  click('Select member 1')
+  const heading = screen.getByRole('heading', { name: 'Alice' })
+  expect(heading).toHaveFocus()
+  fireEvent.keyDown(heading, { key: 'ArrowRight' })
+  expect(screen.getByRole('region', { name: 'Alice' })).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent(ALICE)
+})
+
+it.each(['Close', 'Escape', 'Empty canvas'])('focuses pointer selection and restores canvas focus on %s', (dismiss) => {
+  renderCanary()
+  click('Hover member 1')
+  expect(screen.getByRole('heading', { name: 'Alice' })).not.toHaveFocus()
+  click('Select member 1')
+  expect(screen.getByRole('heading', { name: 'Alice' })).toHaveFocus()
+  if (dismiss === 'Escape') fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+  else click(dismiss)
+  expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
+  expect(screen.getByRole('group', { name: /Interactive Canary/ })).toHaveFocus()
+})
+
+it('does not steal focus when dismissing a hover preview', () => {
+  renderCanary()
+  const hoverButton = screen.getByRole('button', { name: 'Hover member 1' })
+  hoverButton.focus()
+  fireEvent.click(hoverButton)
+  fireEvent.keyDown(window, { key: 'Escape' })
+  expect(hoverButton).toHaveFocus()
 })
 
 it('dismisses an unpinned hover preview with Escape', () => {

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Badge, Button, CloseButton } from 'react-bootstrap'
 import { FaArrowRight } from 'react-icons/fa6'
 import styled from 'styled-components'
@@ -14,14 +15,15 @@ interface MemberPreviewCardProps {
 }
 
 export function MemberPreviewCard({ accountId, strikes, onClose, onViewProfile }: MemberPreviewCardProps) {
+  const headingId = useId()
   return (
-    <Card data-testid="member-preview-card" aria-label="Member preview">
+    <Card data-testid="member-preview-card" role="region" aria-labelledby={headingId}>
       <Artwork>
         <AccountProofOfInk accountId={accountId} thumbnail />
       </Artwork>
       <Details>
         <Dismiss aria-label="Close" variant="white" onClick={onClose} />
-        <Identity><AccountIdentity accountId={accountId} /></Identity>
+        <Identity id={headingId} tabIndex={-1}><AccountIdentity accountId={accountId} /></Identity>
         <div className="d-flex flex-wrap gap-2">
           <Badge pill bg="primary">{PROFILE_STAGES.cyborg.name}</Badge>
           <Badge pill bg="danger">Strikes: {strikes}</Badge>
@@ -74,7 +76,8 @@ const Dismiss = styled(CloseButton)`
   font-size: 10px;
 `
 
-const Identity = styled.div`
+const Identity = styled.h2`
+  font-size: 1rem;
   padding-right: 24px;
   margin-bottom: 10px;
   overflow-wrap: anywhere;
