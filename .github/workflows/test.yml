@@ -40,3 +40,6 @@ jobs:
 
       - name: Unit tests
         run: CI=true yarn test --watchAll=false --coverage
+
+      - name: Script tests
+        run: yarn test:scripts

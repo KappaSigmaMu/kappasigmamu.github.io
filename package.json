@@ -132,6 +132,7 @@
     "start:test:ready": "node scripts/wait-for-chopsticks.js && yarn start:test",
     "postinstall": "papi",
     "test": "jest",
+    "test:scripts": "node --test \"scripts/**/*.test.js\"",
     "test:e2e": "node scripts/test-e2e.js"
   },
   "browserslist": [
