@@ -29,6 +29,7 @@ const Points = ({
   selectedNodeId,
   onNodeSelect,
   onNodeHover,
+  gesture,
   config,
 }) => {
   const { nodes } = useGLTF(objectUrl ?? config.objectUrl)
@@ -115,6 +116,7 @@ const Points = ({
           active={selectedNodeId === node.hash}
           onNodeSelect={onNodeSelect}
           onNodeHover={onNodeHover}
+          gesture={gesture}
           nodeRefs={nodeRefs}
           hitGeometry={hitGeometry}
           hitMaterial={hitMaterial}
@@ -134,6 +136,7 @@ const Point = ({
   active,
   onNodeSelect,
   onNodeHover,
+  gesture,
   nodeRefs,
   hitGeometry,
   hitMaterial,
@@ -173,7 +176,7 @@ const Point = ({
         material={hitMaterial}
         scale={defaultScale}
         onPointerOver={(e) => {
-          if (e.pointerType !== "mouse") return
+          if (e.pointerType !== "mouse" || gesture.pointers.size) return
           e.stopPropagation()
           setHover(true)
           onNodeHover?.(nodeId)
@@ -183,9 +186,10 @@ const Point = ({
           setHover(false)
           onNodeHover?.(null)
         }}
-        onClick={(e) => {
+        onPointerUp={(e) => {
           e.stopPropagation()
-          if (e.delta > 6) return
+          if (!gesture.isTap(e)) return
+          gesture.hit = true
           onNodeSelect?.(nodeId)
         }}
       />
