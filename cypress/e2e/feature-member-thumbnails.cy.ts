@@ -20,7 +20,17 @@ describe('Member thumbnails', () => {
     cy.getBySelLike('member-row-', { timeout: 20000 }).should('have.length.gte', 2)
     cy.wait('@poiSource')
 
-    // Wait until every thumbnail settled: either a loaded image or the fallback
+    // Bring each lazy thumbnail into view and wait for its image or fallback.
+    cy.getBySelLike('member-row-').each(($row) => {
+      cy.wrap($row).scrollIntoView()
+      cy.wrap($row, { timeout: 15000 }).should(($visibleRow) => {
+        const img = $visibleRow[0].querySelector<HTMLImageElement>('button img[alt^="Proof-of-Ink for"]')
+        const loaded = img !== null && img.complete && img.naturalWidth > 0
+        const fallback = $visibleRow.find('button [title="Proof-of-Ink unavailable"]')
+        expect(loaded || fallback.length === 1, 'thumbnail loaded or identicon fallback').to.equal(true)
+      })
+    })
+
     cy.getBySelLike('member-row-', { timeout: 15000 }).should(($rows) => {
       const loaded = $rows.toArray().filter((row) => {
         const img = row.querySelector<HTMLImageElement>('button img[alt^="Proof-of-Ink for"]')
