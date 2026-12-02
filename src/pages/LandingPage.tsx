@@ -14,12 +14,12 @@ const LandingPage = () => {
 
   return (
     <Hero>
-      <InteractiveCanary />
       <Introduction>
         <h1>A NEW SOCIETY</h1>
         <p>Explore our project and be part of this revolution</p>
         <PrimaryButton onClick={() => navigate('/guide' + search)}>Join Society</PrimaryButton>
       </Introduction>
+      <InteractiveCanary />
     </Hero>
   )
 }
@@ -27,6 +27,9 @@ const LandingPage = () => {
 const Hero = styled.main`
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   width: 100%;
   height: calc(100vh - 64px);
   height: calc(100dvh - 64px);
@@ -40,6 +43,7 @@ const Hero = styled.main`
 const Introduction = styled.div`
   position: relative;
   z-index: 1;
+  flex-shrink: 0;
   padding: 40px 16px 0;
   text-align: center;
   pointer-events: none;
