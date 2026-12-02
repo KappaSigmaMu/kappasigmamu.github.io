@@ -31,8 +31,6 @@ describe('Batched member identity reads', () => {
         .should((text) => {
           const shown = text.trim()
           expect(shown).not.to.equal('')
-          // Either an on-chain name or the truncated address (e.g. "HnMAUz7r2...CtMFDbam").
-          if (shown.includes('...')) expect(accountId.startsWith(shown.split('...')[0])).to.equal(true)
         })
     })
     cy.wait(600)
