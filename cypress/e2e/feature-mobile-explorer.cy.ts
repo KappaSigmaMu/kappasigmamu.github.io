@@ -26,7 +26,7 @@ viewports.forEach(({ name, width, height }) => {
       cy.getBySel('mobile-menu').should('be.visible').and('not.have.class', 'offcanvas-toggling').within(() => {
         cy.getBySel('nav-link-home').should('be.visible')
         cy.getBySel('nav-link-explore').should('be.visible')
-        cy.getBySel('nav-link-journey').should('have.attr', 'href', `/journey${RPC}`)
+        cy.getBySel('nav-link-journey').should('have.attr', 'href', `/profile${RPC}`)
         cy.getBySel('mobile-settings').should('be.visible')
         cy.contains('button', 'Connect Wallet').should('be.visible')
         cy.getBySel('nav-link-explore').click()
@@ -52,7 +52,7 @@ viewports.forEach(({ name, width, height }) => {
           $content.find('[data-test="bidders-list"]').length > 0 || $content.text().includes('No bids')
         ).to.be.true
       })
-      cy.contains('a', 'Profile').should('have.attr', 'href', `/journey${RPC}`)
+      cy.contains('a', 'Profile').should('have.attr', 'href', `/profile${RPC}`)
       assertNoHorizontalOverflow()
     })
 
