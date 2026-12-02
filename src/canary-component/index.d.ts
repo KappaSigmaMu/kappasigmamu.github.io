@@ -1,23 +1,26 @@
 import type { FC } from 'react'
 
-export type CanaryNode = {
+export type ModelNode = {
   hash: string
   name: string
   level?: string
 }
 
-export type CanaryConfig = Record<string, unknown>
+export type ModelConfig = Record<string, unknown>
 
-export type ThreeCanaryProps = {
+export type InteractiveModelProps = {
   objectUrl?: string
-  nodes?: CanaryNode[]
-  onNodeClick?: (nodeId: string) => void
-  config?: CanaryConfig
+  nodes?: ModelNode[]
+  config?: ModelConfig
+  selectedNodeId?: string | null
+  onNodeSelect?: (hash: string | null) => void
+  onNodeHover?: (hash: string | null) => void
+  ariaLabel?: string
 }
 
-export const ThreeCanary: FC<ThreeCanaryProps>
+export const InteractiveModel: FC<InteractiveModelProps>
 
 export const defaultConfig: {
-  canary: CanaryConfig
-  gil: CanaryConfig
+  canary: ModelConfig
+  gil: ModelConfig
 }

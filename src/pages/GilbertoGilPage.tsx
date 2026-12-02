@@ -3,13 +3,13 @@ import { Col, Row } from 'react-bootstrap'
 import { useLocation, useNavigate } from 'react-router'
 import styled from 'styled-components'
 import { LoadingSpinner } from './explore/components/LoadingSpinner'
-import { ThreeCanary, defaultConfig, type CanaryConfig } from '@/canary-component'
+import { InteractiveModel, defaultConfig, type ModelConfig } from '@/canary-component'
 import { useSociety } from '@/chain/society/SocietyContext'
 import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { OutlinedPrimaryLgButton, OutlinedSecondaryLgButton } from '@/components/base'
 import KappaSigmaMuTitle from '@/static/kappa-sigma-mu-title.svg'
 
-const customGilConfig: CanaryConfig = {
+const customGilConfig: ModelConfig = {
   ...defaultConfig.gil,
   bloom: {
     kernelSize: 1,
@@ -43,11 +43,13 @@ const GilbertoGilPage = () => {
 
   const handleClose = () => setShow(false)
 
-  const handleCanaryNodeClick = (nodeId: string) => {
-    if (allMembers) {
-      setShow(true)
-      setSelectedMember(allMembers[nodeId])
+  const handleNodeSelect = (nodeId: string | null) => {
+    if (nodeId === null) {
+      handleClose()
+      return
     }
+    setShow(true)
+    setSelectedMember(allMembers[nodeId])
   }
 
   const { search } = useLocation()
@@ -66,14 +68,16 @@ const GilbertoGilPage = () => {
       <FullPageHeightRow nogutters="true">
         <div className="position-absolute h-100">
           {members ? (
-            <ThreeCanary
+            <InteractiveModel
               objectUrl={`./static/gil.glb`}
               nodes={members.map((id: string) => ({
                 hash: id,
                 name: 'Unknown',
                 level: allMembers[id]?.level
               }))}
-              onNodeClick={handleCanaryNodeClick}
+              selectedNodeId={show ? selectedMember.hash : null}
+              onNodeSelect={handleNodeSelect}
+              ariaLabel="Interactive Gilberto Gil: Kappa Sigma Mu members"
               config={customGilConfig}
             />
           ) : (
