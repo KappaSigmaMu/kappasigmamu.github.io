@@ -111,11 +111,19 @@ function runWithServers(cypressCommand) {
   const withApp = `start-server-and-test start:test:ready http://localhost:3000 "${escapedCypressCommand}"`
   const command = `start-server-and-test chopsticks:test http://localhost:8000 '${withApp}'`
   const kusamaBlockNumber = process.env.KUSAMA_BLOCK_NUMBER ?? DEFAULT_KUSAMA_BLOCK_NUMBER
+  const electronLaunchArgs = [
+    process.env.ELECTRON_EXTRA_LAUNCH_ARGS,
+    '--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist',
+  ].filter(Boolean).join(' ')
 
   return spawnSync(command, {
     stdio: 'inherit',
     shell: true,
-    env: { ...process.env, KUSAMA_BLOCK_NUMBER: kusamaBlockNumber },
+    env: {
+      ...process.env,
+      KUSAMA_BLOCK_NUMBER: kusamaBlockNumber,
+      ELECTRON_EXTRA_LAUNCH_ARGS: electronLaunchArgs,
+    },
   })
 }
 
