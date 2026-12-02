@@ -189,6 +189,8 @@ describe('Interactive Canary', () => {
         expect(rect.left, 'card left').to.be.at.least(0)
         expect(rect.right, 'card right').to.be.at.most(win.innerWidth)
       })
+      // Recording only: keep the card on screen long enough to show up in the video.
+      if (Cypress.config('video')) cy.wait(1500)
       withEmptyCanvasPoint(({ x, y }) => {
         cy.get(CANVAS).click(x, y, { scrollBehavior: false })
       })
