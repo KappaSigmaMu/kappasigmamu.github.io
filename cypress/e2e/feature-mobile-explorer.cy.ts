@@ -52,7 +52,7 @@ viewports.forEach(({ name, width, height }) => {
           $content.find('[data-test="bidders-list"]').length > 0 || $content.text().includes('No bids')
         ).to.be.true
       })
-      cy.contains('a', 'Profile').should('have.attr', 'href', `/journey${RPC}`)
+      cy.contains('a', 'Profile').should('have.attr', 'href', `/profile${RPC}`)
       assertNoHorizontalOverflow()
     })
 
