@@ -211,6 +211,7 @@ it('clears the previous identity immediately when changing accounts', async () =
   expect(screen.getByRole('link', { name: 'View on Subscan' })).toHaveAttribute(
     'href', `https://kusama.subscan.io/account/${otherAccountId}`
   )
+  await screen.findByText('Index: 0')
 })
 
 it('closes through the panel close button', async () => {
@@ -219,4 +220,35 @@ it('closes through the panel close button', async () => {
   await screen.findByText('alice@example.org')
   fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   expect(onClose).toHaveBeenCalledTimes(1)
+})
+
+it('shows the member identity and PoI thumbnail and opens details from the image', async () => {
+  ;(useProofOfInkSource as jest.Mock).mockReturnValue({
+    data: { folderHash: 'QmGallery', gateway: 'https://example.org' },
+    isLoading: false,
+    error: null
+  })
+  renderPanel(<MembersList members={[member]} activeAccount={undefined} handleUpdate={jest.fn()} />)
+  expect(await screen.findByText('Cyborg Alice')).toBeInTheDocument()
+  const thumbnail = screen.getByAltText(`Proof-of-Ink for ${accountId}`)
+  expect(thumbnail).toHaveAttribute('src', `https://example.org/ipfs/QmGallery/${accountId}.jpg`)
+  fireEvent.load(thumbnail)
+  fireEvent.click(screen.getByRole('button', { name: `View Proof-of-Ink and account details for ${accountId}` }))
+  const panel = await screen.findByRole('dialog')
+  expect(await within(panel).findByText('Cyborg Alice')).toBeInTheDocument()
+  expect(within(panel).getByAltText(`Proof-of-Ink for ${accountId}`)).toHaveAttribute(
+    'src', thumbnail.getAttribute('src')
+  )
+})
+
+it('keeps the member selectable when both identity and thumbnail are missing', async () => {
+  ;(getIdentity as jest.Mock).mockResolvedValue(null)
+  renderPanel(<MembersList members={[member]} activeAccount={undefined} handleUpdate={jest.fn()} />)
+  const trigger = screen.getByRole('button', { name: new RegExp(`^${accountId.slice(0, 8)}`) })
+  expect(trigger).toHaveTextContent(accountId.slice(0, 8))
+  expect(screen.getByTitle('Proof-of-Ink unavailable')).toBeInTheDocument()
+  fireEvent.keyDown(trigger, { key: ' ' })
+  const panel = await screen.findByRole('dialog')
+  expect(await within(panel).findByText('No on-chain identity set.')).toBeInTheDocument()
+  expect(within(panel).getByText('Proof-of-Ink unavailable for this account.')).toBeInTheDocument()
 })
