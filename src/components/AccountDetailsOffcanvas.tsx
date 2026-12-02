@@ -8,6 +8,7 @@ import { getIdentity } from '@/chain/people/identity'
 import { useSociety } from '@/chain/society/SocietyContext'
 import { isSameAddress } from '@/chain/ss58'
 import type { AccountId } from '@/chain/types'
+import { AccountProofOfInk } from '@/components/AccountProofOfInk'
 import { AccountHeader } from '@/pages/explore/components/AccountHeader'
 import { ChainError } from '@/pages/explore/components/ChainError'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
@@ -111,6 +112,10 @@ function AccountDetails({ accountId }: { accountId: AccountId }) {
         ) : (
           <p>No on-chain identity set.</p>
         )}
+      </section>
+      <section className="mt-4" aria-label="Proof-of-Ink">
+        <h4>Proof-of-Ink</h4>
+        <AccountProofOfInk accountId={accountId} />
       </section>
     </Container>
   )
