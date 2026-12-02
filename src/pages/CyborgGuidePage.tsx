@@ -198,8 +198,7 @@ const footerGroups = [
     links: [
       {
         label: 'Become a Cyborg',
-        href:
-          'https://app.subsocial.network/@kappasigmamu/the-human-blockchain-join-the-kappa-sigma-mu-society-on-18819'
+        href: '/wiki'
       },
       { label: 'Kusama Network', href: 'https://kusama.network/' }
     ]
@@ -211,7 +210,7 @@ const footerGroups = [
         label: 'Cyborg Lounge',
         href: 'https://matrix.to/#/!BUmiAAnAYSRGarqwOt:matrix.parity.io?via=matrix.parity.io'
       },
-      { label: 'Subsocial', href: 'https://app.subsocial.network/@kappasigmamu' },
+      { label: 'Subsocial', href: 'https://docs.subsocial.network/' },
       { label: 'The Third Generation', href: 'https://www.youtube.com/watch?v=-JfQ2vCipWU' }
     ]
   },
@@ -286,7 +285,7 @@ const GuideTitle = styled(Col)`
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
-  font-size: 500%;
+  font-size: clamp(2rem, 12vw, 5rem);
   color: white;
   font-weight: bolder;
   height: 340px;
