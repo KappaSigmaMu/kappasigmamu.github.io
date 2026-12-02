@@ -244,7 +244,7 @@ it('shows the member identity and PoI thumbnail and opens details from the image
 it('keeps the member selectable when both identity and thumbnail are missing', async () => {
   ;(getIdentity as jest.Mock).mockResolvedValue(null)
   renderPanel(<MembersList members={[member]} activeAccount={undefined} handleUpdate={jest.fn()} />)
-  const trigger = screen.getByRole('button', { name: `View account details for ${accountId}` })
+  const trigger = screen.getByRole('button', { name: new RegExp(`^${accountId.slice(0, 8)}`) })
   expect(trigger).toHaveTextContent(accountId.slice(0, 8))
   expect(screen.getByTitle('Proof-of-Ink unavailable')).toBeInTheDocument()
   fireEvent.keyDown(trigger, { key: ' ' })

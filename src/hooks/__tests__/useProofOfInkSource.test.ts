@@ -3,24 +3,30 @@ import type { useProofOfInkSource as useSourceHook } from '../useProofOfInkSourc
 import { useChainQuery } from '@/chain/hooks'
 
 const folderHash = 'QmVCXLHShP6NURcHTmHyhvELy2qvWcEjqmMoFMSdHwsg7Y'
-const gateway = process.env.REACT_APP_PINATA_GATEWAY || 'https://gateway.pinata.cloud'
+const gateway = 'https://images.example.org'
+const originalGateway = process.env.REACT_APP_PINATA_GATEWAY
 const originalFetch = global.fetch
 let useProofOfInkSource: typeof useSourceHook
 let getLatestPinnedHash: jest.SpyInstance
+let fastestGateway: jest.SpyInstance
 
 // Static imports would share the source cache; isolate it while retaining React's hook instance.
 jest.doMock('../../chain/hooks', () => ({ useChainQuery }))
 
 beforeEach(async () => {
+  process.env.REACT_APP_PINATA_GATEWAY = gateway
   global.fetch = jest.fn()
   await jest.isolateModulesAsync(async () => {
     const ipfs = await import('../../helpers/ipfs')
     getLatestPinnedHash = jest.spyOn(ipfs, 'getLatestPinnedHash')
+    fastestGateway = jest.spyOn(ipfs, 'fastestGateway')
     useProofOfInkSource = (await import('../useProofOfInkSource')).useProofOfInkSource
   })
 })
 
 afterEach(() => {
+  if (originalGateway === undefined) delete process.env.REACT_APP_PINATA_GATEWAY
+  else process.env.REACT_APP_PINATA_GATEWAY = originalGateway
   global.fetch = originalFetch
   jest.restoreAllMocks()
 })
@@ -29,7 +35,6 @@ it.each(['reopen', 'refetch'])('retries a failed manifest request on %s', async 
   jest.mocked(fetch)
     .mockRejectedValueOnce(new TypeError('Offline'))
     .mockResolvedValueOnce({ ok: true, json: async () => ({ folderHash }) } as Response)
-    .mockResolvedValueOnce({ ok: true } as Response)
 
   let view = renderHook(() => useProofOfInkSource())
   await waitFor(() => expect(view.result.current.data).toBeNull())
@@ -49,13 +54,12 @@ it.each(['reopen', 'refetch'])('retries a failed manifest request on %s', async 
     cache: 'no-cache',
     signal: expect.any(AbortSignal)
   })
-  expect(fetch).toHaveBeenCalledTimes(3)
+  expect(fetch).toHaveBeenCalledTimes(2)
 })
 
 it('retries a rejected source load instead of caching the rejection', async () => {
   const error = new Error('Source lookup failed')
   getLatestPinnedHash.mockRejectedValueOnce(error).mockResolvedValueOnce(folderHash)
-  jest.mocked(fetch).mockResolvedValue({ ok: true } as Response)
 
   const { result } = renderHook(() => useProofOfInkSource())
   await waitFor(() => expect(result.current.error).toBe(error))
@@ -68,9 +72,7 @@ it('retries a rejected source load instead of caching the rejection', async () =
 
 it('shares in-flight requests and retains successful sources', async () => {
   const manifest = Promise.withResolvers<Response>()
-  jest.mocked(fetch)
-    .mockReturnValueOnce(manifest.promise)
-    .mockResolvedValueOnce({ ok: true } as Response)
+  jest.mocked(fetch).mockReturnValueOnce(manifest.promise)
 
   const first = renderHook(() => useProofOfInkSource())
   const second = renderHook(() => useProofOfInkSource())
@@ -91,5 +93,44 @@ it('shares in-flight requests and retains successful sources', async () => {
     expect(reopened.result.current.data).toEqual({ folderHash, gateway })
   })
   expect(getLatestPinnedHash).toHaveBeenCalledTimes(1)
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+it('shares gallery discovery across thumbnails and uses the image gateway without directory probing', async () => {
+  getLatestPinnedHash.mockResolvedValue(folderHash)
+  fastestGateway.mockRejectedValue(new Error('Directory listing denied'))
+
+  const { result } = renderHook(() => [useProofOfInkSource(), useProofOfInkSource()])
+  await waitFor(() => expect(result.current.every((source) => !source.isLoading)).toBe(true))
+  for (const source of result.current) {
+    expect(source.data).toEqual({ folderHash, gateway })
+    expect(source.error).toBeNull()
+  }
+  expect(getLatestPinnedHash).toHaveBeenCalledTimes(1)
+  expect(fastestGateway).not.toHaveBeenCalled()
+})
+
+it('discovers a gateway when no image gateway is configured', async () => {
+  delete process.env.REACT_APP_PINATA_GATEWAY
+  jest.mocked(fetch)
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ folderHash }) } as Response)
+    .mockResolvedValueOnce({ ok: true } as Response)
+
+  const { result } = renderHook(() => useProofOfInkSource())
+  await waitFor(() => expect(result.current.data).toEqual({
+    folderHash,
+    gateway: 'https://gateway.pinata.cloud'
+  }))
+  expect(result.current.error).toBeNull()
+  expect(getLatestPinnedHash).toHaveBeenCalledTimes(1)
+  expect(fastestGateway).toHaveBeenCalledWith(folderHash)
+  expect(fetch).toHaveBeenNthCalledWith(1, `${process.env.PUBLIC_URL || ''}/poi.json`, {
+    cache: 'no-cache',
+    signal: expect.any(AbortSignal)
+  })
+  expect(fetch).toHaveBeenNthCalledWith(2, `https://gateway.pinata.cloud/ipfs/${folderHash}/`, {
+    method: 'HEAD',
+    signal: expect.any(AbortSignal)
+  })
   expect(fetch).toHaveBeenCalledTimes(2)
 })
