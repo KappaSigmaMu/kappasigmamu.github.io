@@ -18,16 +18,12 @@ const visitHome = () => {
   cy.get(CANARY).should('be.visible')
 }
 
-const withCanvasPoint = (
-  target: 'node' | 'empty',
-  action: (point: CanvasPoint, hash?: string) => void
-) => {
+const withEmptyCanvasPoint = (action: (point: CanvasPoint) => void) => {
   cy.get<HTMLCanvasElement>(CANVAS, { timeout: MODEL_TIMEOUT }).should('be.visible').then(($canvas) => {
     const canvas = $canvas[0]
-    const pointFor = (nodes: ProjectedNode[]): (CanvasPoint & { hash?: string }) | undefined => {
+    const pointFor = (nodes: ProjectedNode[]): CanvasPoint | undefined => {
       const rect = canvas.getBoundingClientRect()
       const uncovered = ({ x, y }: CanvasPoint) => canvas.ownerDocument.elementFromPoint(x, y) === canvas
-      if (target === 'node') return nodes.find(uncovered)
 
       const corners = [
         { x: rect.left + 16, y: rect.top + 16 },
@@ -44,24 +40,76 @@ const withCanvasPoint = (
       .invoke<ProjectedNode[]>({ timeout: MODEL_TIMEOUT }, 'nodes')
       .should((nodes) => {
         expect(nodes, 'projected members').to.have.length.greaterThan(0)
-        expect(pointFor(nodes), `uncovered ${target} canvas point`).not.to.equal(undefined)
+        expect(pointFor(nodes), 'uncovered empty canvas point').not.to.equal(undefined)
       })
       .then((nodes) => {
         const point = pointFor(nodes)!
         const rect = canvas.getBoundingClientRect()
-        action(
-          { x: point.x - rect.left, y: point.y - rect.top },
-          point.hash
-        )
+        action({ x: point.x - rect.left, y: point.y - rect.top })
       })
   })
 }
 
-const moveAway = () => withCanvasPoint('empty', ({ x, y }) => {
-  cy.get(CANVAS).trigger('pointermove', x, y, {
-    eventConstructor: 'PointerEvent', pointerType: 'mouse', scrollBehavior: false,
+const moveAway = () => withEmptyCanvasPoint(({ x, y }) => {
+  cy.get(CANARY).trigger('pointermove', x, y, {
+    eventConstructor: 'PointerEvent', pointerType: 'mouse', bubbles: true, scrollBehavior: false,
   })
 })
+
+const openMemberCard = (
+  action: 'hover' | 'click',
+  pointerType: 'mouse' | 'touch' = 'mouse'
+): Cypress.Chainable<string> => {
+  cy.get(CANVAS, { timeout: MODEL_TIMEOUT }).should('be.visible')
+  cy.window().its('__interactiveModel', { timeout: MODEL_TIMEOUT })
+    .invoke<ProjectedNode[]>({ timeout: MODEL_TIMEOUT }, 'nodes')
+    .should('have.length.greaterThan', 0)
+
+  return cy.window().its('__interactiveModel').then((model: { nodes: () => ProjectedNode[] }) => {
+    const maxAttempts = 30
+    const attempt = (remaining: number): Cypress.Chainable<string> => cy.window().then((win) => {
+      const canvas = win.document.querySelector<HTMLCanvasElement>(CANVAS)!
+      // Canvas has no custom eventSource: R3F listens on its outer wrapper.
+      const eventSource = win.document.querySelector<HTMLElement>(CANARY)!
+      const nodes = model.nodes().filter(({ x, y }) => win.document.elementFromPoint(x, y) === canvas)
+      const node = nodes[(maxAttempts - remaining) % nodes.length]
+
+      if (node) {
+        const events = action === 'hover'
+          ? ['pointermove']
+          : ['pointermove', 'pointerdown', 'pointerup', 'click']
+        for (const type of events) {
+          // Reproject synchronously before every event, not before queued Cypress commands.
+          const point = model.nodes().find(({ hash }) => hash === node.hash)!
+          eventSource.dispatchEvent(new win.PointerEvent(type, {
+            bubbles: true,
+            clientX: point.x,
+            clientY: point.y,
+            pointerId: 1,
+            pointerType,
+            isPrimary: true,
+            button: 0,
+            buttons: type === 'pointerdown' ? 1 : 0,
+          }))
+        }
+      }
+
+      // A click must pin the card, not merely leave a hover preview visible.
+      if (action === 'click') moveAway()
+      return cy.wait(100, { log: false }).then(() => {
+        const card = Cypress.$(CARD, win.document)
+        if (node && card.is(':visible') && card.text().includes(node.hash)) {
+          return cy.wrap(node.hash, { log: false })
+        }
+        expect(remaining, `${action} opens the targeted member card within ${maxAttempts} attempts`)
+          .to.be.greaterThan(1)
+        return attempt(remaining - 1)
+      })
+    })
+
+    return attempt(maxAttempts)
+  })
+}
 
 const assertJoinNavigation = () => {
   cy.contains('a, button', 'Join Society').click()
@@ -94,18 +142,12 @@ describe('Interactive Canary', () => {
 
     it('previews on hover, pins on click, and closes the member card', () => {
       cy.get(CARD).should('not.exist')
-      withCanvasPoint('node', ({ x, y }) => {
-        cy.get(CANVAS).trigger('pointermove', x, y, {
-          eventConstructor: 'PointerEvent', pointerType: 'mouse', scrollBehavior: false,
-        })
-      })
+      openMemberCard('hover')
       cy.get(CARD, { timeout: 20000 }).should('be.visible')
       moveAway()
       cy.get(CARD).should('not.exist')
 
-      withCanvasPoint('node', ({ x, y }) => {
-        cy.get(CANVAS).click(x, y, { scrollBehavior: false })
-      })
+      openMemberCard('click')
       cy.get(CARD).should('be.visible')
       moveAway()
       cy.get(CARD).should('be.visible')
@@ -115,12 +157,11 @@ describe('Interactive Canary', () => {
     })
 
     it('opens the selected member account details from View Profile', () => {
-      withCanvasPoint('node', ({ x, y }, hash) => {
-        cy.get(CANVAS).click(x, y, { scrollBehavior: false })
+      openMemberCard('click').then((hash) => {
         cy.get(CARD).should('be.visible').contains('button', 'View Profile').click()
         cy.get('.offcanvas.show', { timeout: 10000 }).should('be.visible').within(() => {
           cy.contains('h3', 'Account details').should('be.visible')
-          cy.contains(hash!).should('be.visible')
+          cy.contains(hash).should('be.visible')
         })
       })
     })
@@ -137,9 +178,7 @@ describe('Interactive Canary', () => {
     })
 
     it('shows a bottom member card on tap and dismisses it on empty canvas', () => {
-      withCanvasPoint('node', ({ x, y }) => {
-        cy.get(CANVAS).click(x, y, { scrollBehavior: false })
-      })
+      openMemberCard('click', 'touch')
       cy.get(CARD, { timeout: 20000 }).should('be.visible').and(($card) => {
         const rect = $card[0].getBoundingClientRect()
         const win = $card[0].ownerDocument.defaultView!
@@ -150,7 +189,7 @@ describe('Interactive Canary', () => {
         expect(rect.left, 'card left').to.be.at.least(0)
         expect(rect.right, 'card right').to.be.at.most(win.innerWidth)
       })
-      withCanvasPoint('empty', ({ x, y }) => {
+      withEmptyCanvasPoint(({ x, y }) => {
         cy.get(CANVAS).click(x, y, { scrollBehavior: false })
       })
       cy.get(CARD).should('not.exist')
