@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, Navbar as RBNavbar, Offcanvas, OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { FaBars, FaTriangleExclamation, FaXmark } from 'react-icons/fa6'
 import styled from 'styled-components'
@@ -15,7 +15,7 @@ import KappaSigmaMu from '@/static/kappa-sigma-mu-logo-trimmed.svg'
 const navigationItems = [
   { label: 'Home', to: '/', testId: 'nav-link-home' },
   { label: 'Explore', to: '/explore', testId: 'nav-link-explore' },
-  { label: 'Profile', to: '/profile', testId: 'nav-link-journey' },
+  { label: 'Profile', to: '/journey', testId: 'nav-link-journey' },
   { label: 'Wiki', to: '/wiki', testId: 'nav-link-wiki' },
   { label: 'Gilberto Gil Partnership', to: '/gilbertogil', testId: 'nav-link-gilberto-gil' }
 ]
@@ -29,6 +29,7 @@ const Navbar = ({
   const [showMenu, setShowMenu] = useState(false)
   const [showIndexSelector, setShowIndexSelector] = useState(false)
   const [showWallets, setShowWallets] = useState(false)
+  const openWalletsAfterExit = useRef(false)
   const { activeAccount, setActiveAccount } = useAccount()
 
   useEffect(() => {
@@ -42,8 +43,18 @@ const Navbar = ({
 
   const closeMenu = () => setShowMenu(false)
   const openWallets = () => {
-    closeMenu()
-    setShowWallets(true)
+    if (showMenu) {
+      openWalletsAfterExit.current = true
+      closeMenu()
+    } else {
+      setShowWallets(true)
+    }
+  }
+  const handleMenuExited = () => {
+    if (openWalletsAfterExit.current) {
+      openWalletsAfterExit.current = false
+      setShowWallets(true)
+    }
   }
   const openIndexSelector = () => {
     setShowMenu(false)
@@ -99,6 +110,7 @@ const Navbar = ({
         id="mobile-navigation"
         show={showMenu}
         onHide={closeMenu}
+        onExited={handleMenuExited}
         placement="start"
         aria-label="Mobile navigation"
         data-test="mobile-menu"

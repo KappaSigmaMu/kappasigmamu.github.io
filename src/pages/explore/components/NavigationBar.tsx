@@ -58,7 +58,7 @@ const NavigationBar = ({ totals, loading = false }: { totals: Totals; loading?: 
           </Nav.Link>
         </StyledNavItem>
         <StyledNavItem>
-          <Nav.Link as={LinkWithQuery} to="/profile">
+          <Nav.Link as={LinkWithQuery} to="/journey">
             Profile
           </Nav.Link>
         </StyledNavItem>

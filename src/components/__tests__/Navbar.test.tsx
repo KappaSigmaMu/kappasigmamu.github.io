@@ -23,7 +23,16 @@ jest.mock('../SettingsDropdown', () => ({
 
 jest.mock('../SocialIcons', () => ({ SocialIcons: () => null }))
 jest.mock('../SelectedAccount', () => ({ SelectedAccount: () => <>Member</> }))
-jest.mock('../Wallets', () => ({ Wallets: () => <div role="dialog" aria-label="Wallets" /> }))
+jest.mock('../Wallets', () => {
+  const { Modal } = jest.requireActual('react-bootstrap')
+  return {
+    Wallets: ({ show }: { show: boolean }) => (
+      <Modal show={show} aria-label="Wallets" animation={false} enforceFocus={false} restoreFocus={false}>
+        <button>Choose a wallet</button>
+      </Modal>
+    )
+  }
+})
 jest.mock('../IndexSelectorModal', () => ({
   IndexSelectorModal: ({ show }: { show: boolean }) =>
     show ? <div data-test="index-selector-modal">Index modal</div> : null
@@ -55,7 +64,7 @@ describe('Navbar', () => {
 
     expect(screen.getAllByRole('link', { name: 'Home' })).toHaveLength(1)
     expect(screen.getAllByRole('link', { name: 'Explore' })).toHaveLength(1)
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/journey')
     expect(screen.getAllByRole('link', { name: 'Wiki' })[0]).toHaveAttribute('aria-current', 'page')
     expect(screen.getAllByRole('link', { name: 'Gilberto Gil Partnership' })).toHaveLength(1)
     expect(screen.getByRole('button', { name: 'Connect Wallet' })).toBeInTheDocument()
@@ -75,13 +84,24 @@ describe('Navbar', () => {
     await waitFor(() => expect(screen.queryByLabelText('Mobile navigation')).not.toBeInTheDocument())
   })
 
-  it('opens wallet selection from the drawer without leaving navigation over it', async () => {
+  it('opens wallet selection after the drawer exits and keeps focus in the modal', async () => {
     renderNavbar()
-    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu', hidden: true }))
+    const menuButton = screen.getByRole('button', { name: 'Open navigation menu', hidden: true })
+    menuButton.focus()
+    fireEvent.click(menuButton)
     const drawer = screen.getByRole('dialog', { name: 'Mobile navigation' })
+    await waitFor(() => expect(drawer).toHaveClass('show'))
     fireEvent.click(within(drawer).getByRole('button', { name: 'Connect Wallet' }))
-    expect(screen.getByRole('dialog', { name: 'Wallets' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Wallets' })).not.toBeInTheDocument()
     await waitFor(() => expect(screen.queryByLabelText('Mobile navigation')).not.toBeInTheDocument())
+    const walletModal = await screen.findByRole('dialog', { name: 'Wallets' })
+    await waitFor(() => expect(walletModal.contains(document.activeElement)).toBe(true))
+  })
+
+  it('opens wallet selection directly from the header', () => {
+    renderNavbar()
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Wallet' }))
+    expect(screen.getByRole('dialog', { name: 'Wallets' })).toBeInTheDocument()
   })
 
   it('logs out the connected account from the drawer', async () => {
@@ -115,8 +135,8 @@ describe('Navbar', () => {
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('marks the canonical Profile route active', () => {
-    renderNavbar('/profile')
+  it('marks Profile active on the journey route', () => {
+    renderNavbar('/journey')
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page')
   })
 

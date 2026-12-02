@@ -1,6 +1,6 @@
-import { Suspense, useLayoutEffect } from 'react'
+import { Suspense } from 'react'
 import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router'
-import { ThemeProvider } from 'styled-components'
+import { createGlobalStyle, ThemeProvider } from 'styled-components'
 import { CyborgGuidePage } from './CyborgGuidePage'
 import { ExplorePage } from './explore/ExplorePage'
 import { FuturivelPage } from './FuturivelPage'
@@ -19,20 +19,23 @@ import { Theme } from '@/styles/Theme'
 
 const AppNavigation = () => {
   const location = useLocation()
-
-  useLayoutEffect(() => {
-    const isLandingPage = location.pathname === '/' || location.pathname === ''
-    document.body.style.overflow = isLandingPage ? 'hidden' : 'auto'
-  }, [location])
+  const isLandingPage = location.pathname === '/' || location.pathname === ''
 
   return (
     <>
+      {isLandingPage && <LandingPageScrollLock />}
       <Toaster />
       <Navbar showAccount showNavLinks showBrandIcon />
       <Outlet />
     </>
   )
 }
+
+const LandingPageScrollLock = createGlobalStyle`
+  body {
+    overflow: hidden;
+  }
+`
 
 const AppRouter = () => {
   return (
