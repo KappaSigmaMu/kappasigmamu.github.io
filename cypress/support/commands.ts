@@ -53,7 +53,7 @@ Cypress.Commands.add('approvePendingTransaction', () => {
 
 Cypress.Commands.add('waitForTransactionInclusion', (options?: { timeout?: number }) => {
   return options
-    ? cy.task('waitForTransactionInclusion', null, options)
+    ? cy.task('waitForTransactionInclusion', options.timeout ?? null, options)
     : cy.task('waitForTransactionInclusion')
 })
 
