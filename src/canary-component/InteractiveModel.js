@@ -10,13 +10,23 @@ import React, { Suspense } from "react"
 import { Lights, Particles, Points, CameraControls, Model } from "./Components"
 import { brandPalette, defaultConfig } from "./helpers"
 
-const ThreeCanary = (props) => {
+const InteractiveModel = (props) => {
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
 
   const config = props.config ? props.config : defaultConfig["canary"]
 
   return (
-    <Canvas shadows dpr={[1, 2]} performance={{ min: 0.1 }}>
+    <Canvas
+      shadows
+      dpr={[1, 2]}
+      performance={{ min: 0.1 }}
+      role="img"
+      aria-label={props.ariaLabel}
+      onPointerMissed={(e) => {
+        if (e.delta > 6) return
+        props.onNodeSelect?.(null)
+      }}
+    >
       <PerspectiveCamera
         makeDefault
         position={config.cameraPosition}
@@ -36,7 +46,7 @@ const ThreeCanary = (props) => {
       <Suspense fallback={null}>
         <Model
           scale={config.model.scale}
-          objectUrl={props.objectUrl}
+          objectUrl={props.objectUrl ?? config.objectUrl}
           meshColorIndex={config.meshColorIndex}
           meshScale={config.meshScale}
           model={config.model}
@@ -44,7 +54,9 @@ const ThreeCanary = (props) => {
         <Points
           objectUrl={props.objectUrl}
           nodesData={props.nodes}
-          onNodeClick={props.onNodeClick}
+          selectedNodeId={props.selectedNodeId}
+          onNodeSelect={props.onNodeSelect}
+          onNodeHover={props.onNodeHover}
           config={config}
         />
         <Particles count={isMobile ? 50 : 200} />
@@ -70,4 +82,4 @@ const ThreeCanary = (props) => {
   )
 }
 
-export { ThreeCanary }
+export { InteractiveModel }

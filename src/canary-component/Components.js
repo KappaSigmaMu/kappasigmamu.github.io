@@ -8,7 +8,6 @@ import {
   Instances,
   Instance,
   OrbitControls,
-  Html,
 } from "@react-three/drei"
 import { useThree, extend, useFrame } from "@react-three/fiber"
 import React, {
@@ -18,79 +17,126 @@ import React, {
   useLayoutEffect,
   useEffect,
 } from "react"
-import styled, { keyframes } from "styled-components"
 import * as THREE from "three"
 import { OrbitControls as OC } from "three/addons/controls/OrbitControls.js"
 import { brandPalette, resolve, randomN } from "./helpers"
 
 const color = new THREE.Color()
 
-const Points = ({ objectUrl, nodesData, onNodeClick, config }) => {
-  // Note: useGLTF caches it already
-  const { nodes } = useGLTF(objectUrl ? objectUrl : config.objectUrl)
-  const [selected, setSelected] = useState(0)
-
-  // Or nodes.Scene.children[0].geometry.attributes.position
-  const positions = config.nodeCoords ? resolve(config.nodeCoords, nodes) : []
-  const numPositions = positions.count
-  const numNodes = nodesData.length
+const Points = ({
+  objectUrl,
+  nodesData = [],
+  selectedNodeId,
+  onNodeSelect,
+  onNodeHover,
+  config,
+}) => {
+  const { nodes } = useGLTF(objectUrl ?? config.objectUrl)
+  const { camera, gl } = useThree()
+  const nodeRefs = useMemo(() => new Map(), [])
+  const positions = config.nodeCoords ? resolve(config.nodeCoords, nodes) : null
+  const numPositions = positions?.count ?? 0
+  const numNodes = numPositions ? nodesData.length : 0
   const randomIndexes = useMemo(
-    () => randomN(0, numPositions, numNodes),
+    () => randomN(0, numPositions, Math.min(numPositions, numNodes)),
     [numPositions, numNodes]
   )
+  const selectedPositions = useMemo(
+    () =>
+      randomIndexes.map((i) => [
+        positions.getX(i) * config.nodeSigns[0],
+        positions.getZ(i) * config.nodeSigns[2],
+        positions.getY(i) * config.nodeSigns[1],
+      ]),
+    [positions, randomIndexes, config.nodeSigns]
+  )
+  const hitGeometry = useMemo(() => new THREE.SphereGeometry(0.3, 8, 8), [])
+  const hitMaterial = useMemo(
+    () => new THREE.MeshBasicMaterial({ visible: false }),
+    []
+  )
 
-  const selectedPositions = randomIndexes.map((i) => [
-    positions.getX(i),
-    positions.getY(i),
-    positions.getZ(i),
-  ])
+  useEffect(
+    () => () => {
+      hitGeometry.dispose()
+      hitMaterial.dispose()
+    },
+    [hitGeometry, hitMaterial]
+  )
 
-  const handleSelectedNode = (nodeId) => {
-    setSelected(nodeId)
-  }
+  useEffect(() => {
+    if (window.Cypress === undefined) return
+
+    const projected = new THREE.Vector3()
+    const hook = {
+      nodes: () => {
+        const rect = gl.domElement.getBoundingClientRect()
+        const visibleNodes = []
+        camera.updateMatrixWorld()
+        nodeRefs.forEach((node, hash) => {
+          node.getWorldPosition(projected)
+          projected.project(camera)
+          if (
+            projected.z < -1 ||
+            projected.z > 1 ||
+            Math.abs(projected.x) > 1 ||
+            Math.abs(projected.y) > 1
+          ) return
+
+          const x = rect.left + ((projected.x + 1) * rect.width) / 2
+          const y = rect.top + ((1 - projected.y) * rect.height) / 2
+          if (x >= 0 && x <= window.innerWidth && y >= 0 && y <= window.innerHeight) {
+            visibleNodes.push({ hash, x, y })
+          }
+        })
+        return visibleNodes
+      },
+    }
+    window.__interactiveModel = hook
+    return () => {
+      if (window.__interactiveModel === hook) delete window.__interactiveModel
+    }
+  }, [camera, gl, nodeRefs])
 
   return (
-    <>
-      {selected ? (
-        <group scale={config.nodeGroupScale}>
-          <PointDialog
-            position={selectedPositions[selected]}
-            dialogData={nodesData[selected]}
-            onNodeClick={onNodeClick}
-            config={config}
-          />
-        </group>
-      ) : null}
-      <Instances
-        range={selectedPositions.length}
-        material={new THREE.MeshBasicMaterial({ toneMapped: false })}
-        geometry={new THREE.SphereGeometry(0.1)}
-      >
-        {selectedPositions.map((position, i) => (
-          <Point
-            key={i}
-            nodeId={i}
-            position={position}
-            onNodeSelected={handleSelectedNode}
-            dialogData={nodesData[selected]}
-            onNodeClick={onNodeClick}
-            config={config}
-            primaryColor={config.pointColorIndex.primary}
-            hoveredColor={config.pointColorIndex.hovered}
-            activeColor={config.pointColorIndex.active}
-          />
-        ))}
-      </Instances>
-    </>
+    <Instances
+      key={numNodes}
+      limit={Math.max(1, numNodes)}
+      range={numNodes}
+      scale={config.nodeGroupScale}
+    >
+      <meshBasicMaterial toneMapped={false} />
+      <sphereGeometry args={[0.1]} />
+      {numNodes > 0 && nodesData.map((node, i) => (
+        <Point
+          key={node.hash}
+          nodeId={node.hash}
+          position={selectedPositions[i % selectedPositions.length]}
+          active={selectedNodeId === node.hash}
+          onNodeSelect={onNodeSelect}
+          onNodeHover={onNodeHover}
+          nodeRefs={nodeRefs}
+          hitGeometry={hitGeometry}
+          hitMaterial={hitMaterial}
+          config={config}
+          primaryColor={config.pointColorIndex.primary}
+          hoveredColor={config.pointColorIndex.hovered}
+          activeColor={config.pointColorIndex.active}
+        />
+      ))}
+    </Instances>
   )
 }
 
 const Point = ({
   nodeId,
   position,
-  dialogData,
-  onNodeSelected,
-  onNodeClick,
+  active,
+  onNodeSelect,
+  onNodeHover,
+  nodeRefs,
+  hitGeometry,
+  hitMaterial,
   config,
   primaryColor,
   hoveredColor,
@@ -98,103 +144,52 @@ const Point = ({
 }) => {
   const ref = useRef(null)
   const [hovered, setHover] = useState(false)
-  const [active] = useState(false)
-
-  useFrame((state) => {
-    const t = state.clock.getElapsedTime()
-    const defaultScale = config.nodeScale
-    ref.current.position.x = position[0] * config.nodeSigns[0]
-    ref.current.position.z = position[1] * config.nodeSigns[1]
-    ref.current.position.y = position[2] * config.nodeSigns[2]
-    ref.current.scale.x =
-      ref.current.scale.y =
-      ref.current.scale.z =
-        defaultScale
-    ref.current.scale.x =
-      ref.current.scale.y =
-      ref.current.scale.z =
-        THREE.MathUtils.lerp(ref.current.scale.z, hovered ? 6 : 1, defaultScale)
-    ref.current.scale.x =
-      ref.current.scale.y =
-      ref.current.scale.z =
-        THREE.MathUtils.lerp(ref.current.scale.z, active ? 5 : 1, defaultScale)
-    ref.current.color.lerp(
-      color.set(
-        hovered || active
-          ? brandPalette[hoveredColor]
-          : brandPalette[primaryColor]
-      ),
-      hovered || active ? 1 : defaultScale
-    )
-
-    if (hovered) {
-      ref.current.color.lerp(
-        color.set(
-          hovered ? brandPalette[hoveredColor] : brandPalette[primaryColor]
-        ),
-        hovered ? 1 : defaultScale
-      )
-    }
-
-    if (active) {
-      ref.current.scale.x =
-        ref.current.scale.y =
-        ref.current.scale.z +=
-          Math.sin(t) / 4
-      ref.current.color.lerp(
-        color.set(
-          active ? brandPalette[activeColor] : brandPalette[primaryColor]
-        ),
-        active ? 1 : defaultScale
-      )
-    }
-  })
-  return (
-    <group scale={config.nodeGroupScale}>
-      <>
-        <Instance
-          ref={ref}
-          onPointerOver={(e) => (
-            e.stopPropagation(), setHover(true), onNodeSelected(nodeId)
-          )}
-          onPointerOut={() => setHover(false)}
-          onClick={() => onNodeClick(dialogData.hash)}
-        />
-      </>
-    </group>
+  const defaultScale = THREE.MathUtils.lerp(
+    THREE.MathUtils.lerp(config.nodeScale, 1, config.nodeScale),
+    1,
+    config.nodeScale
   )
-}
-
-const PointDialog = ({ position, dialogData, config }) => {
-  const ref = useRef(null)
-
-  const scale = 1.002
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime()
-    ref.current.position.copy(
-      new THREE.Vector3(
-        position[0] * config.nodeSigns[0] * scale,
-        position[2] * config.nodeSigns[2] * scale,
-        position[1] * config.nodeSigns[1] * scale
-      )
+    const pulse = active ? 1.6 + Math.sin(state.clock.getElapsedTime()) / 4 : 1
+    ref.current.scale.setScalar(defaultScale * (active ? pulse : hovered ? 1.8 : 1))
+    ref.current.color.lerp(
+      color.set(brandPalette[active ? activeColor : hovered ? hoveredColor : primaryColor]),
+      active || hovered ? 1 : Math.min(config.nodeScale, 1)
     )
-    ref.current.scale.x = ref.current.scale.y = ref.current.scale.z = 0.05
-    ref.current.position.y += Math.sin(t) / 16
   })
+
   return (
-    <mesh ref={ref}>
-      <meshStandardMaterial
-        roughness={0.75}
-        metalness={0.8}
-        emissive={brandPalette.ciano}
+    <group
+      position={position}
+      ref={(node) => {
+        if (node) nodeRefs.set(nodeId, node)
+        else nodeRefs.delete(nodeId)
+      }}
+    >
+      <Instance ref={ref} scale={defaultScale} />
+      <mesh
+        geometry={hitGeometry}
+        material={hitMaterial}
+        scale={defaultScale}
+        onPointerOver={(e) => {
+          if (e.pointerType !== "mouse") return
+          e.stopPropagation()
+          setHover(true)
+          onNodeHover?.(nodeId)
+        }}
+        onPointerOut={(e) => {
+          if (e.pointerType !== "mouse") return
+          setHover(false)
+          onNodeHover?.(null)
+        }}
+        onClick={(e) => {
+          e.stopPropagation()
+          if (e.delta > 6) return
+          onNodeSelect?.(nodeId)
+        }}
       />
-      <Html distanceFactor={2}>
-        <DialogContent>
-          {dialogData.hash ? <DialogHash>{dialogData.hash}</DialogHash> : null}
-        </DialogContent>
-      </Html>
-    </mesh>
+    </group>
   )
 }
 
@@ -403,36 +398,5 @@ const CameraControls = ({ config }) => {
     />
   )
 }
-
-// Styling
-const fadeIn = keyframes`
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 0.9;
-    }
-  `
-
-const DialogContent = styled.div`
-  animation: ${fadeIn} ease-in-out 0.5s;
-  animation-iteration-count: 1;
-  animation-fill-mode: forwards;
-
-  text-align: left;
-  background: ${brandPalette.magenta};
-
-  color: ${brandPalette.white};
-  padding: 10px 20px;
-  border-radius: 5px;
-  margin: 20px 0 0 20px;
-
-  font-family: monospace;
-`
-
-const DialogHash = styled.div`
-  color: ${brandPalette.white};
-  padding-top: 5px;
-`
 
 export { CameraControls, Lights, Model, Particles, Point, Points }
