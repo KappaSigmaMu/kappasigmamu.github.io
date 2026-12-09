@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Spinner } from 'react-bootstrap'
 import styled from 'styled-components'
 import type { AccountId } from '@/chain/types'
-import { imageUrl } from '@/helpers/ipfs'
+import { imageUrls } from '@/helpers/ipfs'
 import { useProofOfInkSource } from '@/hooks/useProofOfInkSource'
 import { Identicon } from '@/pages/explore/components/Identicon'
 
@@ -12,8 +12,8 @@ export function AccountProofOfInk({ accountId, thumbnail = false }: Props) {
   const source = useProofOfInkSource()
   if (source.isLoading) return <ImageLoading thumbnail={thumbnail} />
   if (!source.data) return <MissingImage accountId={accountId} thumbnail={thumbnail} />
-  const src = imageUrl({ ...source.data, member: accountId })
-  return <ProofImage key={src} src={src} accountId={accountId} thumbnail={thumbnail} />
+  const urls = imageUrls({ ...source.data, member: accountId })
+  return <ProofImage key={urls.join()} urls={urls} accountId={accountId} thumbnail={thumbnail} />
 }
 
 function MissingImage({ accountId, thumbnail }: Props) {
@@ -34,23 +34,25 @@ function ImageLoading({ thumbnail }: { thumbnail: boolean }) {
   )
 }
 
-function ProofImage({ src, accountId, thumbnail = false }: Props & { src: string }) {
-  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
-  if (status === 'error') return <MissingImage accountId={accountId} thumbnail={thumbnail} />
+function ProofImage({ urls, accountId, thumbnail = false }: Props & { urls: string[] }) {
+  const [index, setIndex] = useState(0)
+  const [loaded, setLoaded] = useState(false)
+  const src = urls[index]
+  if (!src) return <MissingImage accountId={accountId} thumbnail={thumbnail} />
   const image = (
     <StyledImage
       src={src}
       alt={`Proof-of-Ink for ${accountId}`}
       $thumbnail={thumbnail}
       loading={thumbnail ? 'lazy' : 'eager'}
-      hidden={status === 'loading' && !thumbnail}
-      onLoad={() => setStatus('loaded')}
-      onError={() => setStatus('error')}
+      hidden={!loaded && !thumbnail}
+      onLoad={() => setLoaded(true)}
+      onError={() => setIndex(index + 1)}
     />
   )
   return (
     <>
-      {status === 'loading' && !thumbnail && <ImageLoading thumbnail={false} />}
+      {!loaded && !thumbnail && <ImageLoading thumbnail={false} />}
       {thumbnail ? image : (
         <a href={src} target="_blank" rel="noopener noreferrer" aria-label="Open Proof-of-Ink image">
           {image}

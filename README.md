@@ -140,6 +140,33 @@ Run the uploader's isolated tests without contacting Pinata or IPFS:
 python3 -m unittest discover scripts/poi
 ```
 
+#### Bulletin Chain copy
+The gallery first loads each photo from a copy on the [Polkadot Bulletin Chain](https://github.com/paritytech/polkadot-bulletin-chain) testnet (Paseo), listed in `public/poi-bulletin.json`.
+Pinata stays the source of record: a photo the testnet does not serve loads from the Pinata folder.
+
+- The copy lasts only while its uploader account holds a storage allowance. The `Keep PoI on Bulletin` workflow extends that allowance daily and fails when a photo is missing from the chain or the gateway.
+- Uploads sign with the uploader account: set `BULLETIN_SURI="<mnemonic>[//derivation]"` in `scripts/poi/.env`. The other commands need no secret.
+- After publishing a photo to Pinata, copy it to the Bulletin Chain, then review and commit the manifest:
+```
+node scripts/poi/bulletin.mjs upload <folder_path|image_path>
+```
+- Extend the allowance by hand, for a first upload or after a failed workflow:
+```
+node scripts/poi/bulletin.mjs authorize
+```
+- Check the allowance and that every photo is on chain with auto-renewal:
+```
+node scripts/poi/bulletin.mjs status
+```
+- Download every photo from the gateway and check its hash:
+```
+node scripts/poi/bulletin.mjs verify
+```
+
+Photos that expired, or a testnet that was reset, come back with `authorize` followed by `upload` on the full folder: the CIDs stay the same.
+A replaced testnet has new endpoints: update `NETWORKS` in `scripts/poi/bulletin.mjs` and upload again.
+`--network polkadot` targets mainnet, where only Polkadot governance or a People Chain personhood claim grants the allowance and no public gateway serves the photos.
+
 ## Application:
 
 ```
