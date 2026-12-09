@@ -33,6 +33,7 @@ yarn-error.log*
 **/*/*.swp
 db.sqlite*
 *.wasm
+!/public/static/draco/*.wasm
 __pycache__/
 
 # internal notes

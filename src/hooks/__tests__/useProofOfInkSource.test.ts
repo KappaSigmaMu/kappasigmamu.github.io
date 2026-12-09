@@ -9,6 +9,7 @@ const originalFetch = global.fetch
 let useProofOfInkSource: typeof useSourceHook
 let getLatestPinnedHash: jest.SpyInstance
 let fastestGateway: jest.SpyInstance
+let getBulletinImages: jest.SpyInstance
 
 // Static imports would share the source cache; isolate it while retaining React's hook instance.
 jest.doMock('../../chain/hooks', () => ({ useChainQuery }))
@@ -20,6 +21,7 @@ beforeEach(async () => {
     const ipfs = await import('../../helpers/ipfs')
     getLatestPinnedHash = jest.spyOn(ipfs, 'getLatestPinnedHash')
     fastestGateway = jest.spyOn(ipfs, 'fastestGateway')
+    getBulletinImages = jest.spyOn(ipfs, 'getBulletinImages').mockResolvedValue(undefined)
     useProofOfInkSource = (await import('../useProofOfInkSource')).useProofOfInkSource
   })
 })
@@ -133,4 +135,14 @@ it('discovers a gateway when no image gateway is configured', async () => {
     signal: expect.any(AbortSignal)
   })
   expect(fetch).toHaveBeenCalledTimes(2)
+})
+
+it('serves the Bulletin Chain copy when the Pinata folder is unavailable', async () => {
+  const bulletin = { gateway: 'https://bulletin.example.org', images: { member: 'bafk2bzaceimage' } }
+  getLatestPinnedHash.mockResolvedValue('')
+  getBulletinImages.mockResolvedValue(bulletin)
+
+  const { result } = renderHook(() => useProofOfInkSource())
+  await waitFor(() => expect(result.current.data).toEqual({ folderHash: '', gateway: '', bulletin }))
+  expect(fastestGateway).not.toHaveBeenCalled()
 })

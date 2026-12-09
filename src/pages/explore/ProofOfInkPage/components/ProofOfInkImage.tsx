@@ -2,30 +2,29 @@ import { useEffect, useId, useState } from 'react'
 import { Col, Modal, Row, Spinner } from 'react-bootstrap'
 import styled from 'styled-components'
 import { AccountIdentity } from '@/components/AccountIdentity'
-import { imageUrl } from '@/helpers/ipfs'
 import { Identicon } from '@/pages/explore/components/Identicon'
 
 const ProofOfInkImage = ({
-  gateway,
-  folderHash,
+  urls,
   member,
   onUnavailable
 }: {
-  gateway: string
-  folderHash: string
+  urls: string[]
   member: string
   onUnavailable: () => void
 }): JSX.Element => {
-  const [error, setError] = useState(false)
+  const [index, setIndex] = useState(0)
+  const [error, setError] = useState(urls.length === 0)
   const [loading, setLoading] = useState(true)
   const [imageFailed, setImageFailed] = useState(false)
   const titleId = useId()
   const [modalShow, setModalShow] = useState(false)
-  const image = imageUrl({ gateway, folderHash, member })
+  const image = urls[index]
+  const hasFallback = index < urls.length - 1
   useEffect(() => {
     if (!loading || error) return
     const controller = new AbortController()
-    const timer = setTimeout(onUnavailable, 10_000)
+    const timer = setTimeout(hasFallback ? () => setIndex((current) => current + 1) : onUnavailable, 10_000)
     if (imageFailed) {
       // Image errors hide HTTP status; only a confirmed 404 means the photo is missing.
       fetch(image, { method: 'HEAD', cache: 'no-store', signal: controller.signal })
@@ -46,7 +45,7 @@ const ProofOfInkImage = ({
       clearTimeout(timer)
       controller.abort()
     }
-  }, [loading, error, imageFailed, image, onUnavailable])
+  }, [loading, error, imageFailed, image, hasFallback, onUnavailable])
   return (
     <>
       <Col xs={12} sm={6} md={6} lg={3} className="mb-3">
@@ -68,7 +67,7 @@ const ProofOfInkImage = ({
                 setError(false)
                 setLoading(false)
               }}
-              onError={() => setImageFailed(true)}
+              onError={() => (hasFallback ? setIndex(index + 1) : setImageFailed(true))}
               style={loading || error ? { display: 'none' } : undefined}
             />
           </ImageContainer>

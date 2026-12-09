@@ -140,6 +140,42 @@ Run the uploader's isolated tests without contacting Pinata or IPFS:
 python3 -m unittest discover scripts/poi
 ```
 
+#### Bulletin Chain copy
+The gallery first loads each photo from a copy on the [Polkadot Bulletin Chain](https://github.com/paritytech/polkadot-bulletin-chain) testnet (Paseo), listed in `public/poi-bulletin.json`.
+The Pinata folder remains a fallback for photos already published there. Newly recovered photos are currently on Paseo only; they have no Pinata fallback yet.
+The gallery groups current members, suspended members, and former members whose photos are listed in the Bulletin manifest. The founder is excluded.
+
+- The copy lasts only while its uploader account holds a storage allowance. The `Keep PoI on Bulletin` workflow extends that allowance daily and fails when a photo is missing from the chain or the gateway.
+- Uploads sign with the uploader account: set `BULLETIN_SURI="<mnemonic>[//derivation]"` in `scripts/poi/.env`. The other commands need no secret.
+- After publishing a photo to Pinata, copy it to the Bulletin Chain, then review and commit the manifest:
+```
+node scripts/poi/bulletin.mjs upload <folder_path|image_path>
+```
+- Extend the allowance by hand, for a first upload or after a failed workflow:
+```
+node scripts/poi/bulletin.mjs authorize
+```
+- Check the allowance and that every photo is on chain with auto-renewal:
+```
+node scripts/poi/bulletin.mjs status
+```
+- Download every photo from the gateway and check its hash:
+```
+node scripts/poi/bulletin.mjs verify
+```
+
+Photos that expired, or a testnet that was reset, come back with `authorize` followed by `upload` on the full folder: the CIDs stay the same.
+A replaced testnet has new endpoints: update `NETWORKS` in `scripts/poi/bulletin.mjs` and upload again.
+`--network polkadot` targets mainnet, where only Polkadot governance or a People Chain personhood claim grants the allowance and no public gateway serves the photos.
+
+#### Anatomy map
+The `/anatomy` page marks each Proof-of-Ink tattoo on a 3D model of Michelangelo's David, read from `public/poi-anatomy.json`.
+
+- `placements`: one entry per photo. `region` and `side` say where the mark is drawn. `sideConfirmed` marks a side the member told us, which overrides the readings. `p` is the mean probability of that body area over five independent AI readings of the photo, `lo` and `hi` its 95% confidence interval, and `alts` the other plausible areas.
+- `regions`: the body areas and the patch of the statue each one covers.
+- The statue, `public/static/david.glb`, is a decimated copy of [David by Scan the World](https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The page credits it. Its Draco decoder in `public/static/draco/` is copied from `three/examples/jsm/libs/draco/gltf/`.
+- The fig leaf, `public/static/fig-leaf.glb`, is our own model, shaped to the statue. No mark is placed on the skin it covers.
+
 ## Application:
 
 ```
