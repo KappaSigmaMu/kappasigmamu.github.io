@@ -1,17 +1,30 @@
 import { Component, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { FaRotate } from 'react-icons/fa6'
 import styled from 'styled-components'
-import { InteractiveModel, defaultConfig, type ModelConfig } from '@/canary-component'
+import {
+  HomeStage,
+  type VisualizationMode,
+  type VisualizationPhase
+} from '@/canary-component'
+import { useChainQuery } from '@/chain/hooks'
 import { useSociety } from '@/chain/society/SocietyContext'
 import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { MemberPreviewCard } from '@/components/MemberPreviewCard'
+import { HIGH_CONFIDENCE, LOW_CONFIDENCE, heatSources, loadAnatomy } from '@/pages/AnatomyPage/anatomy'
+import { AnatomyCard } from '@/pages/AnatomyPage/AnatomyCard'
 import StaticCanary from '@/static/grid-canary-red.png'
 
-const canaryConfig: ModelConfig = {
-  ...defaultConfig.canary,
-  objectUrl: '/static/canary.glb',
-  nodeCoords: 'canary.geometry.attributes.position',
-  cameraFov: 35
+const MODES: readonly VisualizationMode[] = ['2d', '3d', 'david']
+const MODE_LABELS: Record<VisualizationMode, string> = {
+  '2d': '2D',
+  '3d': '3D',
+  david: 'David'
 }
+const MODEL_SOURCE = 'https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl'
+const MODEL_LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/'
+
+const nextModeOf = (mode: VisualizationMode): VisualizationMode =>
+  MODES[(MODES.indexOf(mode) + 1) % MODES.length]
 
 class ModelErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   public state = { hasError: false }
@@ -29,6 +42,7 @@ class ModelErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
 
 export function InteractiveCanary() {
   const { memberEntries } = useSociety()
+  const anatomy = useChainQuery(loadAnatomy, [])
   const modelAreaRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const hoverTimer = useRef<number | null>(null)
@@ -36,53 +50,60 @@ export function InteractiveCanary() {
   const focusOnSelection = useRef(false)
   const cardHasFocus = useRef(false)
   const instructionsId = useId()
+
+  const [mode, setMode] = useState<VisualizationMode>('2d')
+  const [phase, setPhase] = useState<VisualizationPhase>('2d')
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  )
   const [cardSide, setCardSide] = useState<'left' | 'right'>('right')
-  const [aspect, setAspect] = useState(1)
-  const config = useMemo(() => {
-    const distance = Math.max(2.1, 2.6 / aspect)
-    const widthLimitedDistance = distance - 2.1
-    const targetPosition = [
-      -0.06 + 0.02 * widthLimitedDistance,
-      0.35 - 0.2 * widthLimitedDistance,
-      0.16 - 0.03 * widthLimitedDistance
-    ]
-    return {
-      ...canaryConfig,
-      targetPosition,
-      gridPosition: [
-        0,
-        targetPosition[1] + 0.299 * distance - 0.3 - 0.45 * widthLimitedDistance,
-        0.28
-      ],
-      cameraPosition: [
-        targetPosition[0] + 0.776 * distance,
-        targetPosition[1] + 0.299 * distance,
-        targetPosition[2] + 0.555 * distance
-      ]
-    }
-  }, [aspect])
-
-  useEffect(() => {
-    const area = modelAreaRef.current
-    if (!area) return
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect
-      if (width && height) setAspect(width / height)
-    })
-    observer.observe(area)
-    return () => observer.disconnect()
-  }, [])
-
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [davidFocusId, setDavidFocusId] = useState<string | null>(null)
+  const [davidInteracted, setDavidInteracted] = useState(
+    () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  )
   const [detailsId, setDetailsId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (!media) return
+    const update = () => setReducedMotion(media.matches)
+    media.addEventListener?.('change', update)
+    return () => media.removeEventListener?.('change', update)
+  }, [])
+
   const nodes = useMemo(() => (memberEntries.data ?? []).map(({ accountId }) => ({
     hash: accountId,
     name: 'Unknown',
     level: 'cyborg'
   })), [memberEntries.data])
+
+  // Keyboard order for David tattoos: head to toe, highest confidence first within a region.
+  const placements = useMemo(() => {
+    if (!anatomy.data) return []
+    const order = Object.keys(anatomy.data.regions)
+    return [...anatomy.data.placements].sort(
+      (a, b) => order.indexOf(a.region) - order.indexOf(b.region) || b.p - a.p
+    )
+  }, [anatomy.data])
+
+  const isDavid = mode === 'david'
+  const isDavidSettled = phase === 'david'
   const previewId = selectedId ?? hoveredId
-  const preview = memberEntries.data?.find(({ accountId }) => accountId === previewId)
+  const memberPreview = !isDavid
+    ? memberEntries.data?.find(({ accountId }) => accountId === previewId)
+    : undefined
+  const anatomyPreview = isDavid
+    ? placements.find(({ address }) => address === previewId)
+    : undefined
+  const davidFocus = isDavid
+    ? placements.find(({ address }) => address === davidFocusId) ?? null
+    : null
+  const heat = useMemo(
+    () => (anatomyPreview && anatomy.data ? heatSources(anatomyPreview, anatomy.data.regions) : []),
+    [anatomyPreview, anatomy.data]
+  )
 
   const cancelHide = useCallback(() => {
     if (hoverTimer.current !== null) {
@@ -110,27 +131,31 @@ export function InteractiveCanary() {
     }, 250)
   }, [cancelHide, restoreFocus, selectedId])
 
-  const hoverNode = useCallback((hash: string | null) => {
-    if (hash === null) {
+  const placeCard = useCallback(() => {
+    const rect = modelAreaRef.current?.getBoundingClientRect()
+    if (rect) setCardSide(pointerX.current < rect.left + rect.width / 2 ? 'right' : 'left')
+  }, [])
+
+  const hoverItem = useCallback((id: string | null) => {
+    if (id === null) {
       hideHover()
       return
     }
     cancelHide()
-    if (!selectedId) {
-      const rect = modelAreaRef.current?.getBoundingClientRect()
-      if (rect) setCardSide(pointerX.current < rect.left + rect.width / 2 ? 'right' : 'left')
-    }
-    setHoveredId(hash)
-  }, [cancelHide, hideHover, selectedId])
+    if (!selectedId) placeCard()
+    setHoveredId(id)
+  }, [cancelHide, hideHover, placeCard, selectedId])
 
   const clearPreview = useCallback(() => {
     cancelHide()
     restoreFocus()
     setSelectedId(null)
     setHoveredId(null)
+    setDavidFocusId(null)
   }, [cancelHide, restoreFocus])
 
   useEffect(() => {
+    if (isDavid) return
     const members = memberEntries.data
     if (!members) return
     if (selectedId && !members.some(({ accountId }) => accountId === selectedId)) {
@@ -141,7 +166,7 @@ export function InteractiveCanary() {
       cancelHide()
       setHoveredId(null)
     }
-  }, [memberEntries.data, selectedId, hoveredId, cancelHide, restoreFocus])
+  }, [isDavid, memberEntries.data, selectedId, hoveredId, cancelHide, restoreFocus])
 
   useEffect(() => {
     if (selectedId && focusOnSelection.current) {
@@ -159,21 +184,33 @@ export function InteractiveCanary() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [previewId, clearPreview])
 
-  const selectNode = useCallback((hash: string | null) => {
-    if (hash === null) {
+  const selectItem = useCallback((id: string | null) => {
+    if (id === null) {
       clearPreview()
       return
     }
     cancelHide()
-    const rect = modelAreaRef.current?.getBoundingClientRect()
-    if (rect) setCardSide(pointerX.current < rect.left + rect.width / 2 ? 'right' : 'left')
+    placeCard()
     focusOnSelection.current = true
-    if (hash === selectedId) {
+    setDavidFocusId(null)
+    if (id === selectedId) {
       cardRef.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
       focusOnSelection.current = false
     }
-    setSelectedId(hash)
-  }, [cancelHide, clearPreview, selectedId])
+    setSelectedId(id)
+  }, [cancelHide, clearPreview, placeCard, selectedId])
+
+  const rotateVisualization = useCallback(() => {
+    const next = nextModeOf(mode)
+    clearPreview()
+    if (next === 'david') setDavidInteracted(reducedMotion)
+    setMode(next)
+  }, [clearPreview, mode, reducedMotion])
+
+  const onDavidInteract = useCallback(() => setDavidInteracted(true), [])
+
+  const nextMode = nextModeOf(mode)
+  const isTransitioning = phase !== mode
 
   return (
     <>
@@ -190,6 +227,21 @@ export function InteractiveCanary() {
             : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 0
           if (!direction) return
           event.preventDefault()
+
+          if (isDavid) {
+            if (!placements.length) return
+            cancelHide()
+            focusOnSelection.current = false
+            setCardSide('right')
+            const current = placements.findIndex(({ address }) => address === selectedId)
+            const next = current === -1 ? (direction === 1 ? 0 : placements.length - 1)
+              : (current + direction + placements.length) % placements.length
+            setDavidInteracted(true)
+            setSelectedId(placements[next].address)
+            setDavidFocusId(placements[next].address)
+            return
+          }
+
           if (!nodes.length) return
           cancelHide()
           focusOnSelection.current = false
@@ -205,41 +257,119 @@ export function InteractiveCanary() {
           Tab to the preview to view a member&apos;s profile.
         </p>
         <p role="status" aria-live="polite" aria-atomic="true" className="visually-hidden">
-          {selectedId && `Selected member: ${selectedId}`}
+          {selectedId && (
+            isDavid && anatomyPreview && anatomy.data
+              ? `Selected tattoo of ${selectedId}: ${anatomy.data.regions[anatomyPreview.region].label}`
+              : `Selected member: ${selectedId}`
+          )}
         </p>
+
         <ModelErrorBoundary>
-          <InteractiveModel
-            objectUrl="/static/canary.glb"
-            config={config}
+          <HomeStage
+            mode={mode}
+            reducedMotion={reducedMotion}
             nodes={nodes}
-            selectedNodeId={selectedId}
-            onNodeHover={hoverNode}
-            onNodeSelect={selectNode}
+            selectedNodeId={!isDavid ? selectedId : null}
+            onNodeHover={hoverItem}
+            onNodeSelect={selectItem}
+            placements={placements}
+            heat={heat}
+            davidFocus={davidFocus}
+            davidAutoRotate={!davidInteracted && !previewId}
+            davidHoveredId={isDavid ? hoveredId : null}
+            davidSelectedId={isDavid ? selectedId : null}
+            onDavidHover={hoverItem}
+            onDavidSelect={selectItem}
+            onDavidInteract={onDavidInteract}
+            onPhaseChange={setPhase}
+            ariaLabel={
+              isDavid
+                ? 'Michelangelo\'s David marked with Proof-of-Ink placements and the Kusama canary'
+                : 'Interactive Kappa Sigma Mu canary'
+            }
           />
         </ModelErrorBoundary>
-      {preview && (
-        <CardPosition
-          ref={cardRef}
-          $side={cardSide}
-          onPointerEnter={cancelHide}
-          onPointerLeave={hideHover}
-          onFocusCapture={() => { cardHasFocus.current = true }}
-          onBlurCapture={(event) => {
-            cardHasFocus.current = event.currentTarget.contains(event.relatedTarget as Node | null)
-          }}
+
+        <ViewSwitcher
+          type="button"
+          data-testid="rotate-visualization-button"
+          data-mode={mode}
+          data-transitioning={isTransitioning}
+          aria-label={`Rotate visualization: ${MODE_LABELS[mode]} to ${MODE_LABELS[nextMode]}`}
+          onClick={rotateVisualization}
+          onPointerDown={(event) => event.stopPropagation()}
+          onPointerUp={(event) => event.stopPropagation()}
         >
-          <MemberPreviewCard
-            accountId={preview.accountId}
-            strikes={preview.member.strikes}
-            onClose={clearPreview}
-            onViewProfile={() => {
-              setDetailsId(preview.accountId)
-              clearPreview()
+          <RotateIcon $spinning={isTransitioning} aria-hidden="true">
+            <FaRotate />
+          </RotateIcon>
+          <ModeTrack aria-hidden="true">
+            {MODES.map((item) => (
+              <ModeStep key={item} $active={item === mode}>
+                {MODE_LABELS[item]}
+              </ModeStep>
+            ))}
+          </ModeTrack>
+        </ViewSwitcher>
+
+        {isDavidSettled && (
+          <Legend>
+            <span>Placement confidence</span>
+            <ScaleRow><span>low</span><Scale aria-hidden="true" /><span>high</span></ScaleRow>
+            <span>
+              Model: <a href={MODEL_SOURCE} target="_blank" rel="noopener noreferrer">David, Scan the World</a>
+              {' '}(<a href={MODEL_LICENSE} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)
+            </span>
+          </Legend>
+        )}
+
+        {memberPreview && (
+          <CardPosition
+            ref={cardRef}
+            $side={cardSide}
+            onPointerEnter={cancelHide}
+            onPointerLeave={hideHover}
+            onFocusCapture={() => { cardHasFocus.current = true }}
+            onBlurCapture={(event) => {
+              cardHasFocus.current = event.currentTarget.contains(event.relatedTarget as Node | null)
             }}
-          />
-        </CardPosition>
-      )}
+          >
+            <MemberPreviewCard
+              accountId={memberPreview.accountId}
+              strikes={memberPreview.member.strikes}
+              onClose={clearPreview}
+              onViewProfile={() => {
+                setDetailsId(memberPreview.accountId)
+                clearPreview()
+              }}
+            />
+          </CardPosition>
+        )}
+
+        {anatomyPreview && anatomy.data && (
+          <CardPosition
+            ref={cardRef}
+            $side={cardSide}
+            onPointerEnter={cancelHide}
+            onPointerLeave={hideHover}
+            onFocusCapture={() => { cardHasFocus.current = true }}
+            onBlurCapture={(event) => {
+              cardHasFocus.current = event.currentTarget.contains(event.relatedTarget as Node | null)
+            }}
+          >
+            <AnatomyCard
+              placement={anatomyPreview}
+              regions={anatomy.data.regions}
+              onClose={clearPreview}
+              onViewProfile={() => {
+                setDetailsId(anatomyPreview.address)
+                clearPreview()
+              }}
+            />
+          </CardPosition>
+        )}
       </ModelArea>
+
       {detailsId && (
         <AccountDetailsOffcanvas
           accountId={detailsId}
@@ -257,6 +387,10 @@ const ModelArea = styled.div`
   flex: 1;
   min-height: 0;
   width: 100%;
+
+  canvas {
+    touch-action: none;
+  }
 `
 
 const FallbackCanary = styled.img`
@@ -267,9 +401,123 @@ const FallbackCanary = styled.img`
   object-fit: contain;
 `
 
+const ViewSwitcher = styled.button`
+  position: absolute;
+  z-index: 3;
+  right: 20px;
+  bottom: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 4px;
+  background: rgba(5, 5, 5, 0.82);
+  backdrop-filter: blur(8px);
+  color: ${(props) => props.theme.colors.white};
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+
+  &:hover, &:focus-visible {
+    border-color: ${(props) => props.theme.colors.secondary};
+    box-shadow: 0 0 20px rgba(1, 255, 255, 0.22);
+    outline: none;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  @media (max-width: 768px) {
+    top: 8px;
+    right: 12px;
+    bottom: auto;
+    padding: 7px 11px;
+    gap: 8px;
+    font-size: 11px;
+  }
+`
+
+const RotateIcon = styled.span<{ $spinning: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: ${(props) => props.theme.colors.secondary};
+  font-size: 13px;
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: ${({ $spinning }) => ($spinning ? 'rotate(180deg)' : 'rotate(0deg)')};
+`
+
+const ModeTrack = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+`
+
+const ModeStep = styled.span<{ $active: boolean }>`
+  position: relative;
+  color: ${({ $active, theme }) => ($active ? theme.colors.white : 'rgba(255, 255, 255, 0.42)')};
+  transition: color 160ms ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    background: ${(props) => props.theme.colors.primary};
+    opacity: ${({ $active }) => ($active ? 1 : 0)};
+    transition: opacity 160ms ease;
+  }
+`
+
+const Legend = styled.div`
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  width: 200px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: ${(props) => props.theme.colors.grey};
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 768px) {
+    left: 12px;
+    bottom: 12px;
+    width: auto;
+    font-size: 10px;
+  }
+`
+
+const ScaleRow = styled.span`
+  display: flex;
+  min-width: 120px;
+  align-items: center;
+  gap: 6px;
+`
+
+const Scale = styled.span`
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, ${LOW_CONFIDENCE}, ${HIGH_CONFIDENCE});
+`
+
 const CardPosition = styled.div<{ $side: 'left' | 'right' }>`
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   top: 50%;
   left: ${({ $side }) => $side === 'left' ? '16px' : 'auto'};
   right: ${({ $side }) => $side === 'right' ? '16px' : 'auto'};
