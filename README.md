@@ -167,6 +167,14 @@ Photos that expired, or a testnet that was reset, come back with `authorize` fol
 A replaced testnet has new endpoints: update `NETWORKS` in `scripts/poi/bulletin.mjs` and upload again.
 `--network polkadot` targets mainnet, where only Polkadot governance or a People Chain personhood claim grants the allowance and no public gateway serves the photos.
 
+#### Anatomy map
+The `/anatomy` page marks each Proof-of-Ink tattoo on a 3D model of Michelangelo's David, read from `public/poi-anatomy.json`.
+
+- `placements`: one entry per photo. `region` and `side` say where the mark is drawn. `sideConfirmed` marks a side the member told us, which overrides the readings. `p` is the mean probability of that body area over five independent AI readings of the photo, `lo` and `hi` its 95% confidence interval, and `alts` the other plausible areas.
+- `regions`: the body areas and the patch of the statue each one covers.
+- The statue, `public/static/david.glb`, is a decimated copy of [David by Scan the World](https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The page credits it. Its Draco decoder in `public/static/draco/` is copied from `three/examples/jsm/libs/draco/gltf/`.
+- The fig leaf, `public/static/fig-leaf.glb`, is our own model, shaped to the statue. No mark is placed on the skin it covers.
+
 ## Application:
 
 ```
