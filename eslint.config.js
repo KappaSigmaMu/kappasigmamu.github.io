@@ -7,7 +7,7 @@ const tseslint = require('typescript-eslint')
 
 module.exports = defineConfig([
   {
-    ignores: ['**/*.d.ts', 'src/canary-component/**', 'eslint.config.js'],
+    ignores: ['**/*.d.ts', 'src/canary-component/**', 'src/pages/AnatomyPage/AnatomyScene.js', 'eslint.config.js'],
   },
   {
     files: ['src/**/*.{js,mjs,jsx,ts,tsx}'],

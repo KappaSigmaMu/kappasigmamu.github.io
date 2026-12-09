@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router'
 import { createGlobalStyle, ThemeProvider } from 'styled-components'
+import { AnatomyPage } from './AnatomyPage'
 import { CyborgGuidePage } from './CyborgGuidePage'
 import { ExplorePage } from './explore/ExplorePage'
 import { FuturivelPage } from './FuturivelPage'
@@ -45,6 +46,7 @@ const AppRouter = () => {
         <Route element={<AppNavigation />}>
           <Route path="/" element={<LandingPage />} />
           <Route path="/gilbertogil" element={<GilbertoGilPage />} />
+          <Route path="/anatomy" element={<AnatomyPage />} />
           <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/journey" element={<JourneyPage />} />
           <Route path="/profile" element={<ProfilePage />} />
