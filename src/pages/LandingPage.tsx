@@ -33,6 +33,7 @@ const Hero = styled.main`
   width: 100%;
   height: calc(100vh - 64px);
   height: calc(100dvh - 64px);
+  background: #050505;
 
   @media (max-width: 991.98px) {
     height: calc(100vh - 56px);
