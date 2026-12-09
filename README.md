@@ -142,7 +142,8 @@ python3 -m unittest discover scripts/poi
 
 #### Bulletin Chain copy
 The gallery first loads each photo from a copy on the [Polkadot Bulletin Chain](https://github.com/paritytech/polkadot-bulletin-chain) testnet (Paseo), listed in `public/poi-bulletin.json`.
-Pinata stays the source of record: a photo the testnet does not serve loads from the Pinata folder.
+The Pinata folder remains a fallback for photos already published there. Newly recovered photos are currently on Paseo only; they have no Pinata fallback yet.
+The gallery groups current members, suspended members, and former members whose photos are listed in the Bulletin manifest. The founder is excluded.
 
 - The copy lasts only while its uploader account holds a storage allowance. The `Keep PoI on Bulletin` workflow extends that allowance daily and fails when a photo is missing from the chain or the gateway.
 - Uploads sign with the uploader account: set `BULLETIN_SURI="<mnemonic>[//derivation]"` in `scripts/poi/.env`. The other commands need no secret.

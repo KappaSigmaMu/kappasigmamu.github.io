@@ -90,6 +90,26 @@ const mockBulletin = ({ pinataUp }: { pinataUp: boolean }) => jest.mocked(fetch)
   json: async () => (input === '/poi.json' ? { folderHash: cid } : bulletin)
 }) as Response)
 
+it('includes former members without duplicating current members, suspended members or the founder', async () => {
+  mockSociety.suspendedMembers.data = ['suspended']
+  const manifest = {
+    gateway: bulletin.gateway,
+    images: { ...bulletin.images, founder: 'founder-cid', suspended: 'suspended-cid', former: 'former-cid' }
+  }
+  jest.mocked(fetch).mockImplementation(async (input) => ({
+    ok: true,
+    json: async () => input === '/poi.json' ? { folderHash: cid } : manifest
+  }) as Response)
+  const { container } = renderPage(<GalleryPage />)
+  const heading = await screen.findByRole('heading', { name: 'Former members' })
+  const images = [...container.querySelectorAll('img')]
+  expect(images.map((image) => image.alt)).toEqual([
+    'Proof of ink for member', 'Proof of ink for suspended', 'Proof of ink for former'
+  ])
+  expect(images[2]).toHaveAttribute('src', `${bulletin.gateway}/ipfs/former-cid`)
+  expect(heading.compareDocumentPosition(images[2])).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+})
+
 it('prefers the Bulletin Chain copy and falls back to the Pinata folder for a failed image', async () => {
   mockBulletin({ pinataUp: true })
   const { container } = renderPage(<GalleryPage />)

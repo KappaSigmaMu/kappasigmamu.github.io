@@ -40,6 +40,8 @@ const GalleryPage = (): JSX.Element => {
     }
   }, [attempt])
   const error = memberEntries.error ?? suspendedMembers.error ?? info.error
+  const currentAccounts = new Set([...(members ?? []), ...(suspended ?? []), info.data?.founder])
+  const former = Object.keys(source?.bulletin?.images ?? {}).filter((address) => !currentAccounts.has(address))
   const photos = (accounts: string[], images: ProofOfInkSource) => (
     <Row>
       {accounts.map((member) => (
@@ -78,7 +80,7 @@ const GalleryPage = (): JSX.Element => {
         <Spinner className="mx-auto d-block" animation="border" role="status" variant="primary">
           <span className="visually-hidden">Loading Proof-of-Ink gallery</span>
         </Spinner>
-      ) : members.length + suspended.length === 0 ? (
+      ) : members.length + suspended.length + former.length === 0 ? (
         <p>No member photos to display yet.</p>
       ) : (
         <>
@@ -87,6 +89,12 @@ const GalleryPage = (): JSX.Element => {
             <>
               <h2 className="h4 mt-4">Suspended members</h2>
               {photos(suspended, source)}
+            </>
+          )}
+          {former.length > 0 && (
+            <>
+              <h2 className="h4 mt-4">Former members</h2>
+              {photos(former, source)}
             </>
           )}
         </>
