@@ -7,13 +7,10 @@ const originalFetch = global.fetch
 
 jest.mock('@/components/AccountIdentity', () => ({ AccountIdentity: () => <>Member</> }))
 jest.mock('@/pages/explore/components/Identicon', () => ({ Identicon: () => null }))
-jest.mock('@/helpers/ipfs', () => ({
-  imageUrl: () => '/tattoo.jpg'
-}))
 
 const renderImage = () => render(
   <ThemeProvider theme={Theme}>
-    <ProofOfInkImage gateway="gateway" folderHash="folder" member="member" onUnavailable={jest.fn()} />
+    <ProofOfInkImage urls={['/tattoo.jpg']} member="member" onUnavailable={jest.fn()} />
   </ThemeProvider>
 )
 

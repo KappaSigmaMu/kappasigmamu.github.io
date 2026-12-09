@@ -11,3 +11,8 @@ Cypress.Commands.add('getBySel', (selector: string, ...args: any[]) => {
 Cypress.Commands.add('getBySelLike', (selector: string, ...args: any[]) => {
   return cy.get(`[data-test*="${selector}"]`, ...args)
 })
+
+// The Bulletin Chain copy of the gallery is a live testnet: specs read the Pinata folder unless they stub it.
+beforeEach(() => {
+  cy.intercept('GET', '**/poi-bulletin.json*', { statusCode: 404, body: '' })
+})

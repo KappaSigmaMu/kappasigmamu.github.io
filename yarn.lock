@@ -4553,12 +4553,30 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@noble/curves@npm:2.4.0":
+  version: 2.4.0
+  resolution: "@noble/curves@npm:2.4.0"
+  dependencies:
+    "@noble/hashes": "npm:2.4.0"
+  checksum: 10c0/b60b737f65cc4e128dd94fea467df1ed73c5c0c089ef1bdb61614a0897db1fa7151d7f95bb7205854a9030d3f80a879e00f3bb74990befde061184ae43dfaec6
+  languageName: node
+  linkType: hard
+
 "@noble/curves@npm:^1.3.0, @noble/curves@npm:~1.9.2":
   version: 1.9.7
   resolution: "@noble/curves@npm:1.9.7"
   dependencies:
     "@noble/hashes": "npm:1.8.0"
   checksum: 10c0/150014751ebe8ca06a8654ca2525108452ea9ee0be23430332769f06808cddabfe84f248b6dbf836916bc869c27c2092957eec62c7506d68a1ed0a624017c2a3
+  languageName: node
+  linkType: hard
+
+"@noble/curves@npm:^2.4.0":
+  version: 2.5.0
+  resolution: "@noble/curves@npm:2.5.0"
+  dependencies:
+    "@noble/hashes": "npm:2.5.0"
+  checksum: 10c0/40d4349f301e8bb9c776c7fa2a4fdf585d24c1e06042a0c2ef5f30ce8f93b0b19d80b53f9db44a8aa6a1a6da643d589aabc5785cc640cb090c5d24bacea78d0c
   languageName: node
   linkType: hard
 
@@ -4576,10 +4594,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noble/hashes@npm:^2.0.1, @noble/hashes@npm:^2.2.0, @noble/hashes@npm:^2.4.0":
+"@noble/hashes@npm:2.4.0, @noble/hashes@npm:^2.0.1, @noble/hashes@npm:^2.2.0, @noble/hashes@npm:^2.4.0":
   version: 2.4.0
   resolution: "@noble/hashes@npm:2.4.0"
   checksum: 10c0/f5820a38c52886073a69722a030688ad188bbacb822d01554545371259961c2b916266c57c013c2ce5a0d78aec977142fc68fd2a79be4c97b0644fcee9bb35f6
+  languageName: node
+  linkType: hard
+
+"@noble/hashes@npm:2.5.0":
+  version: 2.5.0
+  resolution: "@noble/hashes@npm:2.5.0"
+  checksum: 10c0/107dc0923367948e8ef08a61c1c86c60577ad355e6a551602c65cc63bbbc394c8be99ceb9d9615d4a2b4d990696df04ef7def58340ed64cef4e1357091ffb150
   languageName: node
   linkType: hard
 
@@ -5590,6 +5615,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot-labs/hdkd-helpers@npm:^0.0.34, @polkadot-labs/hdkd-helpers@npm:~0.0.34":
+  version: 0.0.34
+  resolution: "@polkadot-labs/hdkd-helpers@npm:0.0.34"
+  dependencies:
+    "@noble/curves": "npm:^2.4.0"
+    "@noble/hashes": "npm:^2.4.0"
+    "@scure/base": "npm:^2.4.0"
+    "@scure/sr25519": "npm:^2.4.0"
+    scale-ts: "npm:^1.6.1"
+  checksum: 10c0/b5813f18b79c5e1543e920ab30af1ab9b8650a43b0736ae966f8c77b186b949da236beb692a591e3ef00fcd8451477173e5959391571b636379f9ca1f8829d60
+  languageName: node
+  linkType: hard
+
+"@polkadot-labs/hdkd@npm:^0.0.32":
+  version: 0.0.32
+  resolution: "@polkadot-labs/hdkd@npm:0.0.32"
+  dependencies:
+    "@polkadot-labs/hdkd-helpers": "npm:~0.0.34"
+  checksum: 10c0/f041d5bb1818657da338c9b2e8054fb30e52373c28e5b3b81e0055c4c8e06a7ddec2665e15e1a0a6a797f51d4d1256dc8407036261b468e99a4831409a5be073
+  languageName: node
+  linkType: hard
+
 "@polkadot/api-augment@npm:14.3.1":
   version: 14.3.1
   resolution: "@polkadot/api-augment@npm:14.3.1"
@@ -6578,6 +6625,16 @@ __metadata:
     "@noble/curves": "npm:~1.9.2"
     "@noble/hashes": "npm:~1.8.0"
   checksum: 10c0/7836a7ea9e50c3c36c19f14408b52fc57d255e5b82a19e1ccb05bc3e369b20ee64d00683930b7171a1a728b4ed8f8fbb8f28194f1d51eb380991e0be2f44daef
+  languageName: node
+  linkType: hard
+
+"@scure/sr25519@npm:^2.4.0":
+  version: 2.4.0
+  resolution: "@scure/sr25519@npm:2.4.0"
+  dependencies:
+    "@noble/curves": "npm:2.4.0"
+    "@noble/hashes": "npm:2.4.0"
+  checksum: 10c0/7a9fc00400136174d7efb2db1750818a51ad7af03ca757052eaae9024a5b6237299950b12143a9cc76d39cc7a6b0ecea927a93f20a7a0dcd572f31d1a7e78fe8
   languageName: node
   linkType: hard
 
@@ -13590,6 +13647,8 @@ __metadata:
     "@pmmmwh/react-refresh-webpack-plugin": "npm:^0.6.3"
     "@polkadot-api/descriptors": "portal:.papi/descriptors"
     "@polkadot-api/sdk-accounts": "npm:^0.7.0"
+    "@polkadot-labs/hdkd": "npm:^0.0.32"
+    "@polkadot-labs/hdkd-helpers": "npm:^0.0.34"
     "@polkadot/react-identicon": "npm:^3.16.7"
     "@popperjs/core": "npm:^2.11.8"
     "@react-three/drei": "npm:^10.7.9"
