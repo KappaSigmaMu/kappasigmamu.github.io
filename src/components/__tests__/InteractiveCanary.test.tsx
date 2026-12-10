@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { ThemeProvider } from 'styled-components'
-import type { InteractiveModelProps } from '@/canary-component'
+import type { HomeStageProps } from '@/canary-component'
 import { InteractiveCanary } from '@/components/InteractiveCanary'
+import type { Anatomy } from '@/pages/AnatomyPage/anatomy'
 import { LandingPage } from '@/pages/LandingPage'
 import { Theme } from '@/styles/Theme'
 
@@ -15,6 +16,53 @@ const members = [
 ]
 let mockMembers: typeof members | undefined = members
 
+const mockAnatomy: Anatomy = {
+  regions: {
+    forearm_outer: {
+      label: 'Outer forearm',
+      patches: {
+        right: { a: [0, 1, 0], b: [0, 1.1, 0], r: 0.1, o: [1, 0, 0], cos: 0.4, m: 0.02 }
+      }
+    },
+    calf: {
+      label: 'Calf',
+      patches: {
+        left: { a: [0, 0.4, 0], b: [0, 0.5, 0], r: 0.1, o: [0, 0, -1], cos: 0.4, m: 0.02 }
+      }
+    }
+  },
+  placements: [
+    {
+      address: ALICE,
+      region: 'forearm_outer',
+      side: 'right',
+      sideKnown: true,
+      sideConfirmed: true,
+      p: 0.85,
+      lo: 0.78,
+      hi: 0.92,
+      alts: [],
+      pLeft: 0.05,
+      pos: [0.3, 1.1, 0.05],
+      normal: [1, 0, 0]
+    },
+    {
+      address: BOB,
+      region: 'calf',
+      side: 'left',
+      sideKnown: true,
+      sideConfirmed: false,
+      p: 0.72,
+      lo: 0.62,
+      hi: 0.82,
+      alts: [],
+      pLeft: 0.9,
+      pos: [-0.2, 0.45, -0.1],
+      normal: [0, 0, -1]
+    }
+  ]
+}
+
 beforeEach(() => {
   mockMembers = members
   jest.useFakeTimers()
@@ -26,28 +74,55 @@ afterEach(() => {
 
 jest.mock('../../canary-component', () => ({
   defaultConfig: { canary: {} },
-  InteractiveModel: ({ nodes = [], onNodeHover, onNodeSelect }: InteractiveModelProps) => {
+  HomeStage: ({
+    mode,
+    nodes = [],
+    placements = [],
+    onNodeHover,
+    onNodeSelect,
+    onDavidHover,
+    onDavidSelect,
+    onPhaseChange
+  }: HomeStageProps) => {
     if (mockModelError) throw new Error('THREE.WebGLRenderer: Error creating WebGL context')
     return (
-      <div>
+      <div data-testid="mock-home-stage" data-mode={mode}>
         <canvas aria-label="Canary model surface" />
-        {nodes.map(({ hash }, index) => (
-          <div key={hash}>
-            <button onClick={() => onNodeHover?.(hash)}>Hover member {index + 1}</button>
-            <button onClick={() => onNodeSelect?.(hash)}>Select member {index + 1}</button>
-          </div>
-        ))}
-        <button onClick={() => onNodeHover?.(null)}>Leave node</button>
-        <button onClick={() => onNodeSelect?.(null)}>Empty canvas</button>
+        <button onClick={() => onPhaseChange?.(mode)}>Settle phase</button>
+        {mode !== 'david' ? (
+          <>
+            {nodes.map(({ hash }, index) => (
+              <div key={hash}>
+                <button onClick={() => onNodeHover?.(hash)}>Hover member {index + 1}</button>
+                <button onClick={() => onNodeSelect?.(hash)}>Select member {index + 1}</button>
+              </div>
+            ))}
+            <button onClick={() => onNodeHover?.(null)}>Leave node</button>
+            <button onClick={() => onNodeSelect?.(null)}>Empty canvas</button>
+          </>
+        ) : (
+          <>
+            {placements.map(({ address }, index) => (
+              <div key={address}>
+                <button onClick={() => onDavidHover?.(address)}>Hover tattoo {index + 1}</button>
+                <button onClick={() => onDavidSelect?.(address)}>Select tattoo {index + 1}</button>
+              </div>
+            ))}
+            <button onClick={() => onDavidHover?.(null)}>Leave tattoo</button>
+            <button onClick={() => onDavidSelect?.(null)}>Empty david</button>
+          </>
+        )}
       </div>
     )
   }
 }))
+jest.mock('../../chain/hooks', () => ({
+  useChainQuery: () => ({ data: mockAnatomy, error: null, refetch: jest.fn() })
+}))
 jest.mock('../../chain/society/SocietyContext', () => ({
   useSociety: () => ({
-    memberEntries: {
-      data: mockMembers
-    }
+    memberEntries: { data: mockMembers },
+    suspendedMembers: { data: [] }
   })
 }))
 jest.mock('../../components/AccountIdentity', () => ({
@@ -80,6 +155,87 @@ const canary = () => (
 const renderCanary = () => render(canary())
 
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+it('rotates visualizations through 2d -> 3d -> david -> 2d and clears open previews', () => {
+  renderCanary()
+  const rotateButton = screen.getByTestId('rotate-visualization-button')
+  const stage = screen.getByTestId('mock-home-stage')
+
+  expect(rotateButton).toHaveAttribute('data-mode', '2d')
+  expect(stage).toHaveAttribute('data-mode', '2d')
+
+  click('Select member 1')
+  expect(screen.getByTestId('member-preview-card')).toBeInTheDocument()
+
+  // 2D -> 3D
+  fireEvent.click(rotateButton)
+  expect(rotateButton).toHaveAttribute('data-mode', '3d')
+  expect(stage).toHaveAttribute('data-mode', '3d')
+  expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
+
+  // 3D -> David
+  fireEvent.click(rotateButton)
+  expect(rotateButton).toHaveAttribute('data-mode', 'david')
+  expect(stage).toHaveAttribute('data-mode', 'david')
+  click('Settle phase')
+  expect(screen.getByText('Placement confidence')).toBeInTheDocument()
+
+  // David tattoo interaction opens AnatomyCard and AccountDetailsOffcanvas
+  click('Select tattoo 1')
+  const anatomyCard = screen.getByTestId('anatomy-card')
+  expect(within(anatomyCard).getByText('Alice')).toBeInTheDocument()
+  expect(within(anatomyCard).getByText(/Outer forearm/)).toBeInTheDocument()
+
+  click('View Profile')
+  expect(screen.getByRole('dialog', { name: 'Account details' })).toHaveTextContent(ALICE)
+  click('Close account details')
+
+  // David -> back to 2D
+  fireEvent.click(rotateButton)
+  expect(rotateButton).toHaveAttribute('data-mode', '2d')
+  expect(stage).toHaveAttribute('data-mode', '2d')
+  click('Settle phase')
+  expect(screen.queryByText('Placement confidence')).not.toBeInTheDocument()
+})
+
+it('goes back from 3D to 2D and jumps to any mode from the mode buttons', () => {
+  renderCanary()
+  const rotateButton = screen.getByTestId('rotate-visualization-button')
+  const stage = screen.getByTestId('mock-home-stage')
+
+  click('Show 3D')
+  expect(stage).toHaveAttribute('data-mode', '3d')
+  expect(screen.getByRole('button', { name: 'Show 3D' })).toHaveAttribute('aria-pressed', 'true')
+
+  click('Select member 1')
+  click('Show 2D')
+  expect(stage).toHaveAttribute('data-mode', '2d')
+  expect(rotateButton).toHaveAttribute('data-mode', '2d')
+  expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
+
+  click('Show David')
+  expect(stage).toHaveAttribute('data-mode', 'david')
+  click('Show 3D')
+  expect(stage).toHaveAttribute('data-mode', '3d')
+})
+
+it('steps through David tattoo placements with keyboard arrow keys', () => {
+  renderCanary()
+  const rotateButton = screen.getByTestId('rotate-visualization-button')
+  fireEvent.click(rotateButton)
+  fireEvent.click(rotateButton)
+
+  const model = screen.getByRole('group', { name: /Interactive Canary/ })
+  model.focus()
+  fireEvent.keyDown(model, { key: 'ArrowRight' })
+  expect(screen.getByTestId('anatomy-card')).toHaveTextContent('Outer forearm')
+  expect(screen.getByRole('status')).toHaveTextContent(`Selected tattoo of ${ALICE}: Outer forearm`)
+
+  fireEvent.keyDown(model, { key: 'ArrowRight' })
+  expect(screen.getByTestId('anatomy-card')).toHaveTextContent('Calf')
+  fireEvent.keyDown(model, { key: 'Escape' })
+  expect(screen.queryByTestId('anatomy-card')).not.toBeInTheDocument()
+})
 
 it('previews a hovered member and allows a grace period on hover-out', () => {
   renderCanary()
