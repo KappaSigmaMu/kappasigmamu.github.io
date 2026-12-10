@@ -1,4 +1,6 @@
-import { Component, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import {
+  Component, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState
+} from 'react'
 import { FaRotate } from 'react-icons/fa6'
 import styled from 'styled-components'
 import {
@@ -64,6 +66,8 @@ export function InteractiveCanary() {
     () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   )
   const [detailsId, setDetailsId] = useState<string | null>(null)
+  // The canvas reaches up behind the intro so the model is never cut at the stage's top edge.
+  const [bleedTop, setBleedTop] = useState(0)
 
   useEffect(() => {
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)')
@@ -71,6 +75,17 @@ export function InteractiveCanary() {
     const update = () => setReducedMotion(media.matches)
     media.addEventListener?.('change', update)
     return () => media.removeEventListener?.('change', update)
+  }, [])
+
+  useLayoutEffect(() => {
+    const area = modelAreaRef.current
+    if (!area) return
+    const measure = () => setBleedTop(area.offsetTop)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(area)
+    if (area.parentElement) observer.observe(area.parentElement)
+    return () => observer.disconnect()
   }, [])
 
   const nodes = useMemo(() => (memberEntries.data ?? []).map(({ accountId }) => ({
@@ -200,8 +215,9 @@ export function InteractiveCanary() {
     setSelectedId(id)
   }, [cancelHide, clearPreview, placeCard, selectedId])
 
-  const rotateVisualization = useCallback(() => {
-    const next = nextModeOf(mode)
+  // Any mode can be picked: forwards plays the next step, back to the previous mode rewinds it.
+  const selectMode = useCallback((next: VisualizationMode) => {
+    if (next === mode) return
     clearPreview()
     if (next === 'david') setDavidInteracted(reducedMotion)
     setMode(next)
@@ -265,51 +281,64 @@ export function InteractiveCanary() {
         </p>
 
         <ModelErrorBoundary>
-          <HomeStage
-            mode={mode}
-            reducedMotion={reducedMotion}
-            nodes={nodes}
-            selectedNodeId={!isDavid ? selectedId : null}
-            onNodeHover={hoverItem}
-            onNodeSelect={selectItem}
-            placements={placements}
-            heat={heat}
-            davidFocus={davidFocus}
-            davidAutoRotate={!davidInteracted && !previewId}
-            davidHoveredId={isDavid ? hoveredId : null}
-            davidSelectedId={isDavid ? selectedId : null}
-            onDavidHover={hoverItem}
-            onDavidSelect={selectItem}
-            onDavidInteract={onDavidInteract}
-            onPhaseChange={setPhase}
-            ariaLabel={
-              isDavid
-                ? 'Michelangelo\'s David marked with Proof-of-Ink placements and the Kusama canary'
-                : 'Interactive Kappa Sigma Mu canary'
-            }
-          />
+          <StageLayer style={{ top: -bleedTop }}>
+            <HomeStage
+              mode={mode}
+              reducedMotion={reducedMotion}
+              bleedTop={bleedTop}
+              nodes={nodes}
+              selectedNodeId={!isDavid ? selectedId : null}
+              onNodeHover={hoverItem}
+              onNodeSelect={selectItem}
+              placements={placements}
+              heat={heat}
+              davidFocus={davidFocus}
+              davidAutoRotate={!davidInteracted && !previewId}
+              davidHoveredId={isDavid ? hoveredId : null}
+              davidSelectedId={isDavid ? selectedId : null}
+              onDavidHover={hoverItem}
+              onDavidSelect={selectItem}
+              onDavidInteract={onDavidInteract}
+              onPhaseChange={setPhase}
+              ariaLabel={
+                isDavid
+                  ? 'Michelangelo\'s David marked with Proof-of-Ink placements and the Kusama canary'
+                  : 'Interactive Kappa Sigma Mu canary'
+              }
+            />
+          </StageLayer>
         </ModelErrorBoundary>
 
         <ViewSwitcher
-          type="button"
-          data-testid="rotate-visualization-button"
-          data-mode={mode}
-          data-transitioning={isTransitioning}
-          aria-label={`Rotate visualization: ${MODE_LABELS[mode]} to ${MODE_LABELS[nextMode]}`}
-          onClick={rotateVisualization}
+          role="group"
+          aria-label="Visualization"
           onPointerDown={(event) => event.stopPropagation()}
           onPointerUp={(event) => event.stopPropagation()}
         >
-          <RotateIcon $spinning={isTransitioning} aria-hidden="true">
-            <FaRotate />
-          </RotateIcon>
-          <ModeTrack aria-hidden="true">
-            {MODES.map((item) => (
-              <ModeStep key={item} $active={item === mode}>
-                {MODE_LABELS[item]}
-              </ModeStep>
-            ))}
-          </ModeTrack>
+          <RotateButton
+            type="button"
+            data-testid="rotate-visualization-button"
+            data-mode={mode}
+            data-transitioning={isTransitioning}
+            aria-label={`Rotate visualization: ${MODE_LABELS[mode]} to ${MODE_LABELS[nextMode]}`}
+            onClick={() => selectMode(nextMode)}
+          >
+            <RotateIcon $spinning={isTransitioning} aria-hidden="true">
+              <FaRotate />
+            </RotateIcon>
+          </RotateButton>
+          {MODES.map((item) => (
+            <ModeStep
+              key={item}
+              type="button"
+              $active={item === mode}
+              aria-pressed={item === mode}
+              aria-label={`Show ${MODE_LABELS[item]}`}
+              onClick={() => selectMode(item)}
+            >
+              {MODE_LABELS[item]}
+            </ModeStep>
+          ))}
         </ViewSwitcher>
 
         {isDavidSettled && (
@@ -401,44 +430,67 @@ const FallbackCanary = styled.img`
   object-fit: contain;
 `
 
-const ViewSwitcher = styled.button`
+const StageLayer = styled.div`
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+`
+
+const ViewSwitcher = styled.div`
   position: absolute;
   z-index: 3;
   right: 20px;
   bottom: 20px;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 14px;
+  gap: 4px;
+  padding: 4px 6px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 4px;
   background: rgba(5, 5, 5, 0.82);
   backdrop-filter: blur(8px);
-  color: ${(props) => props.theme.colors.white};
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  cursor: pointer;
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 
-  &:hover, &:focus-visible {
+  &:hover, &:focus-within {
     border-color: ${(props) => props.theme.colors.secondary};
     box-shadow: 0 0 20px rgba(1, 255, 255, 0.22);
-    outline: none;
   }
 
-  &:active {
-    transform: scale(0.98);
+  button {
+    padding: 5px 6px;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 1px solid ${(props) => props.theme.colors.secondary};
+      outline-offset: 1px;
+    }
   }
 
   @media (max-width: 768px) {
     top: 8px;
     right: 12px;
     bottom: auto;
-    padding: 7px 11px;
-    gap: 8px;
+    padding: 3px 4px;
     font-size: 11px;
+  }
+`
+
+const RotateButton = styled.button`
+  display: inline-flex;
+
+  &:active {
+    transform: scale(0.94);
   }
 `
 
@@ -452,23 +504,21 @@ const RotateIcon = styled.span<{ $spinning: boolean }>`
   transform: ${({ $spinning }) => ($spinning ? 'rotate(180deg)' : 'rotate(0deg)')};
 `
 
-const ModeTrack = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-`
-
-const ModeStep = styled.span<{ $active: boolean }>`
+const ModeStep = styled.button<{ $active: boolean }>`
   position: relative;
   color: ${({ $active, theme }) => ($active ? theme.colors.white : 'rgba(255, 255, 255, 0.42)')};
   transition: color 160ms ease;
 
+  &:hover {
+    color: ${(props) => props.theme.colors.white};
+  }
+
   &::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -4px;
+    left: 6px;
+    right: 6px;
+    bottom: 1px;
     height: 2px;
     background: ${(props) => props.theme.colors.primary};
     opacity: ${({ $active }) => ($active ? 1 : 0)};

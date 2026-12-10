@@ -5,23 +5,26 @@ import { OrbitControls, PerspectiveCamera, useGLTF } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, Glitch } from '@react-three/postprocessing'
 import { KernelSize } from 'postprocessing'
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { brandPalette, defaultConfig } from './helpers'
 import { DAVID_CAMERA_TARGET, DAVID_URL, DRACO_URL, DavidStage, LEAF_URL } from './home/DavidStage'
-import { FlyingCanary, RIGGED_CANARY_URL } from './home/FlyingCanary'
-import { IrisPortalRing } from './home/IrisPortalRing'
+import { FLIGHT, flightCamera } from './home/davidFlight'
+import { CANARY_3D_ORIGIN, FlyingCanary, RIGGED_CANARY_URL } from './home/FlyingCanary'
 import { CANARY_URL, CanaryNodes, PolygonalCanary } from './home/PolygonalCanary'
 
-const DURATIONS = {
-  '2d->3d': 1.85,
-  '3d->david': 4.45,
-  'david->2d': 1.35
+// Each step plays forwards to go 2D -> 3D -> David -> 2D; 3D -> 2D and David -> 3D rewind it.
+const STEPS = {
+  '2d->3d': { from: '2d', to: '3d', duration: 1.85 },
+  '3d->david': { from: '3d', to: 'david', duration: FLIGHT.duration },
+  'david->2d': { from: 'david', to: '2d', duration: 1.35 }
 }
 
 const FOV_2D = 14
 const FOV_3D = 35
 const FOV_DAVID = 30
+const NEAR = 0.1
+const FLIGHT_NEAR = 0.01
 const TARGET_2D = new THREE.Vector3(0, 0.40, 0.004)
 const HIGH_CONFIDENCE = '#e6007a'
 const HIGHLIGHT = '#01ffff'
@@ -35,12 +38,28 @@ function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t)
 }
 
+// Next step from a settled mode toward `target`, as [step, direction].
+function stepToward(mode, target) {
+  if (mode === '2d') return ['2d->3d', 1]
+  if (mode === '3d') return target === '2d' ? ['2d->3d', -1] : ['3d->david', 1]
+  return target === '3d' ? ['3d->david', -1] : ['david->2d', 1]
+}
+
+function phaseName(key, dir) {
+  const { from, to } = STEPS[key]
+  return dir > 0 ? key : `${to}->${from}`
+}
+
+function clonePose({ pos, target, fov }) {
+  return { pos: pos.clone(), target: target.clone(), fov }
+}
+
+// Camera pose of each settled mode, for the frame below the intro.
 function computeCameraFrames(aspect) {
   const safeAspect = Math.max(aspect || 1, 0.35)
 
   // 2D pure side profile (-X looking right so beak points screen right).
   const dist2d = Math.max(7.2, 10.6 / safeAspect)
-  const pos2d = new THREE.Vector3(-dist2d, TARGET_2D.y, TARGET_2D.z)
 
   // 3D hero framing (matches existing InteractiveCanary framing).
   const dist3d = Math.max(2.1, 2.6 / safeAspect)
@@ -50,23 +69,31 @@ function computeCameraFrames(aspect) {
     0.35 - 0.2 * widthLimited,
     0.16 - 0.03 * widthLimited
   )
-  const pos3d = new THREE.Vector3(
-    target3d.x + 0.776 * dist3d,
-    target3d.y + 0.299 * dist3d,
-    target3d.z + 0.555 * dist3d
-  )
-  const gridY = target3d.y + 0.299 * dist3d - 0.3 - 0.45 * widthLimited
 
   // David hero framing (full statue + perched canary on crown).
   const distDavid = Math.max(4.85, 2.4 / safeAspect)
   const dirDavid = new THREE.Vector3(0.85, 0.04, 4.1).normalize()
-  const targetDavid = DAVID_CAMERA_TARGET.clone()
-  const posDavid = targetDavid.clone().addScaledVector(dirDavid, distDavid)
 
   return {
-    pos2d, target2d: TARGET_2D.clone(), dist2d,
-    pos3d, target3d, dist3d, gridY,
-    posDavid, targetDavid, distDavid
+    '2d': {
+      pos: new THREE.Vector3(-dist2d, TARGET_2D.y, TARGET_2D.z),
+      target: TARGET_2D.clone(),
+      fov: FOV_2D
+    },
+    '3d': {
+      pos: new THREE.Vector3(
+        target3d.x + 0.776 * dist3d,
+        target3d.y + 0.299 * dist3d,
+        target3d.z + 0.555 * dist3d
+      ),
+      target: target3d,
+      fov: FOV_3D
+    },
+    david: {
+      pos: DAVID_CAMERA_TARGET.clone().addScaledVector(dirDavid, distDavid),
+      target: DAVID_CAMERA_TARGET.clone(),
+      fov: FOV_DAVID
+    }
   }
 }
 
@@ -167,33 +194,33 @@ function StudioLights({ stageRef }) {
     </>
   )
 }
-
+// Floor grid at the 3D canary's feet.
 function WireframeGrid({ stageRef }) {
   const gridRef = useRef(null)
 
   useEffect(() => {
     const grid = gridRef.current
     if (!grid) return
-    const mats = Array.isArray(grid.material) ? grid.material : [grid.material]
-    mats.forEach((mat) => {
-      mat.transparent = true
-      mat.opacity = 0
-    })
+    grid.material.transparent = true
+    grid.material.opacity = 0
   }, [])
 
   useFrame(() => {
     const grid = gridRef.current
     if (!grid) return
-    const s = stageRef.current
-    grid.position.set(0, s.gridY, 0.28)
-    grid.visible = s.gridOpacity > 0.005
-    const mats = Array.isArray(grid.material) ? grid.material : [grid.material]
-    mats.forEach((mat) => {
-      mat.opacity = s.gridOpacity
-    })
+    const { gridOpacity } = stageRef.current
+    grid.visible = gridOpacity > 0.005
+    grid.material.opacity = gridOpacity
   })
 
-  return <gridHelper ref={gridRef} args={[40, 40]} visible={false} />
+  return (
+    <gridHelper
+      ref={gridRef}
+      args={[40, 40, brandPalette.black, brandPalette.black]}
+      position={[0, CANARY_3D_ORIGIN.y, 0]}
+      visible={false}
+    />
+  )
 }
 
 function FloatingParticles({ count, stageRef }) {
@@ -263,12 +290,14 @@ const startSpherical = new THREE.Spherical()
 const endSpherical = new THREE.Spherical()
 const lerpTarget = new THREE.Vector3()
 const lerpPos = new THREE.Vector3()
+const flightPose = { pos: new THREE.Vector3(), target: new THREE.Vector3(), fov: FOV_3D, reveal: 0 }
 
 function StageDirector({
   mode,
   phase,
   reducedMotion,
   stageRef,
+  bleedTop,
   davidFocus,
   davidAutoRotate,
   onDavidInteract,
@@ -278,16 +307,21 @@ function StageDirector({
   const { camera, size } = useThree()
   const controlsRef = useRef(null)
   const focusAzimuthRef = useRef(null)
-  const targetModeRef = useRef(mode)
-  const fromPosRef = useRef(new THREE.Vector3())
-  const fromTargetRef = useRef(new THREE.Vector3())
-  const fromFovRef = useRef(FOV_2D)
+  const targetRef = useRef(mode)
   const lastAspectRef = useRef(0)
+  const viewHeight = Math.max(size.height - bleedTop, 1)
 
   const frames = useMemo(
-    () => computeCameraFrames(size.width / Math.max(size.height, 1)),
-    [size.width, size.height]
+    () => computeCameraFrames(size.width / viewHeight),
+    [size.width, viewHeight]
   )
+
+  // The canvas bleeds up behind the intro; the scene is framed in the part below it.
+  useLayoutEffect(() => {
+    camera.aspect = size.width / viewHeight
+    if (bleedTop > 0) camera.setViewOffset(size.width, viewHeight, 0, -bleedTop, size.width, size.height)
+    else camera.clearViewOffset()
+  }, [camera, size.width, size.height, viewHeight, bleedTop])
 
   useEffect(() => {
     focusAzimuthRef.current = davidFocus
@@ -295,292 +329,222 @@ function StageDirector({
       : null
   }, [davidFocus])
 
+  const setNear = (near) => {
+    if (camera.near === near) return
+    camera.near = near
+    camera.updateProjectionMatrix()
+  }
+
+  // The director owns the camera outside settled 3D and David; controls only follow the target
+  // (their update() would clamp the far David approach to maxDistance).
+  const placeCamera = (pos, target, fov) => {
+    camera.position.copy(pos)
+    if (camera.fov !== fov) {
+      camera.fov = fov
+      camera.updateProjectionMatrix()
+    }
+    camera.lookAt(target)
+    if (controlsRef.current) controlsRef.current.target.copy(target)
+  }
+
+  const currentPose = () => ({
+    pos: camera.position.clone(),
+    target: (controlsRef.current ? controlsRef.current.target : frames['2d'].target).clone(),
+    fov: camera.fov
+  })
+
+  // Start the next step toward the requested mode. Forwards it leaves from wherever the camera
+  // is; rewinding, it ends there, so the step plays back exactly.
+  const begin = (fromMode) => {
+    const s = stageRef.current
+    const [key, dir] = stepToward(fromMode, targetRef.current)
+    const step = STEPS[key]
+    const current = currentPose()
+    s.transitionCount += 1
+    s.transition = {
+      id: s.transitionCount,
+      key,
+      dir,
+      time: dir > 0 ? 0 : step.duration,
+      from: dir > 0 ? current : clonePose(frames[step.from]),
+      to: dir > 0 ? clonePose(frames[step.to]) : current
+    }
+    s.phase = key
+    onPhaseChange?.(phaseName(key, dir))
+  }
+
+  const settle = (nextMode) => {
+    const s = stageRef.current
+    s.transition = null
+    s.phase = nextMode
+    setNear(NEAR)
+    if (nextMode === targetRef.current) onPhaseChange?.(nextMode)
+    else begin(nextMode)
+  }
+
+  const snap = (nextMode) => {
+    const s = stageRef.current
+    s.transition = null
+    s.phase = nextMode
+    setNear(NEAR)
+    const pose = frames[nextMode]
+    placeCamera(pose.pos, pose.target, pose.fov)
+    onPhaseChange?.(nextMode)
+  }
+
   // Snap camera immediately on initial mount into the starting mode.
   useEffect(() => {
     const s = stageRef.current
     if (s.initialized) return
     s.initialized = true
-    s.phase = mode
-    s.transitionElapsed = 0
-    if (mode === '2d') {
-      camera.position.copy(frames.pos2d)
-      camera.fov = FOV_2D
-      camera.updateProjectionMatrix()
-      camera.lookAt(frames.target2d)
-      if (controlsRef.current) {
-        controlsRef.current.target.copy(frames.target2d)
-        controlsRef.current.update()
-      }
-    }
-    onPhaseChange?.(mode)
-  }, [camera, frames, mode, stageRef, onPhaseChange])
+    snap(mode)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
-  // React to mode changes from the rotate button.
+  // A new mode either starts a step, or turns the running one around when it asks for the mode
+  // that step is leaving.
   useEffect(() => {
+    if (targetRef.current === mode) return
+    targetRef.current = mode
     const s = stageRef.current
-    if (targetModeRef.current === mode) return
-    const prevTarget = targetModeRef.current
-    targetModeRef.current = mode
-
     if (reducedMotion) {
-      s.phase = mode
-      s.transitionElapsed = 0
-      s.pendingTransition = null
-      if (mode === '2d') {
-        camera.position.copy(frames.pos2d)
-        camera.fov = FOV_2D
-        camera.updateProjectionMatrix()
-        if (controlsRef.current) {
-          controlsRef.current.target.copy(frames.target2d)
-          controlsRef.current.update()
-        }
-      } else if (mode === '3d') {
-        camera.position.copy(frames.pos3d)
-        camera.fov = FOV_3D
-        camera.updateProjectionMatrix()
-        if (controlsRef.current) {
-          controlsRef.current.target.copy(frames.target3d)
-          controlsRef.current.update()
-        }
-      } else if (mode === 'david') {
-        camera.position.copy(frames.posDavid)
-        camera.fov = FOV_DAVID
-        camera.updateProjectionMatrix()
-        if (controlsRef.current) {
-          controlsRef.current.target.copy(frames.targetDavid)
-          controlsRef.current.update()
-        }
-      }
-      onPhaseChange?.(mode)
+      snap(mode)
       return
     }
-
-    // Snapshot current camera so interrupted transitions glide smoothly from wherever the camera is.
-    fromPosRef.current.copy(camera.position)
-    fromTargetRef.current.copy(controlsRef.current ? controlsRef.current.target : frames.target2d)
-    fromFovRef.current = camera.fov
-
-    const nextTransition = `${prevTarget}->${mode}`
-    if (DURATIONS[nextTransition]) {
-      s.phase = nextTransition
-      s.transitionElapsed = 0
-      onPhaseChange?.(nextTransition)
-    } else {
-      s.phase = mode
-      s.transitionElapsed = 0
-      onPhaseChange?.(mode)
+    const transition = s.transition
+    if (!transition) {
+      begin(s.phase)
+      return
     }
-  }, [mode, reducedMotion, camera, frames, stageRef, onPhaseChange])
+    const step = STEPS[transition.key]
+    if (mode === (transition.dir > 0 ? step.from : step.to)) {
+      transition.dir = -transition.dir
+      onPhaseChange?.(phaseName(transition.key, transition.dir))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, reducedMotion])
 
   // Re-frame cleanly on viewport resize while settled in 2D or 3D.
   useEffect(() => {
-    const aspect = size.width / Math.max(size.height, 1)
+    const aspect = size.width / viewHeight
     if (Math.abs(aspect - lastAspectRef.current) < 0.005) return
     lastAspectRef.current = aspect
-    const s = stageRef.current
-    s.gridY = frames.gridY
-    if (s.phase === '2d') {
-      camera.position.copy(frames.pos2d)
-      camera.fov = FOV_2D
-      camera.updateProjectionMatrix()
-      camera.lookAt(frames.target2d)
-      if (controlsRef.current) {
-        controlsRef.current.target.copy(frames.target2d)
-        controlsRef.current.update()
-      }
-    } else if (s.phase === '3d') {
-      camera.position.copy(frames.pos3d)
-      camera.fov = FOV_3D
-      camera.updateProjectionMatrix()
-      if (controlsRef.current) {
-        controlsRef.current.target.copy(frames.target3d)
-        controlsRef.current.update()
-      }
+    const { phase: current } = stageRef.current
+    if (current === '2d' || current === '3d') {
+      const pose = frames[current]
+      placeCamera(pose.pos, pose.target, pose.fov)
     }
-  }, [size.width, size.height, camera, frames, stageRef])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [size.width, viewHeight, frames])
+
+  const apply2d3d = (s, transition) => {
+    const { from, to } = transition
+    const u = clamp01(transition.time / STEPS['2d->3d'].duration)
+    const e = smoothstep(0, 1, u)
+
+    // Orbit around the front (+Z beak) from the -X side profile to the 3D hero camera.
+    startSpherical.setFromVector3(tempOffset.copy(from.pos).sub(from.target))
+    endSpherical.setFromVector3(tempOffset.copy(to.pos).sub(to.target))
+    let dTheta = endSpherical.theta - startSpherical.theta
+    if (dTheta < -Math.PI) dTheta += Math.PI * 2
+    if (dTheta > Math.PI) dTheta -= Math.PI * 2
+
+    // Frame height eases geometrically while the lens widens, so the bird holds its size.
+    const fov = from.fov + (to.fov - from.fov) * e
+    const startHeight = 2 * startSpherical.radius * Math.tan((from.fov * Math.PI) / 360)
+    const endHeight = 2 * endSpherical.radius * Math.tan((to.fov * Math.PI) / 360)
+    const frameHeight = Math.exp(
+      Math.log(Math.max(startHeight, 0.01))
+      + (Math.log(Math.max(endHeight, 0.01)) - Math.log(Math.max(startHeight, 0.01))) * e
+    )
+    tempSpherical.set(
+      frameHeight / (2 * Math.tan((fov * Math.PI) / 360)),
+      startSpherical.phi + (endSpherical.phi - startSpherical.phi) * e,
+      startSpherical.theta + dTheta * e
+    )
+    lerpTarget.lerpVectors(from.target, to.target, e)
+    lerpPos.setFromSpherical(tempSpherical).add(lerpTarget)
+    placeCamera(lerpPos, lerpTarget, fov)
+
+    // White 2D polygons dissolve via the cyan/magenta scan into the 3D wireframe.
+    s.polyOpacity = 1
+    s.polyReveal = smoothstep(0.08, 0.84, u)
+    s.wireOpacity = smoothstep(0.18, 0.65, u)
+    s.node3dBlend = smoothstep(0.12, 0.82, u)
+    s.nodesOpacity = 1
+    s.gridOpacity = smoothstep(0.32, 0.92, u)
+    s.particlesOpacity = smoothstep(0.35, 0.95, u)
+    s.lights3d = smoothstep(0.2, 0.8, u)
+    s.lightsDavid = 0
+    s.davidReveal = 0
+  }
+
+  const apply3dDavid = (s, transition) => {
+    const t = transition.time
+    flightCamera(t, transition.from, transition.to, flightPose)
+    setNear(FLIGHT_NEAR)
+    placeCamera(flightPose.pos, flightPose.target, flightPose.fov)
+
+    // The 3D scene is gone before the camera jumps to David's world at FLIGHT.rebase.
+    const exit3d = 1 - smoothstep(0.0, 0.45, t)
+    s.polyOpacity = 0
+    s.polyReveal = 1
+    s.wireOpacity = exit3d
+    s.node3dBlend = 1
+    s.nodesOpacity = 1 - smoothstep(0.0, 0.4, t)
+    s.gridOpacity = 1 - smoothstep(0.05, 0.5, t)
+    s.particlesOpacity = 1 - smoothstep(0.05, 0.5, t)
+    s.lights3d = exit3d
+    s.lightsDavid = smoothstep(0.05, 0.55, t)
+    s.davidReveal = flightPose.reveal
+  }
+
+  const applyDavid2d = (s, transition) => {
+    const u = clamp01(transition.time / STEPS['david->2d'].duration)
+
+    // First half: David dissolves away. Second half: the white 2D canary scans back in.
+    s.davidReveal = 1 - smoothstep(0.0, 0.52, u)
+    const pose = u < 0.48 ? transition.from : transition.to
+    placeCamera(pose.pos, pose.target, pose.fov)
+
+    s.polyOpacity = smoothstep(0.50, 0.96, u)
+    s.polyReveal = 1 - smoothstep(0.52, 0.96, u)
+    s.wireOpacity = 0
+    s.node3dBlend = 0
+    s.nodesOpacity = smoothstep(0.68, 1.0, u)
+    s.gridOpacity = 0
+    s.particlesOpacity = 0
+    s.lights3d = 0
+    s.lightsDavid = 1 - smoothstep(0.35, 0.65, u)
+  }
+
+  const APPLY = { '2d->3d': apply2d3d, '3d->david': apply3dDavid, 'david->2d': applyDavid2d }
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 1 / 20)
     const s = stageRef.current
     const controls = controlsRef.current
-    s.gridY = frames.gridY
 
-    // Advance active transition once required assets are ready.
-    if (s.phase === '2d->3d') {
-      s.transitionElapsed += dt
-      const u = clamp01(s.transitionElapsed / DURATIONS['2d->3d'])
-      const e = smoothstep(0, 1, u)
-
-      // Orbit smoothly around the front (+Z beak) from -X side profile to 3D hero camera.
-      startSpherical.setFromVector3(tempOffset.copy(fromPosRef.current).sub(fromTargetRef.current))
-      endSpherical.setFromVector3(tempOffset.copy(frames.pos3d).sub(frames.target3d))
-      // Ensure the orbit sweeps cleanly around the front (+Z, theta=0) rather than behind the tail.
-      let dTheta = endSpherical.theta - startSpherical.theta
-      if (dTheta < -Math.PI) dTheta += Math.PI * 2
-      if (dTheta > Math.PI) dTheta -= Math.PI * 2
-
-      const fov = fromFovRef.current + (FOV_3D - fromFovRef.current) * e
-      const startHeight = 2 * startSpherical.radius * Math.tan((fromFovRef.current * Math.PI) / 360)
-      const endHeight = 2 * endSpherical.radius * Math.tan((FOV_3D * Math.PI) / 360)
-      const frameHeight = Math.exp(
-        Math.log(Math.max(startHeight, 0.01))
-        + (Math.log(Math.max(endHeight, 0.01)) - Math.log(Math.max(startHeight, 0.01))) * e
-      )
-      const radius = frameHeight / (2 * Math.tan((fov * Math.PI) / 360))
-
-      tempSpherical.set(
-        radius,
-        startSpherical.phi + (endSpherical.phi - startSpherical.phi) * e,
-        startSpherical.theta + dTheta * e
-      )
-      lerpTarget.lerpVectors(fromTargetRef.current, frames.target3d, e)
-      lerpPos.setFromSpherical(tempSpherical).add(lerpTarget)
-
-      camera.position.copy(lerpPos)
-      camera.fov = fov
-      camera.updateProjectionMatrix()
-      camera.lookAt(lerpTarget)
-      if (controls) {
-        controls.target.copy(lerpTarget)
-        controls.update()
+    const transition = s.transition
+    if (transition) {
+      const step = STEPS[transition.key]
+      // A slow network may still be fetching David or the rigged canary.
+      const waiting = transition.key === '3d->david'
+        && !(readyFlags.current.rig && readyFlags.current.david)
+      if (!waiting) {
+        transition.time = Math.max(0, Math.min(step.duration, transition.time + dt * transition.dir))
       }
-
-      // Visual blend: white 2D polygons dissolve via cyan/magenta scan into 3D wireframe!
-      s.polyOpacity = 1
-      s.polyReveal = smoothstep(0.08, 0.84, u)
-      s.wireOpacity = smoothstep(0.18, 0.65, u)
-      s.node3dBlend = smoothstep(0.12, 0.82, u)
-      s.nodesOpacity = 1
-      s.gridOpacity = smoothstep(0.32, 0.92, u)
-      s.particlesOpacity = smoothstep(0.35, 0.95, u)
-      s.lights3d = smoothstep(0.2, 0.8, u)
-      s.lightsDavid = 0
-      s.irisRadius = 0
-      s.ringOpacity = 0
       s.canaryInteractive = false
       s.davidInteractive = false
-
-      if (u >= 1) {
-        s.phase = '3d'
-        s.transitionElapsed = 0
-        onPhaseChange?.('3d')
-      }
+      APPLY[transition.key](s, transition)
+      if (transition.dir > 0 && transition.time >= step.duration) settle(step.to)
+      else if (transition.dir < 0 && transition.time <= 0) settle(step.from)
       return
     }
 
-    if (s.phase === '3d->david') {
-      // Wait briefly if David or the rigged canary is still fetching on a slow network.
-      if (readyFlags.current.rig && readyFlags.current.david) {
-        s.transitionElapsed += dt
-      }
-      const t = s.transitionElapsed
-      const duration = DURATIONS['3d->david']
-
-      // Camera glides smoothly from current 3D view into David's full-body + crown framing
-      // early enough to showcase the yellow canary sweeping across the dark background.
-      const camU = smoothstep(0.45, 2.35, t)
-      lerpTarget.lerpVectors(fromTargetRef.current, frames.targetDavid, camU)
-      lerpPos.lerpVectors(fromPosRef.current, frames.posDavid, camU)
-      camera.position.copy(lerpPos)
-      camera.fov = fromFovRef.current + (FOV_DAVID - fromFovRef.current) * camU
-      camera.updateProjectionMatrix()
-      camera.lookAt(lerpTarget)
-      if (controls) {
-        controls.target.copy(lerpTarget)
-        controls.update()
-      }
-
-      // Fade out 3D wireframe canary, cyan nodes, grid, and particles as yellow bird takes over.
-      const exit3d = 1 - smoothstep(0.0, 0.35, t)
-      s.polyOpacity = 0
-      s.polyReveal = 1
-      s.wireOpacity = exit3d
-      s.node3dBlend = 1
-      s.nodesOpacity = 1 - smoothstep(0.0, 0.45, t)
-      s.gridOpacity = 1 - smoothstep(0.15, 0.85, t)
-      s.particlesOpacity = 1 - smoothstep(0.15, 0.75, t)
-      s.lights3d = exit3d
-      s.lightsDavid = smoothstep(0.05, 0.55, t)
-
-      // Tiny circle appears at screen center (0.85s -> 1.35s), holds tiny while yellow canary
-      // flies around dark background toward it, then blooms open (2.25s -> 3.55s) revealing David!
-      const tinyAppear = smoothstep(0.85, 1.35, t)
-      const bloomOpen = smoothstep(2.25, 3.55, t)
-      const radius = tinyAppear * 0.026 + Math.pow(bloomOpen, 1.65) * 1.48
-      s.irisRadius = t >= 3.65 ? 3.0 : radius
-      s.ringOpacity = tinyAppear * (1 - smoothstep(3.15, 3.65, t))
-
-      s.canaryInteractive = false
-      s.davidInteractive = false
-
-      if (t >= duration) {
-        s.phase = 'david'
-        s.transitionElapsed = 0
-        onPhaseChange?.('david')
-      }
-      return
-    }
-
-    if (s.phase === 'david->2d') {
-      s.transitionElapsed += dt
-      const t = s.transitionElapsed
-      const u = clamp01(t / DURATIONS['david->2d'])
-
-      // First half: iris closes down around David (0 -> 0.52).
-      // Second half: camera settles on 2D side-profile and white polygonal canary scans back in!
-      const closeU = smoothstep(0.0, 0.52, u)
-      s.irisRadius = closeU >= 1 ? 0 : (1 - closeU) * 1.25
-      s.ringOpacity = smoothstep(0.02, 0.14, u) * (1 - smoothstep(0.46, 0.58, u))
-
-      const camU = smoothstep(0.42, 1.0, u)
-      if (u < 0.48) {
-        camera.position.copy(fromPosRef.current)
-        camera.fov = fromFovRef.current
-        camera.updateProjectionMatrix()
-        camera.lookAt(fromTargetRef.current)
-      } else {
-        camera.position.copy(frames.pos2d)
-        camera.fov = FOV_2D
-        camera.updateProjectionMatrix()
-        camera.lookAt(frames.target2d)
-        if (controls) {
-          controls.target.copy(frames.target2d)
-          controls.update()
-        }
-      }
-
-      const back2d = smoothstep(0.50, 0.96, u)
-      s.polyOpacity = back2d
-      s.polyReveal = 1 - smoothstep(0.52, 0.96, u)
-      s.wireOpacity = 0
-      s.node3dBlend = 0
-      s.nodesOpacity = smoothstep(0.68, 1.0, u)
-      s.gridOpacity = 0
-      s.particlesOpacity = 0
-      s.lights3d = 0
-      s.lightsDavid = 1 - smoothstep(0.35, 0.65, u)
-      s.canaryInteractive = false
-      s.davidInteractive = false
-
-      if (u >= 1) {
-        s.phase = '2d'
-        s.transitionElapsed = 0
-        onPhaseChange?.('2d')
-      }
-      return
-    }
-
-    // Steady states
     if (s.phase === '2d') {
-      camera.position.copy(frames.pos2d)
-      if (Math.abs(camera.fov - FOV_2D) > 0.01) {
-        camera.fov = FOV_2D
-        camera.updateProjectionMatrix()
-      }
-      camera.lookAt(frames.target2d)
-      if (controls) {
-        controls.target.copy(frames.target2d)
-      }
+      const pose = frames['2d']
+      placeCamera(pose.pos, pose.target, pose.fov)
       s.polyOpacity = 1
       s.polyReveal = 0
       s.wireOpacity = 0
@@ -590,8 +554,7 @@ function StageDirector({
       s.particlesOpacity = 0
       s.lights3d = 0
       s.lightsDavid = 0
-      s.irisRadius = 0
-      s.ringOpacity = 0
+      s.davidReveal = 0
       s.canaryInteractive = true
       s.davidInteractive = false
     } else if (s.phase === '3d') {
@@ -604,8 +567,7 @@ function StageDirector({
       s.particlesOpacity = 1
       s.lights3d = 1
       s.lightsDavid = 0
-      s.irisRadius = 0
-      s.ringOpacity = 0
+      s.davidReveal = 0
       s.canaryInteractive = true
       s.davidInteractive = false
     } else if (s.phase === 'david') {
@@ -618,14 +580,13 @@ function StageDirector({
       s.particlesOpacity = 0
       s.lights3d = 0
       s.lightsDavid = 1
-      s.irisRadius = 3.0
-      s.ringOpacity = 0
+      s.davidReveal = 1
       s.canaryInteractive = false
       s.davidInteractive = true
 
       // Smooth azimuth turn when stepping through David tattoos with arrow keys.
       if (focusAzimuthRef.current !== null && controls) {
-        tempSpherical.setFromVector3(tempOffset.copy(camera.position).sub(frames.targetDavid))
+        tempSpherical.setFromVector3(tempOffset.copy(camera.position).sub(controls.target))
         const turn = Math.atan2(
           Math.sin(focusAzimuthRef.current - tempSpherical.theta),
           Math.cos(focusAzimuthRef.current - tempSpherical.theta)
@@ -634,7 +595,7 @@ function StageDirector({
           focusAzimuthRef.current = null
         } else {
           tempSpherical.theta += turn * Math.min(1, dt * 5)
-          camera.position.setFromSpherical(tempSpherical).add(frames.targetDavid)
+          camera.position.setFromSpherical(tempSpherical).add(controls.target)
           controls.update()
         }
       }
@@ -676,7 +637,8 @@ function UnifiedTestHook({ stageRef }) {
         return stageRef.current.getCanaryNodes ? stageRef.current.getCanaryNodes() : []
       },
       phase: () => stageRef.current.phase,
-      triggerGlitch: (kind) => stageRef.current.triggerCanaryGlitch?.(kind)
+      triggerGlitch: (kind) => stageRef.current.triggerCanaryGlitch?.(kind),
+      pokeCanary: () => stageRef.current.pokeCanary?.()
     }
     if (window.Cypress !== undefined || process.env.NODE_ENV !== 'production') {
       window.__interactiveModel = hook
@@ -691,6 +653,7 @@ function UnifiedTestHook({ stageRef }) {
 function HomeStage({
   mode = '2d',
   reducedMotion = false,
+  bleedTop = 0,
   nodes = [],
   selectedNodeId = null,
   onNodeHover,
@@ -716,23 +679,24 @@ function HomeStage({
   const stageRef = useRef({
     initialized: false,
     phase: mode,
-    transitionElapsed: 0,
+    transition: null,
+    transitionCount: 0,
     polyOpacity: mode === '2d' ? 1 : 0,
     polyReveal: mode === '2d' ? 0 : 1,
     wireOpacity: mode === '3d' ? 1 : 0,
     node3dBlend: mode === '3d' ? 1 : 0,
     nodesOpacity: mode === 'david' ? 0 : 1,
     gridOpacity: mode === '3d' ? 1 : 0,
-    gridY: -0.12,
     particlesOpacity: mode === '3d' ? 1 : 0,
     lights3d: mode === '3d' ? 1 : 0,
     lightsDavid: mode === 'david' ? 1 : 0,
-    irisRadius: mode === 'david' ? 3.0 : 0,
-    ringOpacity: 0,
+    davidReveal: mode === 'david' ? 1 : 0,
     canaryInteractive: mode !== 'david',
     davidInteractive: mode === 'david',
     getCanaryNodes: null,
-    getDavidNodes: null
+    getDavidNodes: null,
+    canaryHit: null,
+    pokeCanary: null
   })
 
   const handlePhaseChange = useCallback((nextPhase) => {
@@ -831,8 +795,7 @@ function HomeStage({
         role="img"
         aria-label={ariaLabel}
       >
-        <color attach="background" args={['#050505']} />
-        <PerspectiveCamera makeDefault position={[-6.8, 0.4, 0.004]} fov={FOV_2D} near={0.1} far={1000} />
+        <PerspectiveCamera makeDefault manual position={[-6.8, 0.4, 0.004]} fov={FOV_2D} near={NEAR} far={1000} />
 
         <StormLights config={config} stageRef={stageRef} />
         <StudioLights stageRef={stageRef} />
@@ -873,8 +836,6 @@ function HomeStage({
           />
         </Suspense>
 
-        <IrisPortalRing stageRef={stageRef} />
-
         {/* Keep 3D Bloom + Glitch identical to today's 3D wireframe canary */}
         {show3dPost && (
           <EffectComposer multisampling={4}>
@@ -899,6 +860,7 @@ function HomeStage({
           phase={phase}
           reducedMotion={reducedMotion}
           stageRef={stageRef}
+          bleedTop={bleedTop}
           davidFocus={davidFocus}
           davidAutoRotate={davidAutoRotate}
           onDavidInteract={onDavidInteract}
