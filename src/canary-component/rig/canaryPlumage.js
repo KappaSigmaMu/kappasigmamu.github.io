@@ -140,6 +140,8 @@ const restVertex = (shader, uniforms) => {
     uniform float uPlumageDepth;
     uniform float uGlitch;
     uniform float uGlitchTime;
+    uniform float uSwapFit;
+    attribute vec3 swapFit;
     attribute float scanArrival;
     attribute float plumageFlight;
     attribute vec4 plumageVane;
@@ -180,6 +182,7 @@ const restVertex = (shader, uniforms) => {
     vPlumageContour = plumageContour;
     vPlumageTail = plumageTail;
     #include <skinning_vertex>
+    transformed += swapFit * uSwapFit;
     vScanArrival = scanArrival;
   `)
 }
@@ -266,7 +269,8 @@ export const createPlumage = (resources, meshes, {
   surfaceFill = { value: 0.7 },
   uScan,
   uGlitch,
-  uGlitchTime
+  uGlitchTime,
+  uSwapFit
 } = {}) => {
   const bounds = new Box3()
   for (const mesh of meshes) {
@@ -274,7 +278,7 @@ export const createPlumage = (resources, meshes, {
     bounds.union(mesh.geometry.userData.plumageBounds || mesh.geometry.boundingBox)
   }
   const size = bounds.getSize(new Vector3())
-  const uniforms = { uScan, uGlitch, uGlitchTime, uSurfaceFill: surfaceFill }
+  const uniforms = { uScan, uGlitch, uGlitchTime, uSwapFit, uSurfaceFill: surfaceFill }
   const shaderUniforms = {
     ...uniforms,
     uPlumageMin: { value: bounds.min },

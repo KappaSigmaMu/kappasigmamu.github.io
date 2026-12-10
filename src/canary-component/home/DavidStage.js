@@ -17,16 +17,15 @@ const DAVID_CAMERA_TARGET = new THREE.Vector3(-0.03, 1.09, 0)
 const HIGHLIGHT = '#01ffff'
 const MARBLE = { color: '#e6e1d8', roughness: 0.56, metalness: 0 }
 
-const IRIS_PARS = /* glsl */ `
-  uniform float uIrisRadius;
-  uniform vec2 uIrisResolution;
+const REVEAL_PARS = /* glsl */ `
+  uniform float uReveal;
 `
 
-const IRIS_CLIP = /* glsl */ `
-  if (uIrisRadius < 2.0) {
-    if (uIrisRadius <= 0.0005) discard;
-    vec2 irisUv = (gl_FragCoord.xy - 0.5 * uIrisResolution) / max(uIrisResolution.y, 1.0);
-    if (length(irisUv) > uIrisRadius) discard;
+// Screen-door dissolve: David materializes (and dissolves) pixel by pixel as uReveal runs 0 -> 1.
+const REVEAL_CLIP = /* glsl */ `
+  if (uReveal < 1.0) {
+    float revealNoise = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+    if (revealNoise >= uReveal) discard;
   }
 `
 
@@ -60,10 +59,10 @@ const HEAT_MAIN = /* glsl */ `
   diffuseColor.rgb = mix(diffuseColor.rgb, uHeatColor, heat * 0.85);
 `
 
-function createIrisMarble(irisUniforms) {
+function createRevealMarble(revealUniforms) {
   const vectors = () => Array.from({ length: MAX_HEAT }, () => new THREE.Vector3())
   const uniforms = {
-    ...irisUniforms,
+    ...revealUniforms,
     uHeatA: { value: vectors() },
     uHeatB: { value: vectors() },
     uHeatO: { value: vectors() },
@@ -73,15 +72,15 @@ function createIrisMarble(irisUniforms) {
     uHeatColor: { value: new THREE.Color(HIGH_CONFIDENCE) }
   }
   const material = new THREE.MeshStandardMaterial(MARBLE)
-  material.customProgramCacheKey = () => 'david-iris-marble-v1'
+  material.customProgramCacheKey = () => 'david-reveal-marble-v1'
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vHeatPos;\nvarying vec3 vHeatNormal;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeatPos = position;\nvHeatNormal = normal;')
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${IRIS_PARS}\n${HEAT_PARS}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${IRIS_CLIP}`)
+      .replace('#include <common>', `#include <common>\n${REVEAL_PARS}\n${HEAT_PARS}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${REVEAL_CLIP}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${HEAT_MAIN}`)
       .replace(
         '#include <emissivemap_fragment>',
@@ -91,31 +90,31 @@ function createIrisMarble(irisUniforms) {
   return { material, uniforms }
 }
 
-function createIrisLeafMaterial(irisUniforms) {
+function createRevealLeafMaterial(revealUniforms) {
   const material = new THREE.MeshStandardMaterial(MARBLE)
-  material.customProgramCacheKey = () => 'david-iris-leaf-v1'
+  material.customProgramCacheKey = () => 'david-reveal-leaf-v1'
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, irisUniforms)
+    Object.assign(shader.uniforms, revealUniforms)
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${IRIS_PARS}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${IRIS_CLIP}`)
+      .replace('#include <common>', `#include <common>\n${REVEAL_PARS}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${REVEAL_CLIP}`)
   }
   return material
 }
 
-function createIrisMarkerMaterial(irisUniforms) {
+function createRevealMarkerMaterial(revealUniforms) {
   const material = new THREE.MeshBasicMaterial({
     toneMapped: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2
   })
-  material.customProgramCacheKey = () => 'david-iris-markers-v1'
+  material.customProgramCacheKey = () => 'david-reveal-markers-v1'
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, irisUniforms)
+    Object.assign(shader.uniforms, revealUniforms)
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${IRIS_PARS}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${IRIS_CLIP}`)
+      .replace('#include <common>', `#include <common>\n${REVEAL_PARS}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${REVEAL_CLIP}`)
   }
   return material
 }
@@ -203,36 +202,48 @@ function DavidPointer({ placements, stageRef, onHover, onSelect }) {
     const hover = (address) => {
       if (address === hovered) return
       hovered = address
-      element.style.cursor = address ? 'pointer' : ''
       onHover?.(address)
     }
+    const onCanary = (event) => Boolean(stageRef.current.canaryHit?.(event.clientX, event.clientY, event.pointerType))
     const down = (event) => {
       if (!stageRef.current.davidInteractive) return
       dragged = pointers.size > 0
-      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, canary: onCanary(event) })
     }
     const move = (event) => {
       if (!stageRef.current.davidInteractive) {
         if (hovered !== null) hover(null)
+        element.style.cursor = ''
         return
       }
       const start = pointers.get(event.pointerId)
       if (!start) {
-        if (event.pointerType === 'mouse') hover(pick(event))
+        if (event.pointerType !== 'mouse') return
+        // The perched canary sits on top of the head tattoos and takes the pointer first.
+        const canary = onCanary(event)
+        hover(canary ? null : pick(event))
+        element.style.cursor = canary || hovered ? 'pointer' : ''
       } else if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP) {
         dragged = true
       }
     }
     const up = (event) => {
+      const start = pointers.get(event.pointerId)
       if (!pointers.delete(event.pointerId)) return
-      if (!stageRef.current.davidInteractive) return
-      if (!dragged && event.button === 0) onSelect?.(pick(event))
+      if (!stageRef.current.davidInteractive || dragged || event.button !== 0) return
+      if (start.canary && onCanary(event)) {
+        stageRef.current.pokeCanary?.()
+        return
+      }
+      onSelect?.(pick(event))
     }
     const cancel = (event) => {
       pointers.delete(event.pointerId)
     }
     const leave = (event) => {
-      if (event.pointerType === 'mouse') hover(null)
+      if (event.pointerType !== 'mouse') return
+      hover(null)
+      element.style.cursor = ''
     }
 
     element.addEventListener('pointerdown', down)
@@ -291,25 +302,20 @@ function DavidStage({
 }) {
   const { scene: davidGltf } = useGLTF(DAVID_URL, DRACO_URL)
   const { scene: leafGltf } = useGLTF(LEAF_URL, DRACO_URL)
-  const { gl } = useThree()
   const groupRef = useRef(null)
   const activeHeat = useRef(false)
-  const drawSize = useMemo(() => new THREE.Vector2(), [])
 
   const davidScene = useMemo(() => davidGltf.clone(true), [davidGltf])
   const leafScene = useMemo(() => leafGltf.clone(true), [leafGltf])
 
-  const irisUniforms = useMemo(() => ({
-    uIrisRadius: { value: 0 },
-    uIrisResolution: { value: new THREE.Vector2(1, 1) }
-  }), [])
+  const revealUniforms = useMemo(() => ({ uReveal: { value: 0 } }), [])
 
   const { material: marbleMaterial, uniforms: marbleUniforms } = useMemo(
-    () => createIrisMarble(irisUniforms),
-    [irisUniforms]
+    () => createRevealMarble(revealUniforms),
+    [revealUniforms]
   )
-  const leafMaterial = useMemo(() => createIrisLeafMaterial(irisUniforms), [irisUniforms])
-  const markerMaterial = useMemo(() => createIrisMarkerMaterial(irisUniforms), [irisUniforms])
+  const leafMaterial = useMemo(() => createRevealLeafMaterial(revealUniforms), [revealUniforms])
+  const markerMaterial = useMemo(() => createRevealMarkerMaterial(revealUniforms), [revealUniforms])
 
   useEffect(() => {
     dress(davidScene, marbleMaterial)
@@ -341,11 +347,8 @@ function DavidStage({
     const group = groupRef.current
     if (!group) return
 
-    const visible = s.irisRadius > 0.001
-    group.visible = visible
-    irisUniforms.uIrisRadius.value = s.irisRadius
-    gl.getDrawingBufferSize(drawSize)
-    irisUniforms.uIrisResolution.value.copy(drawSize)
+    group.visible = s.davidReveal > 0.001
+    revealUniforms.uReveal.value = s.davidReveal
 
     const fade = marbleUniforms.uHeatFade
     fade.value = THREE.MathUtils.damp(fade.value, activeHeat.current && s.davidInteractive ? 1 : 0, 8, delta)

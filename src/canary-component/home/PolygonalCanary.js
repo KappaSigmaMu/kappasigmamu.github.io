@@ -32,23 +32,88 @@ function seededSample(indices, count) {
   return pool.slice(0, Math.min(count, pool.length))
 }
 
-// Greedy well-spaced selection on the 2D side profile (-X facing) so black vertices never clump.
-function pickSpaced2DVertices(positions, count) {
+// Nearest surface depth (world x; the 2D camera looks along +X) over the (z, y) side profile,
+// rasterized from the mesh triangles on a DEPTH_CELL grid.
+const DEPTH_CELL = 0.01
+const DEPTH_SLACK = 0.02
+
+function buildFrontDepth(geometry) {
+  const pos = geometry.attributes.position
+  const index = geometry.index
+  const triangles = index ? index.count : pos.count
+  const corner = (i) => {
+    const v = index ? index.getX(i) : i
+    return [pos.getX(v) * CANARY_SCALE, -pos.getZ(v) * CANARY_SCALE, pos.getY(v) * CANARY_SCALE]
+  }
+  let minZ = Infinity
+  let minY = Infinity
+  let maxZ = -Infinity
+  let maxY = -Infinity
+  for (let i = 0; i < pos.count; i += 1) {
+    const wy = -pos.getZ(i) * CANARY_SCALE
+    const wz = pos.getY(i) * CANARY_SCALE
+    minZ = Math.min(minZ, wz)
+    maxZ = Math.max(maxZ, wz)
+    minY = Math.min(minY, wy)
+    maxY = Math.max(maxY, wy)
+  }
+  const cols = Math.ceil((maxZ - minZ) / DEPTH_CELL) + 1
+  const rows = Math.ceil((maxY - minY) / DEPTH_CELL) + 1
+  const depth = new Float32Array(cols * rows).fill(Infinity)
+
+  for (let i = 0; i + 2 < triangles; i += 3) {
+    const [ax, ay, az] = corner(i)
+    const [bx, by, bz] = corner(i + 1)
+    const [cx, cy, cz] = corner(i + 2)
+    const area = (bz - az) * (cy - ay) - (cz - az) * (by - ay)
+    if (Math.abs(area) < 1e-12) continue
+    const c0 = Math.max(0, Math.floor((Math.min(az, bz, cz) - minZ) / DEPTH_CELL))
+    const c1 = Math.min(cols - 1, Math.ceil((Math.max(az, bz, cz) - minZ) / DEPTH_CELL))
+    const r0 = Math.max(0, Math.floor((Math.min(ay, by, cy) - minY) / DEPTH_CELL))
+    const r1 = Math.min(rows - 1, Math.ceil((Math.max(ay, by, cy) - minY) / DEPTH_CELL))
+    for (let row = r0; row <= r1; row += 1) {
+      const y = minY + row * DEPTH_CELL
+      for (let col = c0; col <= c1; col += 1) {
+        const z = minZ + col * DEPTH_CELL
+        const wa = ((bz - z) * (cy - y) - (cz - z) * (by - y)) / area
+        const wb = ((cz - z) * (ay - y) - (az - z) * (cy - y)) / area
+        const wc = 1 - wa - wb
+        if (wa < -1e-4 || wb < -1e-4 || wc < -1e-4) continue
+        const x = wa * ax + wb * bx + wc * cx
+        const cell = row * cols + col
+        if (x < depth[cell]) depth[cell] = x
+      }
+    }
+  }
+
+  // A vertex is seen when no surface lies in front of it around its cell.
+  return (wx, wy, wz) => {
+    const col = Math.round((wz - minZ) / DEPTH_CELL)
+    const row = Math.round((wy - minY) / DEPTH_CELL)
+    for (let r = Math.max(0, row - 1); r <= Math.min(rows - 1, row + 1); r += 1) {
+      for (let c = Math.max(0, col - 1); c <= Math.min(cols - 1, col + 1); c += 1) {
+        if (depth[r * cols + c] < wx - DEPTH_SLACK) return false
+      }
+    }
+    return true
+  }
+}
+
+// Greedy well-spaced selection among the vertices the 2D side profile (-X facing) shows, so
+// black vertices never clump and none hides behind a wing or the body.
+function pickSpaced2DVertices(geometry, count) {
+  const positions = geometry.attributes.position
+  const seen2d = buildFrontDepth(geometry)
   const candidates = []
   const seen = new Set()
   for (let i = 0; i < positions.count; i += 1) {
-    const rawX = positions.getX(i)
-    const rawY = positions.getY(i)
-    const rawZ = positions.getZ(i)
     // In world space (after +90deg X rotation and 0.4 scale):
     // wx = rawX * 0.4, wy = -rawZ * 0.4, wz = rawY * 0.4
-    const wx = rawX * CANARY_SCALE
-    const wy = -rawZ * CANARY_SCALE
-    const wz = rawY * CANARY_SCALE
-    // Keep vertices on the -X (front-facing for 2D profile) half.
-    if (wx > 0.015) continue
+    const wx = positions.getX(i) * CANARY_SCALE
+    const wy = -positions.getZ(i) * CANARY_SCALE
+    const wz = positions.getY(i) * CANARY_SCALE
     const key = `${Math.round(wy * 140)},${Math.round(wz * 140)}`
-    if (seen.has(key)) continue
+    if (seen.has(key) || !seen2d(wx, wy, wz)) continue
     seen.add(key)
     candidates.push({ index: i, wx, wy, wz })
   }
@@ -317,7 +382,12 @@ function CanaryNode({
     const blend = clamp01(s.node3dBlend)
     const vis = clamp01(s.nodesOpacity)
     group.visible = vis > 0.01
-    if (!group.visible) return
+    // Instances draws every instance regardless of `visible`, so a hidden node shrinks to nothing
+    // (not 0: Instances decomposes the matrix, and a zero scale turns it into NaN).
+    if (!group.visible) {
+      inst.scale.setScalar(1e-6)
+      return
+    }
 
     group.position.set(
       pos2d[0] + (pos3d[0] - pos2d[0]) * blend,
@@ -388,7 +458,9 @@ function CanaryNodes({
   const { nodes } = useGLTF(CANARY_URL)
   const { camera, gl } = useThree()
   const nodeRefs = useMemo(() => new Map(), [])
-  const positions = nodes.canary?.geometry?.attributes?.position ?? null
+  const materialRef = useRef(null)
+  const geometry = nodes.canary?.geometry ?? null
+  const positions = geometry?.attributes?.position ?? null
   const numPositions = positions?.count ?? 0
   const numNodes = numPositions ? nodesData.length : 0
 
@@ -402,9 +474,15 @@ function CanaryNodes({
       positions.getZ(i) * signs[2] * CANARY_SCALE,
       positions.getY(i) * signs[1] * CANARY_SCALE
     ])
-    const p2d = pickSpaced2DVertices(positions, numNodes)
+    const p2d = pickSpaced2DVertices(geometry, numNodes)
     return { positions2d: p2d, positions3d: p3d }
-  }, [positions, numPositions, numNodes, config.nodeSigns])
+  }, [geometry, positions, numPositions, numNodes, config.nodeSigns])
+
+  // Flat 2D draws every node over the white canary (transparent, so it sorts after the surface
+  // by renderOrder); 3D sorts them by depth again.
+  useFrame(() => {
+    if (materialRef.current) materialRef.current.depthTest = stageRef.current.node3dBlend > 0.5
+  })
 
   const hitGeometry = useMemo(() => new THREE.SphereGeometry(0.14, 8, 8), [])
   const hitMaterial = useMemo(() => new THREE.MeshBasicMaterial({ visible: false }), [])
@@ -445,7 +523,7 @@ function CanaryNodes({
 
   return (
     <Instances key={numNodes} limit={Math.max(1, numNodes)} range={numNodes} renderOrder={4}>
-      <meshBasicMaterial toneMapped={false} />
+      <meshBasicMaterial ref={materialRef} transparent toneMapped={false} />
       <sphereGeometry args={[0.04, 14, 14]} />
       {numNodes > 0 && nodesData.map((node, i) => (
         <CanaryNode
@@ -468,4 +546,4 @@ function CanaryNodes({
   )
 }
 
-export { CANARY_URL, CanaryNodes, PolygonalCanary }
+export { CANARY_SCALE, CANARY_URL, CanaryNodes, PolygonalCanary }

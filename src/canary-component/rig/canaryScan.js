@@ -53,7 +53,7 @@ export const scanPars = /* glsl */ `
   }
 `
 
-export const createScan = (resources, meshes, { uScan, uGlitch, uGlitchTime, quality = 'high' }) => {
+export const createScan = (resources, meshes, { uScan, uGlitch, uGlitchTime, uSwapFit, quality = 'high' }) => {
   const bounds = new Box3()
   for (const mesh of meshes) {
     if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
@@ -105,13 +105,16 @@ export const createScan = (resources, meshes, { uScan, uGlitch, uGlitchTime, qua
     shader.uniforms.uScan = uScan
     shader.uniforms.uGlitch = uGlitch
     shader.uniforms.uGlitchTime = uGlitchTime
+    shader.uniforms.uSwapFit = uSwapFit
     shader.uniforms.uBoundsMin = { value: bounds.min }
     shader.uniforms.uBoundsDepth = { value: size.z }
     shader.vertexShader = `
       uniform float uGlitch;
       uniform float uGlitchTime;
+      uniform float uSwapFit;
       uniform vec3 uBoundsMin;
       uniform float uBoundsDepth;
+      attribute vec3 swapFit;
       attribute vec3 barycentric;
       attribute float scanArrival;
       attribute float scanTint;
@@ -134,6 +137,9 @@ export const createScan = (resources, meshes, { uScan, uGlitch, uGlitchTime, qua
         float gShift = (gRand - 0.5) * 2.0 * step(1.0 - uGlitch * 0.75, gRand) * uGlitch * uBoundsDepth * 0.09;
         transformed.x += gShift;
       }
+    `).replace('#include <skinning_vertex>', `
+      #include <skinning_vertex>
+      transformed += swapFit * uSwapFit;
     `).replace('#include <project_vertex>', `
       #include <project_vertex>
       vScanViewPosition = mvPosition.xyz;

@@ -198,6 +198,27 @@ it('rotates visualizations through 2d -> 3d -> david -> 2d and clears open previ
   expect(screen.queryByText('Placement confidence')).not.toBeInTheDocument()
 })
 
+it('goes back from 3D to 2D and jumps to any mode from the mode buttons', () => {
+  renderCanary()
+  const rotateButton = screen.getByTestId('rotate-visualization-button')
+  const stage = screen.getByTestId('mock-home-stage')
+
+  click('Show 3D')
+  expect(stage).toHaveAttribute('data-mode', '3d')
+  expect(screen.getByRole('button', { name: 'Show 3D' })).toHaveAttribute('aria-pressed', 'true')
+
+  click('Select member 1')
+  click('Show 2D')
+  expect(stage).toHaveAttribute('data-mode', '2d')
+  expect(rotateButton).toHaveAttribute('data-mode', '2d')
+  expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
+
+  click('Show David')
+  expect(stage).toHaveAttribute('data-mode', 'david')
+  click('Show 3D')
+  expect(stage).toHaveAttribute('data-mode', '3d')
+})
+
 it('steps through David tattoo placements with keyboard arrow keys', () => {
   renderCanary()
   const rotateButton = screen.getByTestId('rotate-visualization-button')
