@@ -38,3 +38,17 @@ __pycache__/
 
 # internal notes
 docs/internal/
+
+# coding agent tools
+.omp/
+.pi/
+.claude/
+.cursor/
+.gemini/
+.codex/
+.agents/
+.antigravity/
+.windsurf/
+.continue/
+.kiro/
+.aider*
