@@ -5,8 +5,8 @@ import styled from 'styled-components'
 import { LoadingSpinner } from './explore/components/LoadingSpinner'
 import { ThreeCanary, defaultConfig, type CanaryConfig } from '@/canary-component'
 import { useSociety } from '@/chain/society/SocietyContext'
+import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { OutlinedPrimaryLgButton, OutlinedSecondaryLgButton } from '@/components/base'
-import { MemberOffcanvas } from '@/components/MemberOffcanvas'
 import KappaSigmaMuTitle from '@/static/kappa-sigma-mu-title.svg'
 
 const customGilConfig: CanaryConfig = {
@@ -55,7 +55,14 @@ const GilbertoGilPage = () => {
 
   return (
     <>
-      <MemberOffcanvas show={show} handleClose={handleClose} member={selectedMember} />
+      {selectedMember?.hash && (
+        <AccountDetailsOffcanvas
+          accountId={selectedMember.hash}
+          show={show}
+          onClose={handleClose}
+          placement="start"
+        />
+      )}
       <FullPageHeightRow nogutters="true">
         <div className="position-absolute h-100">
           {members ? (

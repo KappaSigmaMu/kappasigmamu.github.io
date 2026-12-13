@@ -80,12 +80,6 @@ export type AccountIdentity = {
   riot?: string
 }
 
-export type SocietyMemberDetails = {
-  accountId: AccountId
-  index?: string
-  identity?: AccountIdentity
-}
-
 export type IdentityRegistration = {
   display?: string
   email?: string
