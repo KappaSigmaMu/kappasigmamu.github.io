@@ -47,14 +47,14 @@ describe('Membership Claim', () => {
   })
 
   describe('Voting Period Restrictions', () => {
-    it('should not show claim button during voting period without override', () => {
+    it('should disable claim button during voting period without override', () => {
       cy.visit('/journey?rpc=ws://localhost:8000')
       cy.initWallet(testAccounts, Cypress.expose('app_name'))
       cy.connectWallet('Bob')
       cy.verifyAccountLevel('Candidate')
 
       cy.contains('Proof of Ink', { timeout: 20000 }).should('be.visible')
-      cy.getBySel('claim-membership-button').should('not.exist')
+      cy.getBySel('claim-membership-button').should('be.disabled')
     })
   })
 

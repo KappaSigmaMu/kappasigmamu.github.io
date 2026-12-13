@@ -15,7 +15,7 @@ import KappaSigmaMu from '@/static/kappa-sigma-mu-logo-trimmed.svg'
 const navigationItems = [
   { label: 'Home', to: '/', testId: 'nav-link-home' },
   { label: 'Explore', to: '/explore', testId: 'nav-link-explore' },
-  { label: 'Profile', to: '/journey', testId: 'nav-link-journey' },
+  { label: 'Profile', to: '/profile', testId: 'nav-link-journey' },
   { label: 'Wiki', to: '/wiki', testId: 'nav-link-wiki' },
   { label: 'Gilberto Gil Partnership', to: '/gilbertogil', testId: 'nav-link-gilberto-gil' }
 ]
