@@ -9,6 +9,7 @@ import { useSociety } from '@/chain/society/SocietyContext'
 import { accountIndexToString } from '@/chain/ss58'
 import type { SocietyMember } from '@/chain/types'
 import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
+import { useProofOfInkSource } from '@/hooks/useProofOfInkSource'
 import { BiddersList } from '@/pages/explore/BiddersPage/BiddersList'
 import { CandidatesList } from '@/pages/explore/CandidatesPage/components/CandidatesList'
 import { MembersList } from '@/pages/explore/MembersPage/components/MembersList'
@@ -30,6 +31,7 @@ jest.mock('../../account/AccountContext', () => ({ useAccount: () => ({ level: '
 jest.mock('../../pages/explore/components/Identicon', () => ({ Identicon: () => <span>Identicon</span> }))
 jest.mock('../../pages/explore/CandidatesPage/components/VoteButton', () => ({ VoteButton: () => null }))
 jest.mock('../../pages/explore/CandidatesPage/components/DropButton', () => ({ DropButton: () => null }))
+jest.mock('../../hooks/useProofOfInkSource', () => ({ useProofOfInkSource: jest.fn() }))
 
 const accountId = 'DStNJBURehW6icaAxJRehbGQpJW2xqob4UKa778HN3uvxNX'
 const otherAccountId = 'F7Hs'
@@ -52,6 +54,7 @@ const member: SocietyMember = {
 }
 
 beforeEach(() => {
+  ;(useProofOfInkSource as jest.Mock).mockReturnValue({ data: null, isLoading: false, error: null })
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: jest.fn().mockReturnValue({ matches: false, addListener: jest.fn(), removeListener: jest.fn() })
@@ -121,6 +124,7 @@ it('shows an address and Subscan link without an identity or index', async () =>
   ;(getAccountIndex as jest.Mock).mockResolvedValue(undefined)
   renderPanel(<AccountDetailsOffcanvas accountId={accountId} show onClose={jest.fn()} />)
   expect(await screen.findByText('No on-chain identity set.')).toBeInTheDocument()
+  expect(screen.getByText('Proof-of-Ink unavailable for this account.')).toBeInTheDocument()
   expect(screen.getByText(accountId)).toBeInTheDocument()
   expect(screen.queryByText(/^Index:/)).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'View on Subscan' })).toHaveAttribute('rel', 'noopener noreferrer')
