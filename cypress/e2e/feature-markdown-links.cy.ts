@@ -1,0 +1,52 @@
+describe('Markdown links in summaries', () => {
+  beforeEach(() => {
+    cy.intercept('GET', '/wiki/Cyborg-Guide.md', { fixture: 'markdown-links/Cyborg-Guide.md' }).as('wiki')
+    cy.visit('/wiki')
+    cy.wait('@wiki')
+  })
+
+  it('renders summary links as real links, opening external ones in a new tab', () => {
+    cy.contains('a', 'the Kusama network')
+      .should('have.attr', 'href', 'https://kusama.network/')
+      .and('have.attr', 'target', '_blank')
+      .and('have.attr', 'rel')
+      .and('contain', 'noopener')
+
+    cy.get('details').first().as('guide')
+    cy.get('@guide').should('not.have.attr', 'open')
+    cy.get('@guide').find('summary b a')
+      .should('have.text', 'the guide')
+      .and('have.attr', 'href', 'https://guide.kusama.network/')
+      .and('have.attr', 'target', '_blank')
+      .and('have.attr', 'rel', 'noopener noreferrer')
+    cy.wait(600)
+
+    cy.get('@guide').find('summary').click({ position: 'left' })
+    cy.get('@guide').should('have.attr', 'open')
+    cy.get('@guide').contains('a', 'the rules')
+      .should('be.visible')
+      .and('have.attr', 'href', '/explore/poi/rules')
+      .and('not.have.attr', 'target')
+    cy.wait(600)
+
+    cy.get('details').last().as('resources')
+    cy.get('@resources').find('summary').click()
+    cy.get('@resources').contains('a', 'Polkadot Wiki')
+      .should('be.visible')
+      .and('have.attr', 'href', 'https://wiki.polkadot.network/')
+      .and('have.attr', 'target', '_blank')
+      .and('have.attr', 'rel', 'noopener noreferrer')
+    cy.get('@resources').find('code').should('have.text', 'sample')
+    cy.wait(600)
+  })
+
+  it('keeps internal anchor links in the same tab and navigates to the heading', () => {
+    cy.contains('a', 'Resources')
+      .should('have.attr', 'href', '#resources')
+      .and('not.have.attr', 'target')
+    cy.contains('a', 'Resources').click()
+    cy.location('hash').should('eq', '#resources')
+    cy.get('h1#resources').should('be.visible')
+    cy.wait(600)
+  })
+})
