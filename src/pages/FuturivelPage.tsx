@@ -447,6 +447,7 @@ const FuturivelPage = () => {
           <Col xs sm="12" lg="6">
             <MakingOfVideo
               src="https://drive.google.com/file/d/12UKovpx6gH7WN2q7wpeRrh4YRAqezBHG/preview"
+              loading="lazy"
               allow="accelerometer; autoplay; encrypted-media; gyroscope;
   picture-in-picture"
               allowFullScreen

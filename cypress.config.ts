@@ -32,12 +32,12 @@ async function clearPendingExtrinsics(): Promise<void> {
 
 const delay = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-async function waitForTransactionInclusion(): Promise<void> {
+async function waitForTransactionInclusion(timeout = TRANSACTION_INCLUSION_TIMEOUT): Promise<void> {
   const startedAt = Date.now();
   const initialHeader = await chopsticksRpc<{ number: string }>('chain_getHeader');
   let sawPendingTransaction = false;
 
-  while (Date.now() - startedAt < TRANSACTION_INCLUSION_TIMEOUT) {
+  while (Date.now() - startedAt < timeout) {
     const pending = await chopsticksRpc<string[]>('author_pendingExtrinsics');
     if (pending.length > 0) sawPendingTransaction = true;
     if (sawPendingTransaction && pending.length === 0) {
@@ -47,7 +47,7 @@ async function waitForTransactionInclusion(): Promise<void> {
     await delay(TRANSACTION_POLL_INTERVAL);
   }
 
-  throw new Error(`Chopsticks did not include a pending transaction within ${TRANSACTION_INCLUSION_TIMEOUT}ms`);
+  throw new Error(`Chopsticks did not include a pending transaction within ${timeout}ms`);
 }
 
 function loadImportStorage() {
@@ -64,8 +64,8 @@ export default defineConfig({
       cypressGrepPlugin(config)
 
       on('task', {
-        async waitForTransactionInclusion() {
-          await waitForTransactionInclusion();
+        async waitForTransactionInclusion(timeout: number | null) {
+          await waitForTransactionInclusion(timeout ?? TRANSACTION_INCLUSION_TIMEOUT);
           return null;
         },
         async resetChopsticksStorage() {
@@ -93,6 +93,15 @@ export default defineConfig({
         writeFileSync(FAILED_TESTS_CACHE, JSON.stringify(failed, null, 2));
       });
 
+      // Videos for PR descriptions: a 1920x1080 window shows the 1280x720 app at full scale.
+      on('before:browser:launch', (browser, launchOptions) => {
+        if (config.video && browser.name === 'electron') {
+          launchOptions.preferences.width = 1920;
+          launchOptions.preferences.height = 1080;
+        }
+        return launchOptions;
+      });
+
       return config;
     },
     specPattern: 'cypress/e2e/*.cy.{js,jsx,ts,tsx}',
@@ -101,7 +110,7 @@ export default defineConfig({
     viewportWidth: 1280,
     viewportHeight: 720,
 
-    video: false,
+    video: process.env.E2E_VIDEO === 'true',
     screenshotOnRunFailure: true,
     screenshotsFolder: 'cypress/screenshots',
 
