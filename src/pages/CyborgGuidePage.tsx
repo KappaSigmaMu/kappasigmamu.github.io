@@ -20,8 +20,6 @@ const SocietyElementLink = styled(ExternalLink).attrs(() => ({
 `
 
 const CyborgGuidePage = () => {
-  document.body.style.overflow = 'auto'
-
   return (
     <Guide>
       <Row>
