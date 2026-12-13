@@ -95,6 +95,14 @@ export default defineConfig({
 
       // Videos for PR descriptions: a 1920x1080 window shows the 1280x720 app at full scale.
       on('before:browser:launch', (browser, launchOptions) => {
+        if (browser.family === 'chromium' && browser.name !== 'electron') {
+          launchOptions.args.push(
+            '--use-gl=angle',
+            '--use-angle=swiftshader',
+            '--enable-unsafe-swiftshader',
+            '--ignore-gpu-blocklist'
+          );
+        }
         if (config.video && browser.name === 'electron') {
           launchOptions.preferences.width = 1920;
           launchOptions.preferences.height = 1080;
