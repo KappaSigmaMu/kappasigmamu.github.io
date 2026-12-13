@@ -172,9 +172,94 @@ const CyborgGuidePage = () => {
           </TimelineContainer>
         </Col>
       </Row>
+      <GuideFooter aria-label="Cyborg guide resources">
+        <Row className="g-4">
+          {footerGroups.map(({ title, links }) => (
+            <Col xs={12} md={4} key={title}>
+              <h2>{title}</h2>
+              <ul>
+                {links.map(({ label, href }) => (
+                  <li key={href}>
+                    <ExternalLink href={href}>{label}</ExternalLink>
+                  </li>
+                ))}
+              </ul>
+            </Col>
+          ))}
+        </Row>
+      </GuideFooter>
     </Guide>
   )
 }
+
+const footerGroups = [
+  {
+    title: 'About',
+    links: [
+      {
+        label: 'Become a Cyborg',
+        href: '/wiki'
+      },
+      { label: 'Kusama Network', href: 'https://kusama.network/' }
+    ]
+  },
+  {
+    title: 'Community',
+    links: [
+      {
+        label: 'Cyborg Lounge',
+        href: 'https://matrix.to/#/!BUmiAAnAYSRGarqwOt:matrix.parity.io?via=matrix.parity.io'
+      },
+      { label: 'Subsocial', href: 'https://docs.subsocial.network/' },
+      { label: 'The Third Generation', href: 'https://www.youtube.com/watch?v=-JfQ2vCipWU' }
+    ]
+  },
+  {
+    title: 'Development',
+    links: [
+      { label: 'GitHub', href: 'https://github.com/KappaSigmaMu/kappasigmamu.github.io' },
+      {
+        label: 'Brand Guide (Google Drive)',
+        href: 'https://drive.google.com/drive/u/1/folders/1ReG63yRvPgIRRyryDTbrACHELcZoMkA3'
+      },
+      {
+        label: 'Brand Guide (IPFS)',
+        href: 'https://gateway.pinata.cloud/ipfs/QmdPbLxVDZAWyt3w8tpaa92CC3dkMTVfCvV8K9ZYkiSUBh'
+      }
+    ]
+  }
+]
+
+const GuideFooter = styled.footer`
+  position: relative;
+  margin-top: 64px;
+  padding: 32px 0;
+  border-top: 1px solid ${(props) => props.theme.colors.lightGrey};
+  background: ${(props) => props.theme.darkBg};
+
+  h2 {
+    color: ${(props) => props.theme.colors.white};
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  li { margin-top: 8px; }
+
+  a {
+    color: ${(props) => props.theme.colors.grey};
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+
+    &:hover, &:focus-visible { color: ${(props) => props.theme.colors.secondary}; }
+  }
+`
 
 const Guide = styled(Container)`
   position: relative;
@@ -200,7 +285,7 @@ const GuideTitle = styled(Col)`
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
-  font-size: 500%;
+  font-size: clamp(2rem, 12vw, 5rem);
   color: white;
   font-weight: bolder;
   height: 340px;
