@@ -7,7 +7,7 @@ let source: Promise<ProofOfInkSource> | undefined
 async function loadSource(): Promise<ProofOfInkSource> {
   const folderHash = await getLatestPinnedHash()
   if (!folderHash) return null
-  const gateway = (await fastestGateway(folderHash)) || process.env.REACT_APP_PINATA_GATEWAY
+  const gateway = process.env.REACT_APP_PINATA_GATEWAY || (await fastestGateway(folderHash))
   return gateway ? { folderHash, gateway } : null
 }
 

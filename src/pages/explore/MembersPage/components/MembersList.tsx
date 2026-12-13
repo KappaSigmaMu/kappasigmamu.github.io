@@ -8,9 +8,9 @@ import type { AccountId, ExtrinsicResult, SocietyMember } from '@/chain/types'
 import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { AccountIdentity } from '@/components/AccountIdentity'
 import { AccountIndex } from '@/components/AccountIndex'
+import { AccountProofOfInk } from '@/components/AccountProofOfInk'
 import { DataHeaderRow, DataRow } from '@/components/base'
 import { VoteButton } from '@/pages/explore/CandidatesPage/components/VoteButton'
-import { Identicon } from '@/pages/explore/components/Identicon'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
 import { toastByStatus } from '@/pages/explore/helpers'
 
@@ -77,7 +77,7 @@ const MembersList = ({ members, activeAccount, handleUpdate }: Props): JSX.Eleme
       <DataHeaderRow className="d-none d-lg-flex text-center">
         <Col lg={1}>#</Col>
         <Col lg={3} className="text-center text-lg-start">
-          Wallet Hash
+          Account
         </Col>
         <Col lg={2} className="text-center text-lg-start">
           Index
@@ -97,7 +97,17 @@ const MembersList = ({ members, activeAccount, handleUpdate }: Props): JSX.Eleme
           data-test={`member-row-${member.accountId}`}
         >
           <Col lg={1} className="text-center">
-            <Identicon value={member.accountId} size={32} theme="polkadot" />
+            <button
+              type="button"
+              className="border-0 bg-transparent p-0"
+              aria-label={`View Proof-of-Ink and account details for ${member.accountId}`}
+              onClick={() => {
+                setSelectedMember(member.accountId)
+                setShowDetails(true)
+              }}
+            >
+              <AccountProofOfInk accountId={member.accountId} thumbnail />
+            </button>
           </Col>
           <Col
             lg={3}

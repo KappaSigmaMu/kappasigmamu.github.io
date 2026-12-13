@@ -27,6 +27,7 @@ it('uses the gallery image URL and exposes the loaded image', () => {
     'href', image.getAttribute('src')
   )
 })
+
 it('shows a useful fallback for a missing image rather than a broken image', () => {
   render(<AccountProofOfInk accountId={accountId} />)
   fireEvent.error(screen.getByAltText(`Proof-of-Ink for ${accountId}`))
