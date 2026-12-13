@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router'
 import { createGlobalStyle, ThemeProvider } from 'styled-components'
 import { AnatomyPage } from './AnatomyPage'
+import { BlockchainPage } from './BlockchainPage'
 import { CyborgGuidePage } from './CyborgGuidePage'
 import { ExplorePage } from './explore/ExplorePage'
 import { FuturivelPage } from './FuturivelPage'
@@ -21,11 +22,12 @@ import { Theme } from '@/styles/Theme'
 
 const AppNavigation = () => {
   const location = useLocation()
-  const isLandingPage = location.pathname === '/' || location.pathname === ''
+  const isScrollLockedPage =
+    location.pathname === '/' || location.pathname === '' || location.pathname === '/blockchain'
 
   return (
     <>
-      {isLandingPage && <LandingPageScrollLock />}
+      {isScrollLockedPage && <LandingPageScrollLock />}
       <Toaster />
       <Navbar showAccount showNavLinks showBrandIcon />
       <Outlet />
@@ -47,6 +49,7 @@ const AppRouter = () => {
           <Route path="/" element={<LandingPage />} />
           <Route path="/gilbertogil" element={<GilbertoGilPage />} />
           <Route path="/anatomy" element={<AnatomyPage />} />
+          <Route path="/blockchain" element={<BlockchainPage />} />
           <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/journey" element={<JourneyPage />} />
           <Route path="/profile" element={<ProfilePage />} />

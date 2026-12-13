@@ -1,0 +1,3326 @@
+{
+ "Dikw9VJqJ4fJFcXuKaSqu3eSwBQM6zC8ja9rdAP3RbfeK1Y": [
+  {
+   "block": 696507,
+   "at": "2020-01-19T19:43:42.000Z",
+   "era": "v1",
+   "event": "society.Founded",
+   "chain": "relay",
+   "hash": "0x77287a855cae26044469b7aac1840a6711079e55a216c8682e34a9527207b9e8",
+   "eventIndex": 7,
+   "extrinsicIndex": null
+  }
+ ],
+ "H9eSvWe34vQDJAWckeTHWSqSChRat8bgKHG39GC1fjvEm7y": [
+  {
+   "block": 864000,
+   "at": "2020-01-31T18:47:24.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xbc906b0bffd0d54d98ac451675d3143f33923032829862ffd99dcb6daf3c852d",
+   "eventIndex": 0,
+   "extrinsicIndex": null
+  }
+ ],
+ "Dab4bfYTZRUDMWjYAUQuFbDreQ9mt7nULWu3Dw7jodbzVe9": [
+  {
+   "block": 912000,
+   "at": "2020-02-04T10:16:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x05955127034316becb90e87f41bdabbb6be18794c151630972a484df277f61cc",
+   "eventIndex": 0,
+   "extrinsicIndex": null
+  }
+ ],
+ "FcxNWVy5RESDsErjwyZmPCW6Z8Y3fbfLzmou34YZTrbcraL": [
+  {
+   "block": 2448000,
+   "at": "2020-05-24T15:14:06.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x0006a8336bfce465ab1a7b4b6f165834df3e2eb8d46e12eadf0282c137e361cc",
+   "eventIndex": 0,
+   "extrinsicIndex": null
+  }
+ ],
+ "FaQi6AhM49SdjBd7oZJftAPE6tt9mrH8AdySztpYUU1B6Vq": [
+  {
+   "block": 3120000,
+   "at": "2020-07-11T00:10:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x51ad7a573dc897730884e6a5782edf8d1753adffdb84008459f4c99dbac9c720",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "EwKBYgaaELEEB5Vm9QAgArinAtps3dRUmb9bwBVTg5HqvxJ": [
+  {
+   "block": 3456000,
+   "at": "2020-08-04T01:07:30.001Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x8978563e9117ff4902ed5494f1caa5985e028b1a7f4dca6dde2b8b544af33945",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "DPe86fQfixDTfejAiEJbRt2mvbtcGkWdGXsyCFDu37iKYVu": [
+  {
+   "block": 3648000,
+   "at": "2020-08-17T17:34:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x1aea3b1629d578a8ab371b55a818e56c138025e0e7acb2c77b380cabc9da6620",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "EkRd7vCKiDZi6BM6tHKs5YAeGmE3MmQgChrrbtkRkf6SBwW": [
+  {
+   "block": 3696000,
+   "at": "2020-08-21T02:19:18.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x7daf979aa5d08895478175e0f602dbe673014ebeaf80be964bca47b4a7e66493",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "F5e8A2i3XZvA5jZTYmwcUiHzVsoTAhJDgMxZEnsFe8dq2VA": [
+  {
+   "block": 3888000,
+   "at": "2020-09-03T13:53:36.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfac3a4a44b869a5453c151f8a60dcc1a015e533222d39797586d0e7e1d1bc0f4",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "GD8GVB4Ai4uCSzMCiX6C4vuY4DVkBctQRT6QMqD6y5mJfr9": [
+  {
+   "block": 3888000,
+   "at": "2020-09-03T13:53:36.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfac3a4a44b869a5453c151f8a60dcc1a015e533222d39797586d0e7e1d1bc0f4",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "E2maNj3d7YZZhpeUwCGGeThD7JX2zk1W8AUQ1Rqb2K9oDBR": [
+  {
+   "block": 3984000,
+   "at": "2020-09-10T07:35:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xe4ca3fa2faf31933309fa3fbae00c9f40412a9f2c82723daac0d387dbf8b5814",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "GL2tM9Q6KL6XxMEWBg5jdjLezP4EzYsh3bqR1pjTmwDY1Mf": [
+  {
+   "block": 3984000,
+   "at": "2020-09-10T07:35:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xe4ca3fa2faf31933309fa3fbae00c9f40412a9f2c82723daac0d387dbf8b5814",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "CgGpRVgE8WXd2hjc3GBVxGpnG9KpjkvEGNkM6AAaCBmhQY9": [
+  {
+   "block": 4032000,
+   "at": "2020-09-13T16:26:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xdc175ff6ecfded363b173d351ad7de5d63f227d11af3e3980ddf020b5adadfae",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "DzLtEdo7ScPi1o3izPETynSm9kdXJF8H1Y68b3eFbsQUgm6": [
+  {
+   "block": 4080000,
+   "at": "2020-09-17T01:07:24.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xcb41424e50bd6b3199260bd4e13325f6d55da38489b1a3c23095f7975d3242c6",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "CrcpvEZP2Z82iYFUPConih1t46VFwttrX7Tv19NW6hoCzKG": [
+  {
+   "block": 4128000,
+   "at": "2020-09-20T09:57:24.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x134aa1e7a0968f25513699585459e3a7a67cb0a5343fa9d15d3f63b5dbbc40eb",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "DQB1TYcr7dw4UsHaNbNhM2jtyYaoQQrBoWS7jLb95D39XGb": [
+  {
+   "block": 4128000,
+   "at": "2020-09-20T09:57:24.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x134aa1e7a0968f25513699585459e3a7a67cb0a5343fa9d15d3f63b5dbbc40eb",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "E2UrpeDCGs2mb9SZLzAk8E89yWaZncAvjFD5VnbYbDp44Xo": [
+  {
+   "block": 4224000,
+   "at": "2020-09-27T03:24:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x59c89abe8c8ae03660410289e94161919209a74d4c3a574889b93027ad6dd24e",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "GnkMTVovNUith3JMaN5yvpuuwPzVeFbjM15wzg6LrAQSN6P": [
+  {
+   "block": 4224000,
+   "at": "2020-09-27T03:24:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x59c89abe8c8ae03660410289e94161919209a74d4c3a574889b93027ad6dd24e",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "GUtkCnQKsVXzjqJvSZkiHtvdwZoEyukZrDE1iLTyV8F7tH6": [
+  {
+   "block": 4272000,
+   "at": "2020-09-30T12:04:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x1f14842d316038ad18342959227396540d7f2060a81cac7bbe3691ac98b0d07a",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "CgEt8AwW9SThQXpLBAZy3MpKgNG7ZHaEDGeV5MLqHVPVoJg": [
+  {
+   "block": 4320000,
+   "at": "2020-10-03T20:31:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x08db2e3419d4e761fea97a3b462de577bf6a8a3e761f9ad1848a76e8a6853ab6",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "DBExZRq4qoK8xiZaHTR7iP9tWmQ8FL9JSQG8DLyLL8yV2J8": [
+  {
+   "block": 4320000,
+   "at": "2020-10-03T20:31:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x08db2e3419d4e761fea97a3b462de577bf6a8a3e761f9ad1848a76e8a6853ab6",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "HL8bEp8YicBdrUmJocCAWVLKUaR2dd1y6jnD934pbre3un1": [
+  {
+   "block": 4368000,
+   "at": "2020-10-07T05:03:18.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x4e643c532086d1a5227438b32192cdad58ade53aa47170ed041192d7a8e69386",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "HNnVpuhqgXRRDL8h4H39EgvvXtVYEtFSPi1XBWHcEW4cEYc": [
+  {
+   "block": 4464000,
+   "at": "2020-10-14T00:22:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfcd78398f3732b58a4d1c80f6d3ccabffe514e7c876b1c59b1f6df6ad35b9de7",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "Hbgxh54N33ApEZrpnYGhhvPJNYWD5LNprZodPVnSHq7QDDh": [
+  {
+   "block": 4512000,
+   "at": "2020-10-17T08:58:18.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x607b2821dfd8cecb8f4c74d5c635d94edcc0dc5d131836a93c8219a44c543e22",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "HX4PJx4VGvY1qb7obRZemMc3M8wASQYH2tFXzoHtJqwiJt6": [
+  {
+   "block": 4560000,
+   "at": "2020-10-20T17:34:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x1b3026e48d7e2ff5ed415618c2f6c419d1c8429026ee187fafebb38f8588f3ac",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "G7W9cn2HnbrirdU1yLMzoSNFLMkYC33zA7jD7EBDwhL2wP3": [
+  {
+   "block": 4704000,
+   "at": "2020-10-30T19:27:18.004Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x42069cea367e0cc8378be85f46f2a969f5674b4828f93df3db54ac7f030e34f9",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "CffzJo8UPWwvwPF73VcbEv4jSG4ckvGwNePL9V52hYh743X": [
+  {
+   "block": 4752000,
+   "at": "2020-11-03T04:20:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x41a5e505378a2f7229de97dc3e309dc06090d20be0ba91abaafae2aebc9d05d4",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "EJcEAxJrnwLqYMtK3UTanbKsygmXF9u3iRKQhjKuV2aE82d": [
+  {
+   "block": 4800000,
+   "at": "2020-11-06T13:34:18.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x7e43b83661b3d89a33985f43feb9b5d182801640c08dcb9c5b153e2351e12aae",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "H78eV5sRqzqihtEQTp2FMWbF3mUwYU7P7Pmej2CTfeVk9GA": [
+  {
+   "block": 4848000,
+   "at": "2020-11-09T23:15:36.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x0a215d5a3e5a8f73ce4df96844bce5aa1c29af362c8500856d0cfbbfe48c9b11",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "Gv6codA92o4xM7ZVGTLsHgZoEKzmPT29cdnFediHmYmkdag": [
+  {
+   "block": 4944000,
+   "at": "2020-11-16T20:41:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xb072cd6bf44190bf9fe111437b018e0b2a82b88c8142d5c34b6306a71690e3ab",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "Hbs8fvu8RNdytRm32c7GXUiXjEYWi7uyvM9jqAjPoZdnKmQ": [
+  {
+   "block": 5040000,
+   "at": "2020-11-23T17:39:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xf9b7a03b9b2374e0667afb6ffd018f393f8e402be6d5db5799a0010dba47221f",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "EMR5Xpn9TsSviYpgxEPzJ9V9LYS3BZodV77QQR4HtjFUJG7": [
+  {
+   "block": 5088000,
+   "at": "2020-11-27T03:29:18.008Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xb48c7810a780c1d260c7e3e2c8948f0c309dcdb6249ec9c8e559e67ea3890992",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "FAQB6uujDPidwAzG99H1QLx1fnJfax97mned6eFAZtK1767": [
+  {
+   "block": 5136000,
+   "at": "2020-11-30T13:16:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x901bc001a49598154c04b6b7b4160a91e2a9fb2acec3dc7015c1587dbdcc2ff2",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "GLZdTryDdiHe3gVwFdncm2a6pKN6EiMxTGJQFHq5RxcNJZt": [
+  {
+   "block": 5184000,
+   "at": "2020-12-03T22:52:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x729204b65fad1283b3828f9f136375b62dda5863fbc05d5c5ac85d8644f57a3a",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "HsZTGLU5foma6bWoC7BGAs51aRu9TNc2RKRQBcfaHhJES1z": [
+  {
+   "block": 5232000,
+   "at": "2020-12-07T08:55:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xf503de7cb09020c2724b1d300f4f8e756ef34dd1f78824588ac755a75e71698b",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "Hgh6jDVF9SXHs5pw6TfAXMWj4qHXpU6Q4dXh7h8zpx26cdw": [
+  {
+   "block": 5280000,
+   "at": "2020-12-10T19:02:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xf3f27de066532e9bdfa1667d0ad761de0f92778ba06929f36c3a20a3162a960f",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "DiWvsnnqQeTpmMGDDotdVrq4k1iPkcQoz8rKQh3zpbnz2Dv": [
+  {
+   "block": 5328000,
+   "at": "2020-12-14T05:35:06.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xd184ce00ffeaca683f730cc33edd7609f87c5e527fe1dfba7cfb99fd91ee4c33",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "H1NPSn9Ky9LREJU9dQS8jrK6QrQvvb9vmvtnRhgLM7EVRpk": [
+  {
+   "block": 5328000,
+   "at": "2020-12-14T05:35:06.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xd184ce00ffeaca683f730cc33edd7609f87c5e527fe1dfba7cfb99fd91ee4c33",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "FegFL7hjGtjwRWvDMabMuPFGTzToioEWu4BLxjRxYPfvCpn": [
+  {
+   "block": 5376000,
+   "at": "2020-12-17T15:29:48.007Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xd6b43ddbd932bd0419effd028f6104f23b92c36a68d78949415bfe4624c2385f",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "DfitqjAjNxJykJYaigWQmSRw7T847hfytxwVRuAwscdtYUh": [
+  {
+   "block": 5424000,
+   "at": "2020-12-21T01:10:06.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xd796ff1c52ccdfa78bb7c20587a9ae9b40c1da57aba01894439498c82ae43cc8",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "E52wAv1fTdLGUNR4CNSbeCmj1yNUeSFnj1CPKbRzTubt3YU": [
+  {
+   "block": 5472000,
+   "at": "2020-12-24T10:40:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x8fbcd213ebfdccccc009ce3b1cb76e4e27aa5eff9227ec458b00264c7aa214f5",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "FA8VcXg8Yzg9RvVrTdhcKk5JLSH1hcwrS9fr7pjFraCRWcm": [
+  {
+   "block": 5520000,
+   "at": "2020-12-27T20:17:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xe1fd3e5359b4ace025783b2b4084f9bad06b56f65d63d691cb055615661ba98d",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "F5hTNTi2hjP7u7PApZGtNPChJ1xfbQTUju6VCDpNEkLxHRJ": [
+  {
+   "block": 5568000,
+   "at": "2020-12-31T05:47:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x67d4f07d2645e8b1f6bdad89df6480126cc395e2c04a97eae5cad7813b82123f",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "HyfGd2kYHs8FSyY8RgzaVguJFuFDQkqFX1WJdc42nLi92nn": [
+  {
+   "block": 5568000,
+   "at": "2020-12-31T05:47:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x67d4f07d2645e8b1f6bdad89df6480126cc395e2c04a97eae5cad7813b82123f",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "FLKGSoDfmDuq9GS6gcssLFrLnUtTvnYexhvujBFutMGqzfV": [
+  {
+   "block": 5616000,
+   "at": "2021-01-03T15:18:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x5bbdc66d0c7822e4bb84be0eef5581b1f58358c26d46536aa6150fbfe8a9ab64",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "FypCVBt2MU61ZVL3N6mePXaUXrFX9nvGK6h5yqR89jc6JeW": [
+  {
+   "block": 5664000,
+   "at": "2021-01-07T01:10:06.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xdb61f7bfe59fe23245fb57b6e864a862864f152421966e83f43f67275574cfdc",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "JCh3X5jhJSZagbxRgXGErBaXEAxe85EV9feH3ck8P3hQVBD": [
+  {
+   "block": 5712000,
+   "at": "2021-01-10T10:56:36.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x3c14003d6f17c45ae7572ffcaf93d9c8f54bb2a141ac3597d1221f6cbcb91722",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "CxVmQoEyZKimVp3eMgtNHSwiFrEU3gwF1NGNPBo2gUNSr1g": [
+  {
+   "block": 5760000,
+   "at": "2021-01-13T20:38:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xaa3926585798a8cb3abb32eb6388d55ff4b4f61d5474ca003fe05d2a9c7c2a7c",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "F5TzLdntQpfz5RXcqCqJM4NKrjS7jVnAcNRKhu5FpLLWm2i": [
+  {
+   "block": 5760000,
+   "at": "2021-01-13T20:38:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xaa3926585798a8cb3abb32eb6388d55ff4b4f61d5474ca003fe05d2a9c7c2a7c",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "J7XbTDFU4SRUaW6t6mYiK4tzDXtguhwa5ZK13EVCE5F2qak": [
+  {
+   "block": 5808000,
+   "at": "2021-01-17T06:29:18.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x0246e7a44355e43b7ce175cd9aded81701ad27966cf0d34b98f6c57c28f2bdb4",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "FUQNJFt3aHEyPR4rxDc6WsC9jseUY1y2RiBgRtMCDEYjyRB": [
+  {
+   "block": 5856000,
+   "at": "2021-01-20T16:22:18.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x08a5fac179f140e25c4043cb0a3859872b6f4853ce3c1c8f45efb5587af7cdcd",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "H72hUh3ayW4w3i4ixX4ga8qfBSLzXtkBGqZ3iSoG8a5BaY6": [
+  {
+   "block": 5856000,
+   "at": "2021-01-20T16:22:18.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x08a5fac179f140e25c4043cb0a3859872b6f4853ce3c1c8f45efb5587af7cdcd",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "D8hf8DjZ2eb8X6cyNAYx14fRa7hVUqB52ejx5YNc2ed81gC": [
+  {
+   "block": 5904000,
+   "at": "2021-01-24T01:57:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x37e6285fee4989ee771e757fb91b35c50abec4027d22a8cc7acd723b6e839790",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "FM2dJMRnBkbJDbdtqhRpLfgRbwJBkiw6iKT8u6UJ7pojypt": [
+  {
+   "block": 5904000,
+   "at": "2021-01-24T01:57:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x37e6285fee4989ee771e757fb91b35c50abec4027d22a8cc7acd723b6e839790",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "Fo6D1N9EjneyZYYPGxiW1WNKsj1S9Gx1nxcrMCkKGQ1bwDM": [
+  {
+   "block": 5952000,
+   "at": "2021-01-27T11:50:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x589e1d59c85f86cb103cbf2e75e72355129761450bde4303bf5d3c9216af5cbd",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "HZWcWK1Px51bWgu1BD5d9M6A1djczFsdRWVwhVpRrU6VUJH": [
+  {
+   "block": 5952000,
+   "at": "2021-01-27T11:50:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x589e1d59c85f86cb103cbf2e75e72355129761450bde4303bf5d3c9216af5cbd",
+   "eventIndex": 3,
+   "extrinsicIndex": null
+  }
+ ],
+ "DEBVjNhPic2eVBw2y42xJpTJfCSvDXXA6ibs7MzpXp2s2hj": [
+  {
+   "block": 6000000,
+   "at": "2021-01-30T21:34:18.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x4e532f7e91eac1ac3d26f10cff93c581abc3582a32b98263a257f06d13408d0a",
+   "eventIndex": 4,
+   "extrinsicIndex": null
+  }
+ ],
+ "DzdH2mPf8VuaBJXSS7D9FZ8yBNJ7McWwxRG7uHe1BghKNW8": [
+  {
+   "block": 6000000,
+   "at": "2021-01-30T21:34:18.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x4e532f7e91eac1ac3d26f10cff93c581abc3582a32b98263a257f06d13408d0a",
+   "eventIndex": 4,
+   "extrinsicIndex": null
+  }
+ ],
+ "FPhTtxHSTKZM4fTndfgBSSXyTpdMkpEnqojAvGTS1c8hv9S": [
+  {
+   "block": 6000000,
+   "at": "2021-01-30T21:34:18.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x4e532f7e91eac1ac3d26f10cff93c581abc3582a32b98263a257f06d13408d0a",
+   "eventIndex": 4,
+   "extrinsicIndex": null
+  }
+ ],
+ "D87YYjk4agajQXHr1VyiW1qpzfm5QV4L8bk7XduhimVVS7H": [
+  {
+   "block": 6048000,
+   "at": "2021-02-03T07:18:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc5fb5674c60548e193044cb79068e012853a662713a163efb81da8ce06df0809",
+   "eventIndex": 4,
+   "extrinsicIndex": null
+  }
+ ],
+ "DMwNfM1mwrraAoSG3LSnZcwGzuUcKipqYmRsFeCuvTvrdgL": [
+  {
+   "block": 6048000,
+   "at": "2021-02-03T07:18:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc5fb5674c60548e193044cb79068e012853a662713a163efb81da8ce06df0809",
+   "eventIndex": 4,
+   "extrinsicIndex": null
+  }
+ ],
+ "EtADjuauj4ETanscktz4jpejZdkCMVPnRxKos6AwgpzLdHM": [
+  {
+   "block": 6048000,
+   "at": "2021-02-03T07:18:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc5fb5674c60548e193044cb79068e012853a662713a163efb81da8ce06df0809",
+   "eventIndex": 4,
+   "extrinsicIndex": null
+  }
+ ],
+ "F7koRAegHptYy3yB5T5P1ozBUKCx7kWXSx9TUBoyPw2PY4A": [
+  {
+   "block": 6096000,
+   "at": "2021-02-06T17:08:24.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xd651397e5fd69119c94a8163dd8de83d11a71121d44fdbd8e144d901d77ec1e6",
+   "eventIndex": 5,
+   "extrinsicIndex": null
+  }
+ ],
+ "GsgSP79vBqKu4xvGZaNQRqVFmDBxsf6ztAw1t1R9KqNWjsC": [
+  {
+   "block": 6096000,
+   "at": "2021-02-06T17:08:24.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xd651397e5fd69119c94a8163dd8de83d11a71121d44fdbd8e144d901d77ec1e6",
+   "eventIndex": 5,
+   "extrinsicIndex": null
+  }
+ ],
+ "Gy4LfGahVbR4eM8Sj2aCC4hHFk4fbUWGZCWQV5pjSGwJRZb": [
+  {
+   "block": 6096000,
+   "at": "2021-02-06T17:08:24.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xd651397e5fd69119c94a8163dd8de83d11a71121d44fdbd8e144d901d77ec1e6",
+   "eventIndex": 5,
+   "extrinsicIndex": null
+  }
+ ],
+ "JFGuwWzqiyJZ3MPM8NRy7kK75MdxwSkh7GNZcsVd6BpZq2h": [
+  {
+   "block": 6096000,
+   "at": "2021-02-06T17:08:24.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xd651397e5fd69119c94a8163dd8de83d11a71121d44fdbd8e144d901d77ec1e6",
+   "eventIndex": 5,
+   "extrinsicIndex": null
+  }
+ ],
+ "GWrL9KsayVkniG2GmkYoTRDaFHhpTTSf6fL25e623bHVkRt": [
+  {
+   "block": 6144000,
+   "at": "2021-02-10T04:00:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x2f496ae74cb23549b4113cc9d52aeefef29654ca8c7e0317d5969c25677286bc",
+   "eventIndex": 5,
+   "extrinsicIndex": null
+  }
+ ],
+ "GnuSjJqE7VWMUGYsEEqsMioXwzNXfhu7FPMvdfKCiVazJwD": [
+  {
+   "block": 6144000,
+   "at": "2021-02-10T04:00:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x2f496ae74cb23549b4113cc9d52aeefef29654ca8c7e0317d5969c25677286bc",
+   "eventIndex": 5,
+   "extrinsicIndex": null
+  }
+ ],
+ "HTbdbMAMsFkUVeoMQ6pbH341DgQ1a4MpdCcaBu5N6uShJBq": [
+  {
+   "block": 6144000,
+   "at": "2021-02-10T04:00:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x2f496ae74cb23549b4113cc9d52aeefef29654ca8c7e0317d5969c25677286bc",
+   "eventIndex": 5,
+   "extrinsicIndex": null
+  }
+ ],
+ "Hjjn1CmyGWKCswCmVZJFTFMJkruTtgeycEmvR4rWJYU7izQ": [
+  {
+   "block": 6144000,
+   "at": "2021-02-10T04:00:54.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x2f496ae74cb23549b4113cc9d52aeefef29654ca8c7e0317d5969c25677286bc",
+   "eventIndex": 5,
+   "extrinsicIndex": null
+  }
+ ],
+ "CiFzvmP1wyXB8nUHh6rA1j7tFQFBx2akg57TwdTGjRAXicm": [
+  {
+   "block": 6192000,
+   "at": "2021-02-13T13:26:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x460f01f529d9af4388c8939341dd23245058b3c25ab770471aba7b0a7446312d",
+   "eventIndex": 12,
+   "extrinsicIndex": null
+  }
+ ],
+ "DfmNCWtsVSG9D8KWazZ84VdkSVgxot6989W1qL7bHEAP7SF": [
+  {
+   "block": 6192000,
+   "at": "2021-02-13T13:26:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x460f01f529d9af4388c8939341dd23245058b3c25ab770471aba7b0a7446312d",
+   "eventIndex": 12,
+   "extrinsicIndex": null
+  }
+ ],
+ "EfcXWwDMt9UoYhj6KRfEA4NLccsZK2eQ2AFpGw4EGatNwcj": [
+  {
+   "block": 6192000,
+   "at": "2021-02-13T13:26:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x460f01f529d9af4388c8939341dd23245058b3c25ab770471aba7b0a7446312d",
+   "eventIndex": 12,
+   "extrinsicIndex": null
+  }
+ ],
+ "GFgA4KV6Mm2TsHwEYtXfXZCf6QzebuN7c69UJGcRF2vCDTD": [
+  {
+   "block": 6192000,
+   "at": "2021-02-13T13:26:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x460f01f529d9af4388c8939341dd23245058b3c25ab770471aba7b0a7446312d",
+   "eventIndex": 12,
+   "extrinsicIndex": null
+  }
+ ],
+ "GHTohCLUcLyB8w4xMr4TyDkvUzDnim6fadWfJ7edPke971d": [
+  {
+   "block": 6192000,
+   "at": "2021-02-13T13:26:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x460f01f529d9af4388c8939341dd23245058b3c25ab770471aba7b0a7446312d",
+   "eventIndex": 12,
+   "extrinsicIndex": null
+  }
+ ],
+ "GnS28esKtSQwudxLKFhQDaPzF5S6JfuqGnkX7CFsz1HtTV6": [
+  {
+   "block": 6192000,
+   "at": "2021-02-13T13:26:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x460f01f529d9af4388c8939341dd23245058b3c25ab770471aba7b0a7446312d",
+   "eventIndex": 12,
+   "extrinsicIndex": null
+  }
+ ],
+ "D5QSdd589pFWeJm9bz1j3RTyy14ejKpnUKyEa4GBW9kYkVC": [
+  {
+   "block": 6240000,
+   "at": "2021-02-16T22:35:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xee34b567d49c8280bc51878483b5e7aaec3cd6731eafdf450ebb8f4009f4ab61",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "Dtskg3rQsxSpxxBG4pJYjTujm9fo48Q7qnEYtBfJ6UDqtSS": [
+  {
+   "block": 6240000,
+   "at": "2021-02-16T22:35:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xee34b567d49c8280bc51878483b5e7aaec3cd6731eafdf450ebb8f4009f4ab61",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "DwmWULE1g84ZMYyM4du8SmcQCkuz7VL7C6GmaWKoRXSG6vJ": [
+  {
+   "block": 6240000,
+   "at": "2021-02-16T22:35:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xee34b567d49c8280bc51878483b5e7aaec3cd6731eafdf450ebb8f4009f4ab61",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "HBxLBRWRzKLBa2xKC5FJSHHu5BsPHgojANQdFYvb9D1aTPG": [
+  {
+   "block": 6240000,
+   "at": "2021-02-16T22:35:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xee34b567d49c8280bc51878483b5e7aaec3cd6731eafdf450ebb8f4009f4ab61",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "Hpaecetm5cBAJYDVqN9VeFUgVNQh3AAJAqUKAFW8PZGRst6": [
+  {
+   "block": 6240000,
+   "at": "2021-02-16T22:35:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xee34b567d49c8280bc51878483b5e7aaec3cd6731eafdf450ebb8f4009f4ab61",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "J9c2fcmRhhNaJAxA8yLMkxap7PEWuYc1UaaTqxunfKscjG3": [
+  {
+   "block": 6240000,
+   "at": "2021-02-16T22:35:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xee34b567d49c8280bc51878483b5e7aaec3cd6731eafdf450ebb8f4009f4ab61",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "EYJpZcRsAFcoL21xh6Hvwwb1tapkxKFtSBgLwUnMS7uf54m": [
+  {
+   "block": 6288000,
+   "at": "2021-02-20T07:49:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x486db49a551284d7f180b936e168f48b6618480497510283fa5432e44504659c",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "FfGRFU9AASmpWsdbcCj3d1DMpktHxzZvWWaaC2Y7YoVgkFc": [
+  {
+   "block": 6288000,
+   "at": "2021-02-20T07:49:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x486db49a551284d7f180b936e168f48b6618480497510283fa5432e44504659c",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "Fr6PbzHWKrTvmFJmiYy7MD1iaUpTKHN91VS5iQZZgo7BWCw": [
+  {
+   "block": 6288000,
+   "at": "2021-02-20T07:49:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x486db49a551284d7f180b936e168f48b6618480497510283fa5432e44504659c",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "GRLkXUQUNqQMxKnNH1cM5TvWmu2H3yxGx9ohvJXSxRHUyJq": [
+  {
+   "block": 6288000,
+   "at": "2021-02-20T07:49:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x486db49a551284d7f180b936e168f48b6618480497510283fa5432e44504659c",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "H2ZXJi5QAVB29d48oWgM1oBAmg2ngiofft4yEeyq58pViwt": [
+  {
+   "block": 6288000,
+   "at": "2021-02-20T07:49:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x486db49a551284d7f180b936e168f48b6618480497510283fa5432e44504659c",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "HyXNSykBLZFMK8eAdys5L97ncetUhnStnLKMpuSp7kM9bCU": [
+  {
+   "block": 6288000,
+   "at": "2021-02-20T07:49:00.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x486db49a551284d7f180b936e168f48b6618480497510283fa5432e44504659c",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "DJTpC2pbDJeoJ2CTHSQBurbkbd9ZgkD2WYNDtCmJhem3swh": [
+  {
+   "block": 6336000,
+   "at": "2021-02-23T17:17:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc51a30faa782e33046a2e89d32704ab96ab9335dc9d8f1823c304a978e73d641",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "DzUa9PynyTKBEJ9Yjk27o44aav9XaJG8p57YHKVNaorxbZu": [
+  {
+   "block": 6336000,
+   "at": "2021-02-23T17:17:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc51a30faa782e33046a2e89d32704ab96ab9335dc9d8f1823c304a978e73d641",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "E2U89NfSnVCmY3hBQHEdJ9KV6shd6B8h4EWkNLcSJCPRAk8": [
+  {
+   "block": 6336000,
+   "at": "2021-02-23T17:17:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc51a30faa782e33046a2e89d32704ab96ab9335dc9d8f1823c304a978e73d641",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "FUzksiAhxzSvvPqiYvUEwK32rFf6Fmyug9GZEdbMaoLmwh5": [
+  {
+   "block": 6336000,
+   "at": "2021-02-23T17:17:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc51a30faa782e33046a2e89d32704ab96ab9335dc9d8f1823c304a978e73d641",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "FteeR6d11cvmoRUmvoBeYYHNpMd5onPnpGy5PUcR6Vo7dJX": [
+  {
+   "block": 6336000,
+   "at": "2021-02-23T17:17:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc51a30faa782e33046a2e89d32704ab96ab9335dc9d8f1823c304a978e73d641",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "GbiPhuH4m4BCYiiLpqo2S2TyFxvgpfdSKWMdp9ZrbKdtXeM": [
+  {
+   "block": 6336000,
+   "at": "2021-02-23T17:17:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc51a30faa782e33046a2e89d32704ab96ab9335dc9d8f1823c304a978e73d641",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "DFpWz9jGga5ZKcRghQGchhMhSHURUcUc2TaT7dMB4pQhkeB": [
+  {
+   "block": 6384000,
+   "at": "2021-02-27T02:27:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfdc4aded0c89985fe606fd5c3a7befb7bde141a53602b5499a038f1fbe9735e6",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "E3WSzAdgZtu3o8NjTJdwweJjpmSGwcf42pZAFDR7CsNTrrr": [
+  {
+   "block": 6384000,
+   "at": "2021-02-27T02:27:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfdc4aded0c89985fe606fd5c3a7befb7bde141a53602b5499a038f1fbe9735e6",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "EZr4HFapQeafbeXGwhDvTr4WhcCx8nEp8RLRnyYWZ4utabS": [
+  {
+   "block": 6384000,
+   "at": "2021-02-27T02:27:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfdc4aded0c89985fe606fd5c3a7befb7bde141a53602b5499a038f1fbe9735e6",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "Ez2PN6BKn31byeQTrTBqP6MAv4WF7eKF3J8UXXxaaAd1Kuv": [
+  {
+   "block": 6384000,
+   "at": "2021-02-27T02:27:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfdc4aded0c89985fe606fd5c3a7befb7bde141a53602b5499a038f1fbe9735e6",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "FAXMVgYUWh6s2SFaX9h33mrjXXeq8HTcNwFHEy9D1eimrLK": [
+  {
+   "block": 6384000,
+   "at": "2021-02-27T02:27:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfdc4aded0c89985fe606fd5c3a7befb7bde141a53602b5499a038f1fbe9735e6",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "Fomib3HNL24Cv6CbLJUf59yDF5shGFyDg8Wx7eGtmDdwrRF": [
+  {
+   "block": 6384000,
+   "at": "2021-02-27T02:27:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfdc4aded0c89985fe606fd5c3a7befb7bde141a53602b5499a038f1fbe9735e6",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "FyyDvxKBmKr81HwQWtbugiFRiu2P1JpSqBDid56AfFevuTV": [
+  {
+   "block": 6384000,
+   "at": "2021-02-27T02:27:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfdc4aded0c89985fe606fd5c3a7befb7bde141a53602b5499a038f1fbe9735e6",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "GLnjFi1U2jk6hDs7HCL1Y8XHsVLPHd2UAQh3AqRgpcUAUcn": [
+  {
+   "block": 6384000,
+   "at": "2021-02-27T02:27:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfdc4aded0c89985fe606fd5c3a7befb7bde141a53602b5499a038f1fbe9735e6",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "H4YEv9v4DzU6WJsF2pxSHGcVxZEZDS761XWYsnRKX7P3aMQ": [
+  {
+   "block": 6384000,
+   "at": "2021-02-27T02:27:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xfdc4aded0c89985fe606fd5c3a7befb7bde141a53602b5499a038f1fbe9735e6",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "D8iEArcApNbkH9BxEvc2AfLLWMD1sWS9F2XdRXyY9J6QDpi": [
+  {
+   "block": 6432000,
+   "at": "2021-03-02T11:44:48.004Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x9062856fc5b880e89d57cd9f93517779a3e4cea8f276031c66a7374b56f36e5d",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "DGE8ATd2NaitqX4jdvZNXFNMmY9Qui6swnfoheCiz7efWGG": [
+  {
+   "block": 6432000,
+   "at": "2021-03-02T11:44:48.004Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x9062856fc5b880e89d57cd9f93517779a3e4cea8f276031c66a7374b56f36e5d",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "DiMPtqB6HeYpYkjJJKNR6btJjmUNeG8yyhSg1N8UL3st5Um": [
+  {
+   "block": 6432000,
+   "at": "2021-03-02T11:44:48.004Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x9062856fc5b880e89d57cd9f93517779a3e4cea8f276031c66a7374b56f36e5d",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "EtJMBiUVsHm3bwfMhWksQ14mv1P69BHjp7ELYDWdqXynR6K": [
+  {
+   "block": 6432000,
+   "at": "2021-03-02T11:44:48.004Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x9062856fc5b880e89d57cd9f93517779a3e4cea8f276031c66a7374b56f36e5d",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "Ewy2kju7jdqBFbp95Nw1go31KyiMHS9rRVaevGkM62F1btd": [
+  {
+   "block": 6432000,
+   "at": "2021-03-02T11:44:48.004Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x9062856fc5b880e89d57cd9f93517779a3e4cea8f276031c66a7374b56f36e5d",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "GRvRXw8jB2H9EGojmmjM4vZCeofuu91W2Zpbtr2QC5f7iLb": [
+  {
+   "block": 6432000,
+   "at": "2021-03-02T11:44:48.004Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x9062856fc5b880e89d57cd9f93517779a3e4cea8f276031c66a7374b56f36e5d",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "H1eyZGi1DKxTGdtM8UQRA1RGEe6kGhvKC4onRpy97qKqiPE": [
+  {
+   "block": 6432000,
+   "at": "2021-03-02T11:44:48.004Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x9062856fc5b880e89d57cd9f93517779a3e4cea8f276031c66a7374b56f36e5d",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "H9MWitpKFrB45YLdkSNQ5nbpob2oufaG8og3PHrSew1TsJJ": [
+  {
+   "block": 6432000,
+   "at": "2021-03-02T11:44:48.004Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x9062856fc5b880e89d57cd9f93517779a3e4cea8f276031c66a7374b56f36e5d",
+   "eventIndex": 10,
+   "extrinsicIndex": null
+  }
+ ],
+ "DaViizibrmJZwyUchRMRebv5YMXadS4PbYBLuZhbfMTtxPm": [
+  {
+   "block": 6480000,
+   "at": "2021-03-05T20:54:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc3d070f890077b020849ef9796ac792f748648790a3b7163228f0dabaae0984d",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "Ef6D2jpq92FoX8wSKihodFCg8juMjFu9CBnMwwBQDbYi4XU": [
+  {
+   "block": 6480000,
+   "at": "2021-03-05T20:54:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc3d070f890077b020849ef9796ac792f748648790a3b7163228f0dabaae0984d",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "EfHwkqXCDup8Hi7DVWsPTDQoGiaW55HXgbQV3XzVSCEu1ii": [
+  {
+   "block": 6480000,
+   "at": "2021-03-05T20:54:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc3d070f890077b020849ef9796ac792f748648790a3b7163228f0dabaae0984d",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "FPrWyj8aDy3dofjmXZE5mx4o6Kf82MnEGGpjVEHjH7khReo": [
+  {
+   "block": 6480000,
+   "at": "2021-03-05T20:54:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc3d070f890077b020849ef9796ac792f748648790a3b7163228f0dabaae0984d",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "FSWpLozBJnXdVhE8t7LXYEpBybwse3S795WYFKiobhZWKVE": [
+  {
+   "block": 6480000,
+   "at": "2021-03-05T20:54:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc3d070f890077b020849ef9796ac792f748648790a3b7163228f0dabaae0984d",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "GAQ75C8zHzVjWJLDH5PqFbLxfyck89wLJkhCzMZTXBFV5L7": [
+  {
+   "block": 6480000,
+   "at": "2021-03-05T20:54:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc3d070f890077b020849ef9796ac792f748648790a3b7163228f0dabaae0984d",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "HhH7NMA7FEkj327ZktSzkthknuQU591tLr1vX8zuc4E4JkB": [
+  {
+   "block": 6480000,
+   "at": "2021-03-05T20:54:30.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xc3d070f890077b020849ef9796ac792f748648790a3b7163228f0dabaae0984d",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "DGbgv8dDqo8XyL8iYatuXaTAFetG8gK57faGgXDgXN3bBtB": [
+  {
+   "block": 6528000,
+   "at": "2021-03-09T06:09:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x40d0b86679e2fb4f5d702ddea4b2f3249d57c28ba0fc85304baaf22c945c43bd",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "E3FfH6nbxCwQ9bg3oHAmBFpS3qEtWLbQ4QV8XUqn6qQaaab": [
+  {
+   "block": 6528000,
+   "at": "2021-03-09T06:09:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x40d0b86679e2fb4f5d702ddea4b2f3249d57c28ba0fc85304baaf22c945c43bd",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "EXtySo37DkJUdQb5425KGzUCG8ecYL4nVkcNB5XZpDQPH73": [
+  {
+   "block": 6528000,
+   "at": "2021-03-09T06:09:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x40d0b86679e2fb4f5d702ddea4b2f3249d57c28ba0fc85304baaf22c945c43bd",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "F2Sg6L8dTASXBz4rn9Rv4xsfaCKPn21pDzAX9HSAR8krMzR": [
+  {
+   "block": 6528000,
+   "at": "2021-03-09T06:09:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x40d0b86679e2fb4f5d702ddea4b2f3249d57c28ba0fc85304baaf22c945c43bd",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "FfA5YrMeaPzBYB4rE4JBuauXua6BEAQoJPTd8dRCLCdRdhM": [
+  {
+   "block": 6528000,
+   "at": "2021-03-09T06:09:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x40d0b86679e2fb4f5d702ddea4b2f3249d57c28ba0fc85304baaf22c945c43bd",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "G1o9z4HVf2pW7bbyKKNRP9MnmGEN4n7Ada3yJRpNzaiPoKd": [
+  {
+   "block": 6528000,
+   "at": "2021-03-09T06:09:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x40d0b86679e2fb4f5d702ddea4b2f3249d57c28ba0fc85304baaf22c945c43bd",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "GJ2wraBjTtXH3m2TUxsVEc1bQdiuo6yiZUfczsws19uioX9": [
+  {
+   "block": 6528000,
+   "at": "2021-03-09T06:09:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x40d0b86679e2fb4f5d702ddea4b2f3249d57c28ba0fc85304baaf22c945c43bd",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "GczUwD9zRdzJnTCr9kyREURmVeYpZAg1wNWrZMjqqimHcds": [
+  {
+   "block": 6528000,
+   "at": "2021-03-09T06:09:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x40d0b86679e2fb4f5d702ddea4b2f3249d57c28ba0fc85304baaf22c945c43bd",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "GyynnvzZzcJt24FQ6DNNg77Mgbfe8ddLdUiQG6nssoBVpmE": [
+  {
+   "block": 6528000,
+   "at": "2021-03-09T06:09:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x40d0b86679e2fb4f5d702ddea4b2f3249d57c28ba0fc85304baaf22c945c43bd",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "Hn4y5xom4rBD49e2eMTpsEbqAJgE7uSR62VGLVv78ZqCuxT": [
+  {
+   "block": 6528000,
+   "at": "2021-03-09T06:09:12.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x40d0b86679e2fb4f5d702ddea4b2f3249d57c28ba0fc85304baaf22c945c43bd",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "EJMCExEPNyuq6EofbvwD2ErZKwuZCJVTFhiDcDwuW12c187": [
+  {
+   "block": 6576000,
+   "at": "2021-03-12T15:31:00.045Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x5202605f24faf251d357d35f1fb333d1dd92d6c6b6d110c93ec627fd27918245",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "EQ12pCgs4H3XHgDTc5n44xfXo6WNNkAg33b4aDFv3eUSgZd": [
+  {
+   "block": 6576000,
+   "at": "2021-03-12T15:31:00.045Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x5202605f24faf251d357d35f1fb333d1dd92d6c6b6d110c93ec627fd27918245",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "EwQeYkCGQtBHMgKvNZ7NZ9Dy9tqKJDqN3DknJm5XF8czbYB": [
+  {
+   "block": 6576000,
+   "at": "2021-03-12T15:31:00.045Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x5202605f24faf251d357d35f1fb333d1dd92d6c6b6d110c93ec627fd27918245",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "FrFGwHJKqLTyGDwqWfLgGYFDkjP12yAATQuh4oNpZMhpFzM": [
+  {
+   "block": 6576000,
+   "at": "2021-03-12T15:31:00.045Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x5202605f24faf251d357d35f1fb333d1dd92d6c6b6d110c93ec627fd27918245",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "G7oV7X7FzJJ2g8TetMvAaC4GvM1ZCzPCnfSk5KcnVy2PJEF": [
+  {
+   "block": 6576000,
+   "at": "2021-03-12T15:31:00.045Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x5202605f24faf251d357d35f1fb333d1dd92d6c6b6d110c93ec627fd27918245",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "GoUZE6g169BskxYVFV6prDUN4siKxa6Mr8VZD8B6TU9MEtX": [
+  {
+   "block": 6576000,
+   "at": "2021-03-12T15:31:00.045Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x5202605f24faf251d357d35f1fb333d1dd92d6c6b6d110c93ec627fd27918245",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "J3hg1qmm6VeU6WWcxGQnKaMnD8wYAxnFQwaysE7RhVXbNvs": [
+  {
+   "block": 6576000,
+   "at": "2021-03-12T15:31:00.045Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x5202605f24faf251d357d35f1fb333d1dd92d6c6b6d110c93ec627fd27918245",
+   "eventIndex": 11,
+   "extrinsicIndex": null
+  }
+ ],
+ "DUxSQ29BxeZWDXin4jZN7ogArgxJDohyeuKsqY83WqPhT4h": [
+  {
+   "block": 6624000,
+   "at": "2021-03-16T00:53:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x16729ae793741c8f7c67c08e5ac041ea3ca6f7ac50a4de17db8c3d54bff16ef0",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "ED74i7eA79DtKFu5WXbcLXLWT2E1XSDEdJSAEkU3ePN7LE4": [
+  {
+   "block": 6624000,
+   "at": "2021-03-16T00:53:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x16729ae793741c8f7c67c08e5ac041ea3ca6f7ac50a4de17db8c3d54bff16ef0",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "EfCqHrWEwRnRq2ekmTmWvKzYwKtcgD4uaJAm3T92wx3ekUx": [
+  {
+   "block": 6624000,
+   "at": "2021-03-16T00:53:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x16729ae793741c8f7c67c08e5ac041ea3ca6f7ac50a4de17db8c3d54bff16ef0",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "EntzFKky1rX9oYWzEiv4K4D997XGtCH9BHCmairrXhrW2gb": [
+  {
+   "block": 6624000,
+   "at": "2021-03-16T00:53:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x16729ae793741c8f7c67c08e5ac041ea3ca6f7ac50a4de17db8c3d54bff16ef0",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "FUNmzDNdzWtXK51EZmwbDJXQALhcYGCQUeo8E4rtcx9QBX7": [
+  {
+   "block": 6624000,
+   "at": "2021-03-16T00:53:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x16729ae793741c8f7c67c08e5ac041ea3ca6f7ac50a4de17db8c3d54bff16ef0",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "FWvhQBV91wrvaqWiqDZfq4QPYYPFS28UV8zNgeJYyUexxXm": [
+  {
+   "block": 6624000,
+   "at": "2021-03-16T00:53:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x16729ae793741c8f7c67c08e5ac041ea3ca6f7ac50a4de17db8c3d54bff16ef0",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "FcWMb9VtQutzQ5hxguyQrWKtN28zaXKuXLbL3D9oX6AJbiC": [
+  {
+   "block": 6624000,
+   "at": "2021-03-16T00:53:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x16729ae793741c8f7c67c08e5ac041ea3ca6f7ac50a4de17db8c3d54bff16ef0",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "JBfNxpntp7DaRM7pzg4XEm9TYX3gCaAVZvwgZW25ZzwXjy2": [
+  {
+   "block": 6624000,
+   "at": "2021-03-16T00:53:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x16729ae793741c8f7c67c08e5ac041ea3ca6f7ac50a4de17db8c3d54bff16ef0",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "JF1SD3o1qZFdLBWmKTRHcHgBsXZRGGJhkwLeStYNoHs7ep1": [
+  {
+   "block": 6624000,
+   "at": "2021-03-16T00:53:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x16729ae793741c8f7c67c08e5ac041ea3ca6f7ac50a4de17db8c3d54bff16ef0",
+   "eventIndex": 9,
+   "extrinsicIndex": null
+  }
+ ],
+ "EPhV6vifCet2sJPPCNGnUZdRhsQpfcsbxRvDkjsMPPCCvwR": [
+  {
+   "block": 6672000,
+   "at": "2021-03-19T10:11:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x87da14fcd4dd987c7943d3f9de69883da2e864bf1b9ded8cd379dee9529990e3",
+   "eventIndex": 7,
+   "extrinsicIndex": null
+  }
+ ],
+ "FiL3XNxVpx5Cgnh4WPpPWms5Ed9tGqA44YEtHVDyPacHVGt": [
+  {
+   "block": 6672000,
+   "at": "2021-03-19T10:11:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x87da14fcd4dd987c7943d3f9de69883da2e864bf1b9ded8cd379dee9529990e3",
+   "eventIndex": 7,
+   "extrinsicIndex": null
+  }
+ ],
+ "GkS2m7UK6RSUkFiCHYPRtp8GCKdPtrBwP1wj7448gWoiut8": [
+  {
+   "block": 6672000,
+   "at": "2021-03-19T10:11:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x87da14fcd4dd987c7943d3f9de69883da2e864bf1b9ded8cd379dee9529990e3",
+   "eventIndex": 7,
+   "extrinsicIndex": null
+  }
+ ],
+ "HJHs8fpzT916HTQgdGf6s69qp5zwNmZpTTnGXmm6qNqaQyW": [
+  {
+   "block": 6672000,
+   "at": "2021-03-19T10:11:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x87da14fcd4dd987c7943d3f9de69883da2e864bf1b9ded8cd379dee9529990e3",
+   "eventIndex": 7,
+   "extrinsicIndex": null
+  }
+ ],
+ "JEzQAbxmotcDNAXFFgcDcjgEF9gbuxaxer4bhGdKEfQqyRw": [
+  {
+   "block": 6672000,
+   "at": "2021-03-19T10:11:48.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x87da14fcd4dd987c7943d3f9de69883da2e864bf1b9ded8cd379dee9529990e3",
+   "eventIndex": 7,
+   "extrinsicIndex": null
+  }
+ ],
+ "EJ4FuvmVpU7Ri2GRMtQVhhfHsHzGLYngbKJzJ58RkmRrzJm": [
+  {
+   "block": 6720000,
+   "at": "2021-03-22T19:35:06.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x669a6726ac19cd9201b4d59bbcc996ed417bb2c55c5e4e0e5b6e47235a04004e",
+   "eventIndex": 0,
+   "extrinsicIndex": null
+  }
+ ],
+ "Gnh63rW5fy3FAbnZQPkajyrQXxQGkg56Waoe2Ede1RjRjrJ": [
+  {
+   "block": 7862400,
+   "at": "2021-06-11T03:19:06.002Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x9ef15b97b1c0475a486afb4c0a3ca4823296fa463dd82462fc42bd393d55943e",
+   "eventIndex": 2,
+   "extrinsicIndex": null
+  }
+ ],
+ "CpLVRWcUd7PxDPSmtXwQC3628dwEYiMd3GbqZTnqvphMN3B": [
+  {
+   "block": 8064000,
+   "at": "2021-06-25T04:46:00.005Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x3b4665d6ad7033ab569a511e82018bc2806279d2fb5fa2b90b755e61b07a89a5",
+   "eventIndex": 1,
+   "extrinsicIndex": null
+  }
+ ],
+ "FtG8FbxJXfDj6fcGp3eTL9tKJzkfqT9k8PREKXDgKmbnSDR": [
+  {
+   "block": 8164800,
+   "at": "2021-07-02T06:04:30.014Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x05765eaa26108a78f7e11cebfbeba5dff0becb5874e92020af6f56fe9d23386e",
+   "eventIndex": 0,
+   "extrinsicIndex": null
+  }
+ ],
+ "Ft2cSCw4V47d2S7V9nN2S6V5ByGmAnkfbkFbWUVuHVuaMvW": [
+  {
+   "block": 8971200,
+   "at": "2021-08-28T01:23:24.007Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x114460556e97c0244113fe881fb84b38e92f1b4f7ec6ec9668c5bef1beb6b0cf",
+   "eventIndex": 0,
+   "extrinsicIndex": null
+  }
+ ],
+ "FUfBKr2pDxKrxmExGp4hjU6St4BDgffzKcyAqv6pruGnez1": [
+  {
+   "block": 9766167,
+   "at": "2021-10-22T12:09:42.010Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0x0e415f867f2c5817d2fc9f15eeb7609b485af6e4966f34d52fafbf0ed15dd78d",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "EDQWMYr6a9aLjTbsMtKFAcoUsVA6qvm66RJsyJsNgbpxCFx": [
+  {
+   "block": 9766216,
+   "at": "2021-10-22T12:14:48.009Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0x71f9ee9c72fa8d5d2e62f46211853ae35fdd87d178dffd51b6fb2b5d81fc670a",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HkRdC1w5XDvQQadAS2nL58mPRBCLyUCZAAiaV7DUWJgj7P8": [
+  {
+   "block": 9979200,
+   "at": "2021-11-06T15:53:42.034Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xe35999d70d26d339a7bbaa4f173705ccc3632131d7925600fc0ed34793bcb6a0",
+   "eventIndex": 5,
+   "extrinsicIndex": null
+  }
+ ],
+ "FXRK8xzufVJ45bCXuCCRr6FuS1dCfx9VjiuwqZDSqzEWgLm": [
+  {
+   "block": 11188800,
+   "at": "2022-01-30T12:34:18.013Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xaa650b87fd1bb146492402042f200749f9cb52af2bd3d58b4aab06db230f4848",
+   "eventIndex": 1,
+   "extrinsicIndex": null
+  }
+ ],
+ "EJgdRddcYSd6XWnwr8oZkkzxJJX8SLwig38d5yxZSRgJGQZ": [
+  {
+   "block": 11793600,
+   "at": "2022-03-13T18:02:06.010Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x5c6569fbdc8d7ffb7189e36dbc74542be558d1190d5bd7342839f01456fdea62",
+   "eventIndex": 7,
+   "extrinsicIndex": null
+  }
+ ],
+ "HHCd33jjDBJJDZic7rbQZMuMaoe5ddYaRkaLf7tDURHpE56": [
+  {
+   "block": 11995200,
+   "at": "2022-03-27T19:30:36.003Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x94acba6ff9546436951a45b59ec2d11446b66047d05bc96bd5fc2b3809fb2d09",
+   "eventIndex": 4,
+   "extrinsicIndex": null
+  }
+ ],
+ "Gt8ferkwFEX9jLbxpuhLYqKdNzP9KtjZcGYVN2mMbuCwhAP": [
+  {
+   "block": 12096000,
+   "at": "2022-04-03T19:53:48.022Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x75ad80a3be9d95055b10d363cfd7ff9f40bf1686f91679d408106f3add43e67f",
+   "eventIndex": 8,
+   "extrinsicIndex": null
+  }
+ ],
+ "D5WYdgC7f4W6jGCkQaQ3Lfe5P5F7JvfhYBAX9G6CBToMYe4": [
+  {
+   "block": 12398400,
+   "at": "2022-04-24T21:00:24.017Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x6cdbb4e3fff9b650c66ee410d67bbeb3641e3eae7a8db23d15864ad660775501",
+   "eventIndex": 21,
+   "extrinsicIndex": null
+  }
+ ],
+ "HF717anMCvHUq93dqgQFMzUfbyiB64cKuXnakKAda9wWcac": [
+  {
+   "block": 12567585,
+   "at": "2022-05-06T15:40:00.015Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0x0a152c360b462196d0e98c804922b324aedb51e390657fa1b85adc17ad6eec7e",
+   "eventIndex": null,
+   "extrinsicIndex": 5
+  }
+ ],
+ "E7b4mfFEhpnbw7iKdhvnBw7fXoQ1QFQE4TtTRhseWMU1H2E": [
+  {
+   "block": 12567608,
+   "at": "2022-05-06T15:42:18.006Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0x6b1d775569b91deadbe447aa1ccb6613d88e84d6c218db77579fb8abc6f0a8b1",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "J1Mf8RWcRWpuCRBAQVq6yRgb9exuHdKJdfV2NymtbXdkTF4": [
+  {
+   "block": 12567674,
+   "at": "2022-05-06T15:48:54.022Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0x74a43f3fcfcfdea833db337126c64573726ac63e2c1181ea6ad7172ab4204779",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "EtommijqrHDFWFvBxP515oUbkXx9vK2qohzrmwpCXbU7Yx2": [
+  {
+   "block": 12567703,
+   "at": "2022-05-06T15:51:48.007Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0xb6de856ed7e8d092d7c355ec57885b6c8750f7e61dab090c256cb6b045814c10",
+   "eventIndex": null,
+   "extrinsicIndex": 7
+  }
+ ],
+ "GxzBsXcxZXXaKcLXj4CWGDdoCaXRVmcRkyiUAHFc1AfTMEV": [
+  {
+   "block": 12567719,
+   "at": "2022-05-06T15:53:24.014Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0xa037f0170b710708dde69b591f4ecf1e94249e4d0affc9e4621a0a7f03076ef4",
+   "eventIndex": null,
+   "extrinsicIndex": 5
+  }
+ ],
+ "EGUE7VyrVLVSoaG43XVrEf3eKcgzJC8p3mFRtPUTMNLhdYs": [
+  {
+   "block": 12567742,
+   "at": "2022-05-06T15:55:42.009Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0x25f13a991594a0e130b0fe67e0d15cae36877645ef4901b3b12a7225a8764295",
+   "eventIndex": null,
+   "extrinsicIndex": 7
+  }
+ ],
+ "H1heyw8DdkexFHAJ85GhuJr5om72Kx2DdK6sHsmb2f9ebUJ": [
+  {
+   "block": 12663590,
+   "at": "2022-05-13T08:14:54.043Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0x29c62e6b567b23fecaceec46a2a7d4809c194c06579fe2e002ecf160f2744f5d",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "DzN3bMAAKKam6DBr9co4r1TBSj5X6Looh3JvNmfegiVrUgy": [
+  {
+   "block": 12720164,
+   "at": "2022-05-17T06:54:18.025Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0x457c4f7b9c929bf0c541c98d654782b7ede5be1a20ceda68dc0f3350b559ce24",
+   "eventIndex": null,
+   "extrinsicIndex": 7
+  }
+ ],
+ "G6wtWujSHgT24UxXhDHVaVbnY5fBkUJLsjykyWBvtNs2aGQ": [
+  {
+   "block": 13204800,
+   "at": "2022-06-20T00:25:18.010Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xe1f58309aa85651b2ea05a22983387a5ff30df63840605168f0203b587dbc521",
+   "eventIndex": 47,
+   "extrinsicIndex": null
+  }
+ ],
+ "EdE26hU1nVmmVoteHWGKX8BuayykEg84iz7x3MCmzfocn2u": [
+  {
+   "block": 13611367,
+   "at": "2022-07-18T06:44:48.026Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0x4466f5d0fe4f1127d065eb8ebdc7a6c5546bfd1331ca29f705d50317eafdc63b",
+   "eventIndex": null,
+   "extrinsicIndex": 5
+  }
+ ],
+ "Dx2p54FSAxrqvFVN4ptvjV9LoUHkKQirM8SbLjD9PVnAonv": [
+  {
+   "block": 13708800,
+   "at": "2022-07-25T01:21:36.015Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x506fc08e37915ca4d0bd126c1baf81d82380104892925038cff73d24f49f532f",
+   "eventIndex": 7,
+   "extrinsicIndex": null
+  }
+ ],
+ "FX6PCBQr4gtejvdR5dCdstrxmS3oFrzjZHtAKXSBumEse96": [
+  {
+   "block": 15523200,
+   "at": "2022-11-28T09:14:36.073Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0x5776ddd202dfc5a4f56196e05a40631a59eb93b96c3d77a87beb2a04b4cbcf4b",
+   "eventIndex": 14,
+   "extrinsicIndex": null
+  }
+ ],
+ "GhQ3gB8oaLZfjSd6gyeYZgymnJ2LEmvaUrSELBbva9342Y6": [
+  {
+   "block": 17942400,
+   "at": "2023-05-16T20:45:42.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xf6918cfd478bda7cad2e6cf5faa95010017acd607b26e3572eaf252f831e1e94",
+   "eventIndex": 5,
+   "extrinsicIndex": null
+  }
+ ],
+ "EkahQVDKRCe97ZT9TgS1YyfTzLgPah5PHa8NsfGFLsPKpjo": [
+  {
+   "block": 18244800,
+   "at": "2023-06-06T22:58:36.000Z",
+   "era": "v1",
+   "event": "society.Inducted",
+   "chain": "relay",
+   "hash": "0xce4ed2f8b5dc6e552802f32028384f915d804333736d0209376f6043395c1b9a",
+   "eventIndex": 6,
+   "extrinsicIndex": null
+  }
+ ],
+ "DMrWWv31QiiDDESjGjyVcGhoCYMkPvrSTHHUDK5mR1riV2A": [
+  {
+   "block": 18365400,
+   "at": "2023-06-15T08:36:12.001Z",
+   "era": "v1",
+   "event": "society.judgeSuspendedCandidate",
+   "chain": "relay",
+   "hash": "0xa177b7f8b44f58f32fd1823bd8f11410377f0f051d018b39f1e8fadeb09c08be",
+   "eventIndex": null,
+   "extrinsicIndex": 5
+  }
+ ],
+ "EaT5CbFegZhArrNMy1Ssj4GLSGey2fVunAG3C6gYxRuRjuD": [
+  {
+   "block": 11350897,
+   "at": "2025-10-23T02:39:18.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x986658fff9697bc098d2c29e1202324b2e04cf1d0d45aa4e4146ae6667de2b41",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "ED4dwbJreN9ihF2rk2rKkWCbWDoiSsrCWuZfk6xPvjmBQJe": [
+  {
+   "block": 11521804,
+   "at": "2025-11-05T07:22:06.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x2490accff12b4eb295e74fed4ca5b25f3d9e903f4bf7bb6bfb12f42fff555b3a",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HTkCAVRrUgG4jtQ69FjJ7mP1SHDQVLmYRn8JJiBW2zxbFKq": [
+  {
+   "block": 11528795,
+   "at": "2025-11-05T20:23:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x4aea791f0ac0a40fb79241cb6ea4062710296dcef64e8d653ff9047a333b48e7",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "H7rZMmfspWc17S7LeFyiGrSGDnxscJwiCLH3FR5vYUxkVKe": [
+  {
+   "block": 11532071,
+   "at": "2025-11-06T02:29:54.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x619a02d0ae194adf567934515c36b4cbb52d9139fd0b585b8a83e9d085e32630",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HZELukVTvHWm4vsnPdHxs4H2dyqHtdoDUiassnRZDuPLzDY": [
+  {
+   "block": 11786154,
+   "at": "2025-11-25T19:36:18.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x4bfe66ce96bef4a47f8adba2f4d1cdc16054486da4bce6ee8f517f1d23452ea1",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "FA5bSNdU68n1kzc2LdMdz73VMpTAxJ7syxfVazBx475iFyx": [
+  {
+   "block": 11910974,
+   "at": "2025-12-05T13:58:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x431b0368856ac9722a6c807fdb0fa4e2e8b3ea7968efbf96fe770fa4297cbc2d",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "FhLxhEZySrzFxxzj9EJQGdnqZdwJyKryRhJGkPFJZWfPr15": [
+  {
+   "block": 12902711,
+   "at": "2026-01-30T15:45:12.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x4d6255c8fc64e2d9ac36f0250e0fc7002d7864802ff649e42028ba175572ad07",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "DB2u8jvw9NaixJn7p8qBsY2L7MNTrXsSSkUPYiZcCc7uCMY": [
+  {
+   "block": 13295565,
+   "at": "2026-02-14T15:16:24.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x2ee84791aeee56cdc936e6441be3a7f07720baa3365bb11c6e616f4e4e6f4ca9",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "EcyX9z12MyYcgPFsQ7aVQqX22zdv8FEm3YtMY1duwPDkoXh": [
+  {
+   "block": 13776234,
+   "at": "2026-02-28T00:16:12.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x830c7db9ad663359325468587000a30c7aa736fb21b0316cef2c218936a3388e",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "CxLw9DjXBGhAisgVKz1V3odiMAkodbV8N3REWKtC8XBku9s": [
+  {
+   "block": 15229709,
+   "at": "2026-04-05T09:09:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x66d1483e9d9cd8dd73cf5c2d3d8c4fbb5e823a48a49e88b0805f7dce2d9cfc11",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "Ds3C4TczVYPJrNbyLuDafDH9KaBQXMWYLPTF9UupZUQYyAb": [
+  {
+   "block": 15705967,
+   "at": "2026-04-17T08:51:48.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x933000c9be3d2fd94d593c82996142514aa1858ca1b4a44acde79a9cb5af49a0",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "FWucepeKeQJPvh8dQwnd3jSeXN5V4MQppysZ7YbGQg5HYvx": [
+  {
+   "block": 19612060,
+   "at": "2026-07-29T10:59:36.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "assethub",
+   "hash": "0x3060e089b3cba2dca1d98167568be373d7fb05f29006636e5188d235ba142622",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HEfDveY9YTa5y1NMkhX4LXsW47zWT1SWhBWu5VUrPbACeM5": [
+  {
+   "block": 21040678,
+   "at": "2023-12-18T11:19:36.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xa501b448da813255e44c67a66ff11d5d6e2496583045c6bae913f48d2e6b120c",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "HqVqYc7FPLF5mHoUPiCainQ4temisye3716n6J9na2CQkte": [
+  {
+   "block": 21041195,
+   "at": "2023-12-18T12:11:36.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x5b3c9fbbcbe274ae2e996c6cded2d613c6162778479588cfdaf14046f66b38ac",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "JFArxqV6rqPSwBok3zQDnj5jL6vwsZQDwYXXqb1cFygnYVt": [
+  {
+   "block": 21043752,
+   "at": "2023-12-18T16:27:42.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xf67c852086cf185ecd666b9f6a52d57cb29a287ca645ef2d087922ede09d73dd",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "FndsUrvZQuRU4SMtznhD6ae7LeNzFSWW7UD5cxqWpq3PVAW": [
+  {
+   "block": 21043844,
+   "at": "2023-12-18T16:36:54.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x07f3aeb1031f176e8856b34f3f5481a4f169835782a8e56ce44f06636ab54fe7",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "J6MyCyx1JQitBctvcaWCcATyvyAcjpG6vgwvTbBKJPLDqMz": [
+  {
+   "block": 21142606,
+   "at": "2023-12-25T13:31:24.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x1f89050885993a53e8dee21988ee4fa2d8670e58dde09b30dfd46b9c74f2495f",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "GAfnvGHvV1f4wP7HDKRtjh4kq2AaBtmxPbbBHuVDfkpM4cr": [
+  {
+   "block": 21142652,
+   "at": "2023-12-25T13:36:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xc0085a00c0c2ff2150180ef6c992b175e704428a9fc2e0c9fc740475ff1ebead",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "CzCsNGPuis2gvZ3iEqrVSLPcc2VrL9ZXd21Bo8bd4vbeTij": [
+  {
+   "block": 21142711,
+   "at": "2023-12-25T13:41:54.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xba9c2c440134c86722506540ee8a4af6afcdecaf9f95946454c9818db6cbd0a4",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "DGc1sgwjsXwS4C4mAhJyPgjAFioVVtqhGufMMnR4EZMQLF5": [
+  {
+   "block": 21142722,
+   "at": "2023-12-25T13:43:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xd3766ac4c154ce7413fa61c544ddee661a4a907ad726b530034afcc864f7c77b",
+   "eventIndex": null,
+   "extrinsicIndex": 6
+  }
+ ],
+ "H1wN6Fcv267XXmUCTj8SjwJt3uE3icJStxUDJ4LoAhXRYQa": [
+  {
+   "block": 21146806,
+   "at": "2023-12-25T20:32:06.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xf4dd5e89fb455841930170c60f3d18502df629e9d1434a5fb5ee06778b7e55ac",
+   "eventIndex": null,
+   "extrinsicIndex": 7
+  }
+ ],
+ "FMZL77KREHcCuJrPsmJwWueG4HuJAYRpAGVfdMrnJzYTyon": [
+  {
+   "block": 21254031,
+   "at": "2024-01-02T08:27:24.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x772d01838a1b8b8910cd64117ef31378d603b944eefff11e20250125be074ede",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "Hv532hkAMeyHXoaPmrjAP7hEDxeHkQAiFvRxeoNpgFayYqV": [
+  {
+   "block": 21268949,
+   "at": "2024-01-03T09:21:48.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x5ddb3cf2934411cff4a76dd67fef8d9868e2458b7fe942644dca0b0b4e7e4df4",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HCnEbZfkUbHgPSBgTAcAHC9rtfGKjLTjx2uBmscgW53JHJB": [
+  {
+   "block": 21268951,
+   "at": "2024-01-03T09:22:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xfe0e20a436007b8e331f8be6c22f498a05b526847f209ff4f28a4a4cac25c66c",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "G75yJUM2TveDikvysHHW5XhkP35gXqDAsgRLYQTh3gVDir9": [
+  {
+   "block": 21375949,
+   "at": "2024-01-10T20:11:06.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x4ee88dbf66ba3d045eba8ba6c8e774822c8fc063ea661001bfbdf0ec808274b2",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "EV86aWedZvgBZkQwSX9R87MYkVaA38zhDR8qcexFTV6Jna1": [
+  {
+   "block": 21394408,
+   "at": "2024-01-12T03:02:30.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xb60efbd0024d0f46f241e0e9cbcb917af884bd62a2d8f629dddbabb63f0fb393",
+   "eventIndex": null,
+   "extrinsicIndex": 5
+  }
+ ],
+ "GLTeUMSyWnkLVnbBC2Ct2sQbaJaLQ22rTdyExtuCSArSUPR": [
+  {
+   "block": 21394652,
+   "at": "2024-01-12T03:27:06.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x68fe5a9ff819c43808d28067070c1d9d77216c713fb89f01aba032b2d0f37e39",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "FF3hTCoxLSjqTuqtxwxQiBXErmr9ZcWL6Tn9WyRDsLXcn2a": [
+  {
+   "block": 21445399,
+   "at": "2024-01-15T16:07:06.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x6607aac7009fb60cce465afc1c747072c4af0b87ed97deed758b233bd59509d9",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "EtBywoogpDgxmkBPkZze3wRonaBGamFBKriVXpiLAdjVZgR": [
+  {
+   "block": 21651252,
+   "at": "2024-01-30T00:23:00.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xa7105a94deffb185a8634bdea33ec9c2f33bffef62ba186c609d55f25bdb45b4",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "FQ11qFsooitS49a5aWGJGy2q9kAo1ZG77wnaDFUm1NhSJbC": [
+  {
+   "block": 21744959,
+   "at": "2024-02-05T13:02:30.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x8185ac9efba8e12d10740c9d4a1195e13e749c6192c086c1ad0e81e9ac75a2ac",
+   "eventIndex": null,
+   "extrinsicIndex": 5
+  }
+ ],
+ "EVY8RYjuB4V87pDuM25PbD5ZusVfXDkELjF2ZCN1H2keMXx": [
+  {
+   "block": 21974699,
+   "at": "2024-02-21T13:34:48.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x61a4d81f3e15eab56ee179f2e322ff61e628f9ccf929c7d36ceed088fd26d904",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "HvQAnNh7h2FQmmbNf5kQF2SUrxqJFnYpMDzJ2Xf8tdmWan4": [
+  {
+   "block": 21981359,
+   "at": "2024-02-22T00:44:36.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x23811f0f4ad0a63e29eb24f4e1b59142cbb03e8706de396ceae5d8bed5115571",
+   "eventIndex": null,
+   "extrinsicIndex": 5
+  }
+ ],
+ "H6ZZ6MZjGAktsHME8W2NSPA5onzjFi8MMWG4i4iwAkkVprY": [
+  {
+   "block": 22079716,
+   "at": "2024-02-28T21:16:54.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x833c9ad74bf2abfefb308618a8417c36cf78e7310f27175f48e6be5b2af64118",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "EPyHYoCAw7DfJxa7azZ6Y11yKxoy9cvfCCUji5uNFu5oNdq": [
+  {
+   "block": 22177335,
+   "at": "2024-03-06T16:20:18.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xc87a8f6cdbc2bc6319d80c1c5dba387b0291202ec7f64e299b53d3d9180c2a25",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "F5SeE4vFsJkdtjFtaMSHREJ2HFdzLzx6NbC2gdUipxjSYNr": [
+  {
+   "block": 22377609,
+   "at": "2024-03-20T15:21:30.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xfc3b75c5aa8b916e9fbc98b68765892d0be515afe72c16934cb0e2cfba2de860",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HEqo31Q969uBdaux5b9145rkHaXtu8rQN2CThfsmTVKiaGn": [
+  {
+   "block": 22444938,
+   "at": "2024-03-25T08:07:42.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xf4a1f57d1bb36976507c40a76e1644f56b58b8692a1296e2d5862771081e8916",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "Foi9rJ1HNZnrPcbFmnXPdJ64PoitW3toPcUSF9YZFimbgj6": [
+  {
+   "block": 22453029,
+   "at": "2024-03-25T21:38:12.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x57d58e4c16184a7c4e9283f29feb3f1c1160723bc863c267323bb76ac7d0d0f2",
+   "eventIndex": null,
+   "extrinsicIndex": 4
+  }
+ ],
+ "FUXzKsXRmsbroNCo3Wmupy5icJnXuLekW3WBWg1eeZLjdbf": [
+  {
+   "block": 22579184,
+   "at": "2024-04-03T16:31:12.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xa6ae7455cd78af0b2f481b1dd0ad8acd1a245ac26fa1ab347114ffffc7344cb9",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "DVBecvwVJE6JABrujPNYuN4sAFgnas8qYQjJPsDF8fZAydf": [
+  {
+   "block": 22767156,
+   "at": "2024-04-16T18:42:18.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x3eb27084b3104301025a897a9fc5f0e7c457bf71d17164a9b520a5b589483645",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "EiUqetA9xRZkoxf7YsS3y4JtFgwL4t9AThCTiMsWyj5Pr5f": [
+  {
+   "block": 22776028,
+   "at": "2024-04-17T09:31:42.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xc4cfc97bc08172206c3ceb1e1b16b5f9545fab354853f9da4c5528a19463384c",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HCXue3xsDM4kZRnqHoc7s7uHTsJaJtKV8yP6kf9gWsMUubN": [
+  {
+   "block": 22779220,
+   "at": "2024-04-17T14:52:54.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x303ce8db74e71b6f1508405978ae6eb7af5ba9caa2dbf69e3a8f7da70db275c5",
+   "eventIndex": null,
+   "extrinsicIndex": 7
+  }
+ ],
+ "EtPnMu3ybFguKf2VFq2XoCB2pASrLunufAPWPPN4ELHrimZ": [
+  {
+   "block": 22875191,
+   "at": "2024-04-24T07:12:00.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x8e58318c01d60913e5e96faa700263436ef619e15eb36a6555c1194376f1d6a5",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HJ3wzhD2C9eQ8qnmPqvLSuckHfqZKHvKidZ8R63SRm61cPX": [
+  {
+   "block": 23191951,
+   "at": "2024-05-16T09:34:18.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xc82f26a87b750f5c4a92d1b46e9bb8902636d663ee7bbf6b6f150f24d44f90bd",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "Gh628kvEEcFCntyCRvoBnNBvE3kMomp7P4mGetNzzsLGXjh": [
+  {
+   "block": 23284820,
+   "at": "2024-05-22T20:53:24.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xed7c1a573fad488fff579d3da01808875a47a1079009388baa61c4046cec15cf",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "FLJqn9Z3eZ12TWsZjAJhwqQVA9SJaJYqfEyDJ9gMuJVDvZf": [
+  {
+   "block": 23284827,
+   "at": "2024-05-22T20:54:06.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x6bf9e8b76e9f017860b4d55c9fc53c26bffde2deea3a3ac8f803de625c64e3ad",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "FAkQQ4yAvYy5bK7yZr2y66F8kKvGSqtW6qs521zsbVSMgc7": [
+  {
+   "block": 23284886,
+   "at": "2024-05-22T21:00:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x9c7b0a8904176712cc80856a8b5a6ed1dcb8163bdb4ea078f21af8ba6f29f64a",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HhuM6q76sPpgDrgYkee1x7CY1eE3oD1XddFprbpCXZufwvc": [
+  {
+   "block": 23369163,
+   "at": "2024-05-28T18:33:30.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x9ed1fc965d339527b4e2d378875535602ad1af50389748fe364a54a67eeb14ef",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "ECsRri9ffEn127sYj7gzpLF4jsjkXQJakgEBhZjomGb3T5w": [
+  {
+   "block": 23390756,
+   "at": "2024-05-30T06:44:24.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x0ef1fe7d7ed62946c52a5dd8c7e8093980e90e57767a9bca80e97205c31139b2",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "GNf8MJjS1wky7xv2AT5oy5Yke8pNZbqsiCkLLKDsCNce5j7": [
+  {
+   "block": 23470286,
+   "at": "2024-06-04T19:52:12.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x61fabc46beaad5b6ed2824e24f6a26c0991e92333ffcaaa8892e7bc0549184a2",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "EMEJWcTtAaAPr63KxqCU1JScsK9J6UBvKsQA6JxBDRsK2vN": [
+  {
+   "block": 23474291,
+   "at": "2024-06-05T02:34:36.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x798d20e74656264f7d0168a5dbd52602dd02f12d2d0bf907d1e772c907cf96f8",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "EXxTvz77VFm29Va6FuCjdgvwajWjrXR4EoSNuZiwK6w7B33": [
+  {
+   "block": 23671119,
+   "at": "2024-06-18T20:05:00.002Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x42128345abc9e0bc5110bca3dfb75127ecc43e29104f572757fd402c12eb80ad",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "DcryTLTG839mxnu2YZb7VNNxkQrUb6tQ72vn36dtQRsSnv2": [
+  {
+   "block": 23790250,
+   "at": "2024-06-27T03:51:06.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x3e6724c24f65c402875d897a024ef89c875b814b6ede4dd76f0819be6ed23156",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "GSVT7bMrFqtNXX897zaCwCu6c1DUi5cFpxPsyqDWjBx1ZGb": [
+  {
+   "block": 23792771,
+   "at": "2024-06-27T08:05:42.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x16f73ddaae9efa537a60202a7cfaf21bb0b2cf1c79a5897ff2f5c561a2f6bd95",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "H6qhnCHhpu1gZofdY6dL6oM5fJSZzu99uEQU62N2eihhZ2f": [
+  {
+   "block": 23792780,
+   "at": "2024-06-27T08:06:36.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xf8abc3e2a835035e1618c39107bab457478d386b76916759d866ff8cfab9e7cc",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "H4ztEXPsGfPdnU1fHiwzvaZZXHce2pmvPgp3WuVAKqKmbY9": [
+  {
+   "block": 23962060,
+   "at": "2024-07-09T04:28:12.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xacfa23acb09871b5817f2b652b16936d5f4244616f764296c9f765c20666f2b3",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "F5fAWyGLoBdLcVFfV1BKkP5zLLVacpF9c1fXZnH4DMnmZgD": [
+  {
+   "block": 23979617,
+   "at": "2024-07-10T09:57:18.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x22eac5f16b84dd7992ade564cd0df60bff65cc991b06161e218ed79926462837",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "GUXrr4RVAm3VyhuSnfPha5WtSPqk4XjsfCghnqjUC7dQuoR": [
+  {
+   "block": 24292390,
+   "at": "2024-08-01T09:10:54.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xe2216f966e2484a921ccab24879adde535555cf4c67e8b40b79d6382471cf92e",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "J43Kn5tstCsiFucBTvJNaBC4dNGXtcPQNPVdz39QuDtRYGS": [
+  {
+   "block": 24595209,
+   "at": "2024-08-22T18:32:06.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x6f2093be4f710400e7005af532167a1e2d1d24ac41ffa57f68d0a27541a6af1e",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "GctpahWaFYxwNr3WTnVgcLNSssX9qY7JmwiKYW4cm3rj1Zx": [
+  {
+   "block": 24595213,
+   "at": "2024-08-22T18:32:30.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x6b183dea05cadcebc4df7e48a7f4defb52199233b92351cc0db9e84defa12979",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "ESHszD29wmpoJfE3awLbFbvx1TgwgN8jsvFxrx54zY3R3yb": [
+  {
+   "block": 24595217,
+   "at": "2024-08-22T18:32:54.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x5635db76b35e96f5d0f00972bfb80b05ce4a3f239cedc4703853f24bc99a1aa7",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "G4h1TaHr86uZWJmStz7ypsDQtUJhC64yobam8iPDTwF916W": [
+  {
+   "block": 24609699,
+   "at": "2024-08-23T19:12:42.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xe6068723f2d4bbb9bc12193dfc1304cbb8fb88ec2a3b5cbde9efec1c9e838d98",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "DfMYR2nJAiNemar6iDuMvw4wdwq82T9hXok6eqDEejiewPo": [
+  {
+   "block": 24702013,
+   "at": "2024-08-30T08:18:54.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x8651e4c01d2633dc3cb2aff60528d92f6af66fd5f99f75a43dd393939db34437",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "J95QiEKczAjT3kVbQpPxYKad9ZQznR5UduAVvAawALWQXPk": [
+  {
+   "block": 24781123,
+   "at": "2024-09-04T23:26:42.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x15da86f6e0455a10ef9afa0dae8fafb8a83a0a75dc02a26e548a74cbfa7e757c",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "DhwQrqtHXhu9AGwvQZ6fJSFqmGqsFsLuhZEQL1E4gi6aDk2": [
+  {
+   "block": 25099243,
+   "at": "2024-09-27T11:20:48.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x92bf2579d19b346ef2d3352c0550a5c91d33df4efeb2b6f7bda797fcc04937c9",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HZ1EqBDgeFUVCgi64KKETE9oDBTmvvY5RNfTu4m2uur5qNT": [
+  {
+   "block": 25176870,
+   "at": "2024-10-03T00:20:24.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xf3e0061f4a234b98d830939a21a5ef9ecd82198e1ecb2fdb566113f263d666ff",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "FNz2XnCgcLruWgkebS9arxpu6vnHJqkdhNqfu6Ab71pTZq3": [
+  {
+   "block": 25176927,
+   "at": "2024-10-03T00:26:06.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xa8246edf5a64ca84f9a32d605a230cf1be5c493385b62e5885b94ae10b179244",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "Ddmy1w1bRPNmQa24mosK5wU7cuvEdN93pqDt3ZF9e6JT1jc": [
+  {
+   "block": 25287844,
+   "at": "2024-10-10T21:56:30.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x7c111785d37b409c9b442652fea825a0058886e95de74308f93e4c6a0c676a49",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "CxCw89RGrZeCBtqXeozkrN34cMBkfTKB2LawSt9SKBJuM6V": [
+  {
+   "block": 25752363,
+   "at": "2024-11-12T20:27:36.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x9053baacd7f7aad26e246f5b4ab52481cb196daa2b6764d0e169afe7bd2ee210",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "DcrPFfydKf9zNVnyiJrVH9FeoYHBKTo79v7nuUzjq67xcyq": [
+  {
+   "block": 25905112,
+   "at": "2024-11-23T15:58:48.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x63503b642e4cbad258cd4b11aa820e59fcbe189db5d66bda06d21b90c4c5bce5",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "GvTVRMnmZL35SirTZN6PLyqCLWHMAPJDRtxwDHL7MH37oyp": [
+  {
+   "block": 25905115,
+   "at": "2024-11-23T15:59:06.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xb4f1cd9a51004afda375ee6fb575fbe990b6c712ba96f39099a238608038164c",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HZmqmtg8tGVg6bJSNnPdxxM773muXNk9FGKt9xRuA9wXTSH": [
+  {
+   "block": 25916819,
+   "at": "2024-11-24T11:40:24.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xdff69a1a25cd5444abe8e1627acbc39f6808361d64052280ad0f04c7d29ed7d6",
+   "eventIndex": null,
+   "extrinsicIndex": 4
+  }
+ ],
+ "GAFo3J2GYjiV4b9t1SX4vU7oWmYDaJySu1RpdpjtS1sdeGn": [
+  {
+   "block": 26232964,
+   "at": "2024-12-16T16:16:30.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xb03d275894a99dbbae806e54ebdf40ba89371df82a42cd2467e433bdd6e01707",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "FiD4E6MY1ZPNwAjTSYncv2r7ZKSxKrk5QAm7f1jTvfCt6Ca": [
+  {
+   "block": 26406823,
+   "at": "2024-12-28T21:05:42.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x488158c214adc0561707b2f8a1d632ca6e89af1c5a96c379d22a73f38e2c2e9f",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "H77UGWMyQGuT9BjAxWfCB83qPAJCBp29NNPUuAgB6mdZCNW": [
+  {
+   "block": 26406885,
+   "at": "2024-12-28T21:12:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x2673e3e18c746cda485c57b946d4969c79f284de877ad98921d9a71b3192fdf5",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HBwPf83KozJpHLeLnbL1nJ9FHM1TaYjSCgx4y7T9qMJ64Wu": [
+  {
+   "block": 26406991,
+   "at": "2024-12-28T21:22:54.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x3d1f2697f86b10f3850d1e6a0a747f89a248d9b02cce1b4c9d71b2f8e8e5663c",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "Er8XrZKWpH54Ly3cBnty1nFxsefiJxFw5bidrHpLL3JLfFA": [
+  {
+   "block": 26607239,
+   "at": "2025-01-11T23:20:24.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x4d92bfb5798faaa28987aeea8279be59416323f7af61dd5d3400679194432b9f",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "EAYCcyZdz82Jr1WyvBd8m13uWd6u2dGfVPBRaDSSFJ8NnWM": [
+  {
+   "block": 26812961,
+   "at": "2025-01-26T10:05:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xc0b71255672092fd0d46591745edc897bd27b7f677f2644a240b13ff1c143dd1",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "CpfhNtA9FAKgfJPP8frPnjXyxgswi2ySUcE4BobMF7ad7hF": [
+  {
+   "block": 26913696,
+   "at": "2025-02-02T11:43:42.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xff9563fcd5c727b0e0d1ac1a148074eb15fdb419db51aa1a31d15109644e31ab",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "F7uowqMk7LpBmg7CiFeCg7P61mteaTmDvWDDyL2UKvAkqeG": [
+  {
+   "block": 27196979,
+   "at": "2025-02-22T08:48:30.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xb306bd33e1aac06bd63e0b54eeaae6ce3c550cd5985ed14d65d017751b5255c2",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "GJVaQUtvdLgvRY78KBrjKtun9jUDN8mdNRqWAZL6HxsQ6pq": [
+  {
+   "block": 27216069,
+   "at": "2025-02-23T16:56:30.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xa984b0e219d719f3b069d9846427fbe70958ebd8e0dd1290d349ba05d02fdfd6",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "CpXuivegxxNTexh7cejfSoRPB1x35cbDkwejK9rPaf7PT5P": [
+  {
+   "block": 27226170,
+   "at": "2025-02-24T09:56:30.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x395000b982910cc59218e1bedf3eca2a552a9ad6391a13c756a4e75f6bbf8e42",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "Fc9GqJ2bvcnDm4VNbRTrL7G2Py19Yo5FCkkNSRc8joDab5a": [
+  {
+   "block": 27226255,
+   "at": "2025-02-24T10:05:12.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x920e787f3818d2b21586123b962a1704407189f668a6a68a593762d2d58f852d",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "DStNJBURehW6icaAxJRehbGQpJW2xqob4UKa778HN3uvxNX": [
+  {
+   "block": 27301273,
+   "at": "2025-03-01T16:29:36.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x5c1734403e9f81775f7865c29d1eecec3d5330bf4477078f673f30a1419346d5",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "GPnbv9UupyLoBhCnf44rYRg7aG6da9NkMqYndsBZAT183ML": [
+  {
+   "block": 27552687,
+   "at": "2025-03-19T08:06:12.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x1f50585a053453a581981e05a54e6f395daa2577ce3ea7404a209588d9bb26b3",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "GZwLSDox42tHkfbNgmjpdjJnXHnWx4jN2hmU6WuFVHzWfvP": [
+  {
+   "block": 27955266,
+   "at": "2025-04-16T17:35:42.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x7d914435094fc63e0655603d66d28fbd7476b7a5e8342d0b25bec876deff200f",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HX5vQKiE94eRaCEH2SDmRS2eBkE97DAjPVhz3v5bTMxk1Ni": [
+  {
+   "block": 28123203,
+   "at": "2025-04-28T13:29:54.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xa109d2b1e4733e1f98a712946bdc504890119766176c3d3f88829fc33ed21a0a",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "DdT8ph2HHah4fFrxLNzm5A112ARzYghb8Y4Ep3hU1GQnPmr": [
+  {
+   "block": 28140868,
+   "at": "2025-04-29T19:19:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x04f41e4e3b4d035c960a687352546ff56cc3fa1b0affbe9c4917096067255a5d",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HZhUDt59YbZneGAGriff2vAU4W4gGssqvEgTJCjFgjJjokk": [
+  {
+   "block": 28148488,
+   "at": "2025-04-30T08:09:54.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xfb344219363ab3af8da88c2cdeb997b15b731c9bcd18d3c181df2ecc3c1fc5f2",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "H9J8Fsz8MGKPMC6HxsJm9ESh3khyxRBbVQJcZpbcubQ52Xz": [
+  {
+   "block": 28200359,
+   "at": "2025-05-03T23:48:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x289a59ed4dc88a0674d87b89272c8f6151040800c39a3ffcdb9fbc47d3fac214",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "Fkq83xjDB1nFota5jEDa1iRwjobbbhUvGUvxiW4vtyEMJ1L": [
+  {
+   "block": 28625745,
+   "at": "2025-06-03T00:05:42.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x0c721f712f6bd8305e31c776db296270637c3d9874ba950ab2455104ab382147",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "GeoeGphopmT1Tc5UGpW4LPg3LAqekp7turtkBLCtwZ7h4Ve": [
+  {
+   "block": 28625808,
+   "at": "2025-06-03T00:12:12.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x89c6071b2a41266552c51b6d8514768deebd769c55c79fbd06bd7ac66f91c32c",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HsD9zf6No7xtq6mWuQWrZU6FxJyVTKtofyPBNhvrM1b96wQ": [
+  {
+   "block": 28828826,
+   "at": "2025-06-17T06:20:48.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x2820f0a8f99033c3d36972df90cff07e4d96067bd65310f7256ee696551c9c24",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "Hv4WtXX8Q5QotHeL1JVV9Z4uHvUhfEwQT2eRSokiZJeKpMr": [
+  {
+   "block": 28849076,
+   "at": "2025-06-18T16:25:00.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x69b7af4c42a1f656e29c862305a3078ad7fb990087db43a3fb13e6e2d9b589cf",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "DVuKGkZWtTM4tcB6b5Zbqsp9g9a7dK8uTQiQnUaVSZwMMW7": [
+  {
+   "block": 29225564,
+   "at": "2025-07-15T04:06:36.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xf612ff753641c7047c22b4603eccf94ebfa47e85caa05f7f6063a469cb0b104a",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "CzyafTtFMSUzR563mNL8VFFDTKJbDjSWeV6pW1bGxEPqfex": [
+  {
+   "block": 29333104,
+   "at": "2025-07-22T17:53:42.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xfe5e4b6754e91124fa87dcb74b331bdb90e3a67ca158692129d6975e9c59a39c",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "EaKcjXC32jNtkYxXxnb6HRYpt6JcJwknwzsPJ94mqbsaTep": [
+  {
+   "block": 29429238,
+   "at": "2025-07-29T12:24:12.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x09e7632e783cf1fac87cbca085f2322b676a395ecd451dfda4400e444fdbcced",
+   "eventIndex": null,
+   "extrinsicIndex": 3
+  }
+ ],
+ "FFnZ2E9xWDbY1B8EXDFi32oYteAwxvhWS7N7V81xqavM1wS": [
+  {
+   "block": 29936609,
+   "at": "2025-09-03T06:45:48.001Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xd17529f7f9fe17b9eb853ac716a3b539582883e15f9772cc8e3538f5e172a66b",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "HNb5QtfaRRtmCBieAYvgM6tPJRAjPCyXzwuBKKWfQZWkBY7": [
+  {
+   "block": 30095308,
+   "at": "2025-09-14T11:04:48.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0xde6ec65d61483146712acd81163b8cf940a7eada8f3e6b5da5fac85b445433ce",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "D7voyUnWPafkHebFzW9zA422qM54do1gZP7DEKD2UD3VVkX": [
+  {
+   "block": 30158486,
+   "at": "2025-09-18T21:49:18.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x1f92bdd9776c7e2182bb06742eb2f9636ae2c6670376174fbde97c6b2b7bcf9f",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ],
+ "ErKnZddLRQ3DK1Qb5NWinAe4ykP8aK7kHZpsY7Y9bGAyRZK": [
+  {
+   "block": 30238929,
+   "at": "2025-09-24T13:33:06.000Z",
+   "era": "v2",
+   "event": "society.claimMembership",
+   "chain": "relay",
+   "hash": "0x65542d4592c34eea884ff50f68b5681d64f894c83045a0c34bee21bd80ea04e7",
+   "eventIndex": null,
+   "extrinsicIndex": 2
+  }
+ ]
+}
