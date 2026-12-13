@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
-import { Container, Row, Col, Modal, Spinner } from 'react-bootstrap'
+import { useCallback, useEffect, useState } from 'react'
+import { Alert, Button, Container, Row, Col, Modal, Spinner } from 'react-bootstrap'
 import styled from 'styled-components'
 import { useSociety } from '@/chain/society/SocietyContext'
 import { AccountIdentity } from '@/components/AccountIdentity'
+import { LinkWithQuery } from '@/components/LinkWithQuery'
 import { getLatestPinnedHash, fastestGateway, imageUrl } from '@/helpers/ipfs'
 import { ChainError } from '@/pages/explore/components/ChainError'
 import { Identicon } from '@/pages/explore/components/Identicon'
@@ -14,42 +15,73 @@ const GalleryPage = (): JSX.Element => {
     .filter((accountId) => accountId !== info.data?.founder)
   const [folderHash, setFolderHash] = useState('')
   const [gateway, setGateway] = useState('')
+  const [imageError, setImageError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const reportImageUnavailable = useCallback(() => setImageError(true), [])
   useEffect(() => {
     let cancelled = false
+    setImageError(false)
+    setFolderHash('')
+    setGateway('')
     ;(async () => {
       try {
         const nextFolderHash = await getLatestPinnedHash()
+        if (!nextFolderHash) throw new Error('PoI folder unavailable')
         const nextGateway = await fastestGateway(nextFolderHash)
+        if (!nextGateway) throw new Error('PoI gateways unavailable')
         if (!cancelled) {
           setFolderHash(nextFolderHash)
           setGateway(nextGateway)
         }
-      } catch {}
+      } catch {
+        if (!cancelled) setImageError(true)
+      }
     })()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [attempt])
   const error = memberEntries.error ?? info.error
-  if (error)
-    return (
-      <ChainError
-        error={error}
-        onRetry={() => {
-          memberEntries.refetch()
-          info.refetch()
-        }}
-      />
-    )
-  if (!folderHash || !gateway || !members || !info.data)
-    return <Spinner className="mx-auto d-block" animation="border" role="status" variant="primary" />
   return (
     <Container>
-      <Row>
-        {members.map((member) => (
-          <ProofOfInkImage key={member} gateway={gateway} folderHash={folderHash} member={member} />
-        ))}
-      </Row>
+      <h1>Proof-of-Ink Gallery</h1>
+      <p>
+        Member photos are hosted on IPFS. <LinkWithQuery to="/explore/poi/submit">How to submit your PoI</LinkWithQuery>
+      </p>
+      {imageError ? (
+        <Alert variant="warning">
+          <p>The Proof-of-Ink gallery is temporarily unavailable. Your membership is not affected.</p>
+          <Button variant="outline-light" onClick={() => setAttempt((value) => value + 1)}>
+            Retry gallery
+          </Button>
+        </Alert>
+      ) : error ? (
+        <ChainError
+          error={error}
+          onRetry={() => {
+            memberEntries.refetch()
+            info.refetch()
+          }}
+        />
+      ) : !folderHash || !gateway || !members || !info.data ? (
+        <Spinner className="mx-auto d-block" animation="border" role="status" variant="primary">
+          <span className="visually-hidden">Loading Proof-of-Ink gallery</span>
+        </Spinner>
+      ) : members.length === 0 ? (
+        <p>No member photos to display yet.</p>
+      ) : (
+        <Row>
+          {members.map((member) => (
+            <ProofOfInkImage
+              key={`${attempt}:${folderHash}:${gateway}:${member}`}
+              gateway={gateway}
+              folderHash={folderHash}
+              member={member}
+              onUnavailable={reportImageUnavailable}
+            />
+          ))}
+        </Row>
+      )}
     </Container>
   )
 }
@@ -57,26 +89,45 @@ const GalleryPage = (): JSX.Element => {
 const ProofOfInkImage = ({
   gateway,
   folderHash,
-  member
+  member,
+  onUnavailable
 }: {
   gateway: string
   folderHash: string
   member: string
+  onUnavailable: () => void
 }): JSX.Element => {
   const [error, setError] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [imageFailed, setImageFailed] = useState(false)
   const [selectedImage, setSelectedImage] = useState('')
   const [modalShow, setModalShow] = useState(false)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (loading && !error) {
-        setError(true)
-        setLoading(false)
-      }
-    }, 10_000)
-    return () => clearTimeout(timer)
-  }, [loading, error])
   const image = imageUrl({ gateway, folderHash, member })
+  useEffect(() => {
+    if (!loading || error) return
+    const controller = new AbortController()
+    const timer = setTimeout(onUnavailable, 10_000)
+    if (imageFailed) {
+      // Image errors hide HTTP status; only a confirmed 404 means the photo is missing.
+      fetch(image, { method: 'HEAD', cache: 'no-store', signal: controller.signal })
+        .then((response) => {
+          if (controller.signal.aborted) return
+          if (response.status === 404) {
+            setError(true)
+            setLoading(false)
+          } else {
+            onUnavailable()
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) onUnavailable()
+        })
+    }
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [loading, error, imageFailed, image, onUnavailable])
   return (
     <>
       <Col xs={12} sm={6} md={6} lg={3} className="mb-3">
@@ -102,6 +153,7 @@ const ProofOfInkImage = ({
                     setError(false)
                     setLoading(false)
                   }}
+                  onError={() => setImageFailed(true)}
                   style={loading || error ? { display: 'none' } : {}}
                 />
               </Col>
