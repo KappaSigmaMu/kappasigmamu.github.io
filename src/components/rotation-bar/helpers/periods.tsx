@@ -43,3 +43,20 @@ export function isVotingPeriod(votingPeriod: number, claimPeriod: number, curren
 
   return phase < votingPeriod
 }
+
+export function getSocietyPeriods(
+  currentBlock: number | null,
+  votingPeriod: number,
+  claimPeriod: number,
+  challengePeriod: number
+) {
+  if (currentBlock === null || votingPeriod <= 0 || claimPeriod <= 0 || challengePeriod <= 0) return null
+
+  const isVoting = isVotingPeriod(votingPeriod, claimPeriod, currentBlock)
+  return {
+    isVoting,
+    claim: calculateClaimPercentage(currentBlock, votingPeriod, claimPeriod),
+    voting: calculateVotingPercentage(currentBlock, votingPeriod, claimPeriod),
+    challenge: calculateChallengePercentage(currentBlock, challengePeriod)
+  }
+}
