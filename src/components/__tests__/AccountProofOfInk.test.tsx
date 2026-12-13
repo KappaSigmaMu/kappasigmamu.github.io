@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { AccountProofOfInk } from '@/components/AccountProofOfInk'
-import { imageUrl } from '@/helpers/ipfs'
+import { imageUrls } from '@/helpers/ipfs'
 import { useProofOfInkSource } from '@/hooks/useProofOfInkSource'
 
 jest.mock('../../hooks/useProofOfInkSource', () => ({ useProofOfInkSource: jest.fn() }))
@@ -18,7 +18,7 @@ beforeEach(() => {
 it('uses the gallery image URL and exposes the loaded image', () => {
   render(<AccountProofOfInk accountId={accountId} />)
   const image = screen.getByAltText(`Proof-of-Ink for ${accountId}`)
-  expect(image).toHaveAttribute('src', imageUrl({ ...source, member: accountId }))
+  expect(image).toHaveAttribute('src', imageUrls({ ...source, member: accountId })[0])
   expect(screen.getByRole('status')).toHaveTextContent('Loading Proof-of-Ink')
   fireEvent.load(image)
   expect(image).toBeVisible()
@@ -34,6 +34,18 @@ it('shows a useful fallback for a missing image rather than a broken image', () 
   expect(screen.getByText('Proof-of-Ink unavailable for this account.')).toBeInTheDocument()
   expect(screen.queryByRole('img')).not.toBeInTheDocument()
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
+it('falls back to the Pinata folder when the Bulletin Chain copy fails', () => {
+  const bulletin = { gateway: 'https://bulletin.example.org', images: { [accountId]: 'bafk2bzaceimage' } }
+  ;(useProofOfInkSource as jest.Mock).mockReturnValue({ data: { ...source, bulletin }, isLoading: false, error: null })
+  render(<AccountProofOfInk accountId={accountId} />)
+  const image = screen.getByAltText(`Proof-of-Ink for ${accountId}`)
+  expect(image).toHaveAttribute('src', 'https://bulletin.example.org/ipfs/bafk2bzaceimage')
+  fireEvent.error(image)
+  expect(image).toHaveAttribute('src', `https://example.org/ipfs/QmGallery/${accountId}.jpg`)
+  fireEvent.error(image)
+  expect(screen.getByText('Proof-of-Ink unavailable for this account.')).toBeInTheDocument()
 })
 
 it('does not request an invalid image when the gallery is unconfigured', () => {

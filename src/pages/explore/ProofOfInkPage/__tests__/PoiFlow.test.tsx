@@ -9,6 +9,7 @@ const cid = 'QmVCXLHShP6NURcHTmHyhvELy2qvWcEjqmMoFMSdHwsg7Y'
 const originalFetch = global.fetch
 const mockSociety = {
   memberEntries: { data: [{ accountId: 'founder' }, { accountId: 'member' }], error: null, refetch: jest.fn() },
+  suspendedMembers: { data: [] as string[], error: null, refetch: jest.fn() },
   info: { data: { founder: 'founder' }, error: null, refetch: jest.fn() }
 }
 
@@ -31,6 +32,7 @@ beforeEach(() => {
 afterEach(() => {
   global.fetch = originalFetch
   jest.useRealTimers()
+  mockSociety.suspendedMembers.data = []
 })
 
 it('shows a disabled upload with manual submission guidance and no file collection', () => {
@@ -52,6 +54,17 @@ it('loads member photos through the public manifest, excluding the founder', asy
   expect(screen.queryByText('founder')).not.toBeInTheDocument()
 })
 
+it('lists suspended members under their own heading, after the members', async () => {
+  mockSociety.suspendedMembers.data = ['suspended']
+  const { container } = renderPage(<GalleryPage />)
+  const heading = await screen.findByRole('heading', { name: 'Suspended members' })
+  const [member, suspended] = container.querySelectorAll('img')
+  expect(member).toHaveAttribute('alt', 'Proof of ink for member')
+  expect(suspended).toHaveAttribute('src', `https://gateway.pinata.cloud/ipfs/${cid}/suspended.jpg`)
+  expect(heading.compareDocumentPosition(member)).toBe(Node.DOCUMENT_POSITION_PRECEDING)
+  expect(heading.compareDocumentPosition(suspended)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+})
+
 it('retries a missing manifest instead of leaving a permanent spinner', async () => {
   jest.mocked(fetch).mockResolvedValueOnce({ ok: false } as Response)
   renderPage(<GalleryPage />)
@@ -68,6 +81,64 @@ it('shows an error when the CID is unpinned or every gateway fails', async () =>
   renderPage(<GalleryPage />)
   expect(await screen.findByRole('alert')).toHaveTextContent('Your membership is not affected')
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
+const bulletin = { gateway: 'https://bulletin.example.org', images: { member: 'bafk2bzaceimage' } }
+const bulletinImage = 'https://bulletin.example.org/ipfs/bafk2bzaceimage'
+const mockBulletin = ({ pinataUp }: { pinataUp: boolean }) => jest.mocked(fetch).mockImplementation(async (input) => ({
+  ok: pinataUp || !String(input).startsWith('https://gateway.pinata.cloud'),
+  json: async () => (input === '/poi.json' ? { folderHash: cid } : bulletin)
+}) as Response)
+
+it('includes former members without duplicating current members, suspended members or the founder', async () => {
+  mockSociety.suspendedMembers.data = ['suspended']
+  const manifest = {
+    gateway: bulletin.gateway,
+    images: { ...bulletin.images, founder: 'founder-cid', suspended: 'suspended-cid', former: 'former-cid' }
+  }
+  jest.mocked(fetch).mockImplementation(async (input) => ({
+    ok: true,
+    json: async () => input === '/poi.json' ? { folderHash: cid } : manifest
+  }) as Response)
+  const { container } = renderPage(<GalleryPage />)
+  const heading = await screen.findByRole('heading', { name: 'Former members' })
+  const images = [...container.querySelectorAll('img')]
+  expect(images.map((image) => image.alt)).toEqual([
+    'Proof of ink for member', 'Proof of ink for suspended', 'Proof of ink for former'
+  ])
+  expect(images[2]).toHaveAttribute('src', `${bulletin.gateway}/ipfs/former-cid`)
+  expect(heading.compareDocumentPosition(images[2])).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+})
+
+it('prefers the Bulletin Chain copy and falls back to the Pinata folder for a failed image', async () => {
+  mockBulletin({ pinataUp: true })
+  const { container } = renderPage(<GalleryPage />)
+  await screen.findByText('member')
+  const image = container.querySelector('img')!
+  expect(image).toHaveAttribute('src', bulletinImage)
+  fireEvent.error(image)
+  expect(image).toHaveAttribute('src', `https://gateway.pinata.cloud/ipfs/${cid}/member.jpg`)
+  fireEvent.load(image)
+  expect(image).toBeVisible()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('falls back to the Pinata folder when a Bulletin Chain image stalls', async () => {
+  jest.useFakeTimers()
+  mockBulletin({ pinataUp: true })
+  const { container } = renderPage(<GalleryPage />)
+  await screen.findByText('member')
+  act(() => jest.advanceTimersByTime(10_000))
+  expect(container.querySelector('img')).toHaveAttribute('src', `https://gateway.pinata.cloud/ipfs/${cid}/member.jpg`)
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+it('keeps the gallery up from the Bulletin Chain copy when the Pinata gateway is down', async () => {
+  mockBulletin({ pinataUp: false })
+  const { container } = renderPage(<GalleryPage />)
+  await screen.findByText('member')
+  expect(container.querySelector('img')).toHaveAttribute('src', bulletinImage)
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
 it.each([429, 503, 200])('retries a failed JPEG after a successful folder probe (status %s)', async (status) => {

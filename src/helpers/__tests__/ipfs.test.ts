@@ -1,6 +1,7 @@
-import { fastestGateway, getLatestPinnedHash, imageUrl } from '../ipfs'
+import { fastestGateway, getBulletinImages, getLatestPinnedHash, imageUrls } from '../ipfs'
 
 const cid = 'QmVCXLHShP6NURcHTmHyhvELy2qvWcEjqmMoFMSdHwsg7Y'
+const bulletin = { gateway: 'https://bulletin.example.org', images: { 'member-address': 'bafk2bzaceimage' } }
 const originalFetch = global.fetch
 
 beforeEach(() => {
@@ -65,7 +66,40 @@ it.each([getLatestPinnedHash, () => fastestGateway(cid)])('bounds a stalled requ
   await expect(result).resolves.toBe('')
 })
 
-it('keeps member image URLs compatible with the offcanvas', () => {
-  expect(imageUrl({ gateway: 'https://dweb.link', folderHash: cid, member: 'member-address' }))
-    .toBe(`https://dweb.link/ipfs/${cid}/member-address.jpg`)
+it('offers the Bulletin Chain copy first and the Pinata folder as its fallback', () => {
+  const pinata = { gateway: 'https://dweb.link', folderHash: cid }
+  expect(imageUrls({ ...pinata, bulletin, member: 'member-address' })).toEqual([
+    'https://bulletin.example.org/ipfs/bafk2bzaceimage',
+    `https://dweb.link/ipfs/${cid}/member-address.jpg`
+  ])
+  expect(imageUrls({ ...pinata, bulletin, member: 'other' })).toEqual([`https://dweb.link/ipfs/${cid}/other.jpg`])
+  expect(imageUrls({ gateway: '', folderHash: cid, bulletin, member: 'other' })).toEqual([])
 })
+
+it('uses the Bulletin Chain copy only while its gateway serves an image', async () => {
+  jest.mocked(fetch)
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ network: 'paseo', ...bulletin }) } as Response)
+    .mockResolvedValueOnce({ ok: true } as Response)
+  await expect(getBulletinImages()).resolves.toEqual(bulletin)
+  expect(fetch).toHaveBeenNthCalledWith(1, '/poi-bulletin.json', {
+    cache: 'no-cache',
+    signal: expect.any(AbortSignal)
+  })
+  expect(fetch).toHaveBeenNthCalledWith(2, 'https://bulletin.example.org/ipfs/bafk2bzaceimage', {
+    method: 'HEAD',
+    signal: expect.any(AbortSignal)
+  })
+
+  jest.mocked(fetch)
+    .mockResolvedValueOnce({ ok: true, json: async () => bulletin } as Response)
+    .mockResolvedValueOnce({ ok: false } as Response)
+  await expect(getBulletinImages()).resolves.toBeUndefined()
+})
+
+it.each([null, {}, { gateway: bulletin.gateway, images: {} }, { images: bulletin.images }])(
+  'ignores a Bulletin manifest without a gateway or images: %j', async (data) => {
+    jest.mocked(fetch).mockResolvedValue({ ok: true, json: async () => data } as Response)
+    await expect(getBulletinImages()).resolves.toBeUndefined()
+    expect(fetch).toHaveBeenCalledTimes(1)
+  }
+)

@@ -17,6 +17,7 @@ const navigationItems = [
   { label: 'Explore', to: '/explore', testId: 'nav-link-explore' },
   { label: 'Profile', to: '/profile', testId: 'nav-link-journey' },
   { label: 'Wiki', to: '/wiki', testId: 'nav-link-wiki' },
+  { label: 'Anatomy', to: '/anatomy', testId: 'nav-link-anatomy' },
   { label: 'Gilberto Gil Partnership', to: '/gilbertogil', testId: 'nav-link-gilberto-gil' }
 ]
 

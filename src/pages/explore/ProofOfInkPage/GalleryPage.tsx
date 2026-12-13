@@ -3,43 +3,57 @@ import { Alert, Button, Container, Row, Spinner } from 'react-bootstrap'
 import { ProofOfInkImage } from './components/ProofOfInkImage'
 import { useSociety } from '@/chain/society/SocietyContext'
 import { LinkWithQuery } from '@/components/LinkWithQuery'
-import { getLatestPinnedHash, fastestGateway } from '@/helpers/ipfs'
+import {
+  fastestGateway,
+  getBulletinImages,
+  getLatestPinnedHash,
+  imageUrls,
+  type ProofOfInkSource
+} from '@/helpers/ipfs'
 import { ChainError } from '@/pages/explore/components/ChainError'
 
 const GalleryPage = (): JSX.Element => {
-  const { memberEntries, info } = useSociety()
+  const { memberEntries, suspendedMembers, info } = useSociety()
   const members = memberEntries.data
     ?.map(({ accountId }) => accountId)
     .filter((accountId) => accountId !== info.data?.founder)
-  const [folderHash, setFolderHash] = useState('')
-  const [gateway, setGateway] = useState('')
+  const suspended = suspendedMembers.data
+  const [source, setSource] = useState<ProofOfInkSource | null>(null)
   const [imageError, setImageError] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const reportImageUnavailable = useCallback(() => setImageError(true), [])
   useEffect(() => {
     let cancelled = false
     setImageError(false)
-    setFolderHash('')
-    setGateway('')
+    setSource(null)
     ;(async () => {
-      try {
-        const nextFolderHash = await getLatestPinnedHash()
-        if (!nextFolderHash) throw new Error('PoI folder unavailable')
-        const nextGateway = await fastestGateway(nextFolderHash)
-        if (!nextGateway) throw new Error('PoI gateways unavailable')
-        if (!cancelled) {
-          setFolderHash(nextFolderHash)
-          setGateway(nextGateway)
-        }
-      } catch {
-        if (!cancelled) setImageError(true)
-      }
+      const [pinata, bulletin] = await Promise.all([
+        getLatestPinnedHash().then(async (folderHash) => ({ folderHash, gateway: await fastestGateway(folderHash) })),
+        getBulletinImages()
+      ])
+      if (cancelled) return
+      if (pinata.gateway || bulletin) setSource({ ...pinata, bulletin })
+      else setImageError(true)
     })()
     return () => {
       cancelled = true
     }
   }, [attempt])
-  const error = memberEntries.error ?? info.error
+  const error = memberEntries.error ?? suspendedMembers.error ?? info.error
+  const currentAccounts = new Set([...(members ?? []), ...(suspended ?? []), info.data?.founder])
+  const former = Object.keys(source?.bulletin?.images ?? {}).filter((address) => !currentAccounts.has(address))
+  const photos = (accounts: string[], images: ProofOfInkSource) => (
+    <Row>
+      {accounts.map((member) => (
+        <ProofOfInkImage
+          key={`${attempt}:${member}`}
+          urls={imageUrls({ ...images, member })}
+          member={member}
+          onUnavailable={reportImageUnavailable}
+        />
+      ))}
+    </Row>
+  )
   return (
     <Container>
       <h1>Proof-of-Ink Gallery</h1>
@@ -58,27 +72,32 @@ const GalleryPage = (): JSX.Element => {
           error={error}
           onRetry={() => {
             memberEntries.refetch()
+            suspendedMembers.refetch()
             info.refetch()
           }}
         />
-      ) : !folderHash || !gateway || !members || !info.data ? (
+      ) : !source || !members || !suspended || !info.data ? (
         <Spinner className="mx-auto d-block" animation="border" role="status" variant="primary">
           <span className="visually-hidden">Loading Proof-of-Ink gallery</span>
         </Spinner>
-      ) : members.length === 0 ? (
+      ) : members.length + suspended.length + former.length === 0 ? (
         <p>No member photos to display yet.</p>
       ) : (
-        <Row>
-          {members.map((member) => (
-            <ProofOfInkImage
-              key={`${attempt}:${folderHash}:${gateway}:${member}`}
-              gateway={gateway}
-              folderHash={folderHash}
-              member={member}
-              onUnavailable={reportImageUnavailable}
-            />
-          ))}
-        </Row>
+        <>
+          {photos(members, source)}
+          {suspended.length > 0 && (
+            <>
+              <h2 className="h4 mt-4">Suspended members</h2>
+              {photos(suspended, source)}
+            </>
+          )}
+          {former.length > 0 && (
+            <>
+              <h2 className="h4 mt-4">Former members</h2>
+              {photos(former, source)}
+            </>
+          )}
+        </>
       )}
     </Container>
   )
