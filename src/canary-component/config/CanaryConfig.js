@@ -11,8 +11,8 @@ const canaryConfig = {
   model: {
     material: "Default OBJ",
     scale: 0.1,
-    metalness: 0.8,
-    roughness: 0.2,
+    metalness: 0.45,
+    roughness: 0.4,
     opacity: 1,
     color: "white",
   },
@@ -31,9 +31,9 @@ const canaryConfig = {
   },
   bloom: {
     kernelSize: 1,
-    luminanceThreshold: 0.1,
-    luminanceSmoothing: 0.05,
-    intensity: 0.1,
+    luminanceThreshold: 0.68,
+    luminanceSmoothing: 0.12,
+    intensity: 0.035,
   },
   glitch: {
     delay: [20, 30],

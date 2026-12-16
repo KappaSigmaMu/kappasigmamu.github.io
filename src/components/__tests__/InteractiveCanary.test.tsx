@@ -82,12 +82,26 @@ jest.mock('../../canary-component', () => ({
     onNodeSelect,
     onDavidHover,
     onDavidSelect,
-    onPhaseChange
+    onPhaseChange,
+    look,
+    onAnimationsChange,
+    onAnimationStateChange
   }: HomeStageProps) => {
     if (mockModelError) throw new Error('THREE.WebGLRenderer: Error creating WebGL context')
     return (
-      <div data-testid="mock-home-stage" data-mode={mode}>
+      <div data-testid="mock-home-stage" data-mode={mode} data-look={JSON.stringify(look)}>
         <canvas aria-label="Canary model surface" />
+        <button
+          onClick={() => {
+            onAnimationsChange?.(['idle', 'walk', 'hop', 'takeoff', 'flap', 'glide', 'land', 'bank_left'])
+            onAnimationStateChange?.('idle')
+          }}
+        >
+          Load rig
+        </button>
+        {(['takeoff', 'flap', 'land', 'idle'] as const).map((state) => (
+          <button key={state} onClick={() => onAnimationStateChange?.(state)}>Rig enters {state}</button>
+        ))}
         <button onClick={() => onPhaseChange?.(mode)}>Settle phase</button>
         {mode !== 'david' ? (
           <>
@@ -155,6 +169,66 @@ const canary = () => (
 const renderCanary = () => render(canary())
 
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+it('tunes each view through the view settings panel', () => {
+  renderCanary()
+  const stage = screen.getByTestId('mock-home-stage')
+  const look = () => JSON.parse(stage.getAttribute('data-look') ?? '{}')
+  const toggle = screen.getByTestId('view-studio-toggle')
+  const panel = screen.getByTestId('view-studio-panel')
+
+  expect(panel).not.toBeVisible()
+  fireEvent.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(panel).toHaveAccessibleName('3D view settings')
+  expect(look()).toMatchObject({ surface: 'wireframe', animation: 'none', floor: 'halo' })
+
+  // Rig-backed surfaces and clips wait for the animated canary to load.
+  expect(screen.getByRole('radio', { name: 'Realistic' })).toBeDisabled()
+  click('Load rig')
+  fireEvent.click(screen.getByRole('radio', { name: 'Realistic' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Noir' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Dots' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Aurora' }))
+  expect(look()).toMatchObject({ surface: 'realistic', lighting: 'noir', floor: 'dots' })
+  expect(screen.getByTestId('stage-backdrop')).toHaveAttribute('data-backdrop', 'aurora')
+
+  // Moves follow the flight state: flight moves wait for a takeoff, ground moves for a landing.
+  const move = (name: string) => screen.getByRole('radio', { name })
+  expect(screen.getByTestId('canary-phase')).toHaveTextContent('On the ground')
+  expect(move('Walk')).toBeEnabled()
+  expect(move('Bank left')).toBeDisabled()
+  expect(move('Glide')).toBeDisabled()
+  expect(move('Land')).toBeDisabled()
+  fireEvent.click(move('Takeoff'))
+  click('Rig enters takeoff')
+  expect(move('Walk')).toBeDisabled()
+  expect(move('Glide')).toBeDisabled()
+  click('Rig enters flap')
+  expect(look()).toMatchObject({ animation: 'flap' })
+  expect(move('Takeoff')).toBeDisabled()
+  expect(move('Hop')).toBeDisabled()
+  expect(move('Bank left')).toBeEnabled()
+  fireEvent.click(move('Land'))
+  click('Rig enters land')
+  click('Rig enters idle')
+  expect(look()).toMatchObject({ animation: 'idle' })
+  expect(move('Hop')).toBeEnabled()
+  expect(move('Flap')).toBeDisabled()
+
+  click('Show 2D')
+  expect(panel).toHaveAccessibleName('2D view settings')
+  fireEvent.click(screen.getByRole('radio', { name: 'Blueprint' }))
+  expect(look()).toMatchObject({ palette2d: 'blueprint' })
+
+  click('Show David')
+  expect(panel).toHaveAccessibleName('David view settings')
+  click('Poke canary')
+  expect(look()).toMatchObject({ pokeNonce: 1 })
+
+  fireEvent.keyDown(panel, { key: 'Escape' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+})
 
 it('starts in 3d, rotates through david -> 2d -> 3d and clears open previews', () => {
   renderCanary()

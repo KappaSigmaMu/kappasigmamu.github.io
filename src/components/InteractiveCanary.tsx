@@ -4,14 +4,19 @@ import {
 import { FaRotate } from 'react-icons/fa6'
 import styled from 'styled-components'
 import {
+  type CanaryAnimation,
+  type CanaryState,
   HomeStage,
+  type HomeStageLook,
   type VisualizationMode,
   type VisualizationPhase
 } from '@/canary-component'
+import { settleMove } from '@/canary-component/canaryMoves'
 import { useChainQuery } from '@/chain/hooks'
 import { useSociety } from '@/chain/society/SocietyContext'
 import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { MemberPreviewCard } from '@/components/MemberPreviewCard'
+import { type Backdrop, DEFAULT_LOOK, ViewStudio } from '@/components/ViewStudio'
 import { HIGH_CONFIDENCE, LOW_CONFIDENCE, heatSources, loadAnatomy } from '@/pages/AnatomyPage/anatomy'
 import { AnatomyCard } from '@/pages/AnatomyPage/AnatomyCard'
 import StaticCanary from '@/static/grid-canary-red.png'
@@ -66,6 +71,24 @@ export function InteractiveCanary() {
     () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   )
   const [detailsId, setDetailsId] = useState<string | null>(null)
+  const [look, setLook] = useState<HomeStageLook>(DEFAULT_LOOK)
+  const [animations, setAnimations] = useState<CanaryAnimation[]>([])
+  const [canaryState, setCanaryState] = useState<CanaryState | null>(null)
+  const [backdrop, setBackdrop] = useState<Backdrop>('void')
+  const [davidSpin, setDavidSpin] = useState(true)
+  const updateLook = useCallback(
+    (patch: Partial<HomeStageLook>) => setLook((current) => ({ ...current, ...patch })),
+    []
+  )
+  // A one-shot (hop, takeoff, land) hands the chosen move over to the state it ends in.
+  const onCanaryState = useCallback((state: CanaryState | null) => {
+    setCanaryState(state)
+    if (!state) return
+    setLook((current) => {
+      const animation = settleMove(current.animation, state)
+      return animation === current.animation ? current : { ...current, animation }
+    })
+  }, [])
   // The canvas reaches up behind the intro so the model is never cut at the stage's top edge.
   const [bleedTop, setBleedTop] = useState(0)
 
@@ -280,6 +303,7 @@ export function InteractiveCanary() {
           )}
         </p>
 
+        <BackdropLayer $kind={backdrop} data-testid="stage-backdrop" data-backdrop={backdrop} />
         <ModelErrorBoundary>
           <StageLayer style={{ top: -bleedTop }}>
             <HomeStage
@@ -293,13 +317,16 @@ export function InteractiveCanary() {
               placements={placements}
               heat={heat}
               davidFocus={davidFocus}
-              davidAutoRotate={!davidInteracted && !previewId}
+              davidAutoRotate={davidSpin && !davidInteracted && !previewId}
               davidHoveredId={isDavid ? hoveredId : null}
               davidSelectedId={isDavid ? selectedId : null}
               onDavidHover={hoverItem}
               onDavidSelect={selectItem}
               onDavidInteract={onDavidInteract}
               onPhaseChange={setPhase}
+              look={look}
+              onAnimationsChange={setAnimations}
+              onAnimationStateChange={onCanaryState}
               ariaLabel={
                 isDavid
                   ? 'Michelangelo\'s David marked with Proof-of-Ink placements and the Kusama canary'
@@ -339,6 +366,21 @@ export function InteractiveCanary() {
               {MODE_LABELS[item]}
             </ModeStep>
           ))}
+          <ViewStudio
+            mode={mode}
+            look={look}
+            onLookChange={updateLook}
+            animations={animations}
+            canaryState={canaryState}
+            backdrop={backdrop}
+            onBackdropChange={setBackdrop}
+            davidSpin={davidSpin && !davidInteracted}
+            onDavidSpinChange={(spin) => {
+              setDavidSpin(spin)
+              if (spin) setDavidInteracted(false)
+            }}
+            reducedMotion={reducedMotion}
+          />
         </ViewSwitcher>
 
         {isDavidSettled && (
@@ -430,6 +472,23 @@ const FallbackCanary = styled.img`
   object-fit: contain;
 `
 
+// Art-directed backdrops behind the transparent canvas, chosen in the view settings.
+const BACKDROPS: Record<Backdrop, string> = {
+  void: 'none',
+  aurora: `radial-gradient(55% 45% at 28% 72%, rgba(1, 255, 255, 0.16), transparent 70%),
+    radial-gradient(50% 42% at 74% 34%, rgba(230, 0, 122, 0.2), transparent 70%)`,
+  eclipse: `radial-gradient(circle at 50% 52%, #000 0 17%, rgba(1, 255, 255, 0.28) 18.5%,
+    rgba(230, 0, 122, 0.14) 25%, transparent 46%)`,
+  dusk: 'linear-gradient(180deg, transparent 0%, rgba(230, 0, 122, 0.1) 55%, rgba(1, 255, 255, 0.12) 100%)'
+}
+
+const BackdropLayer = styled.div<{ $kind: Backdrop }>`
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: ${({ $kind }) => BACKDROPS[$kind]};
+`
+
 const StageLayer = styled.div`
   position: absolute;
   top: 0;
@@ -481,6 +540,7 @@ const ViewSwitcher = styled.div`
     top: 8px;
     right: 12px;
     bottom: auto;
+    backdrop-filter: none;
     padding: 3px 4px;
     font-size: 11px;
   }

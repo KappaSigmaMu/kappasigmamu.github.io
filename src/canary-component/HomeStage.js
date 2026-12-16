@@ -1,8 +1,8 @@
 // @ts-nocheck
 /* eslint-disable react/no-unknown-property */
 /* eslint-disable react/prop-types */
-import { OrbitControls, PerspectiveCamera, useGLTF } from '@react-three/drei'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { OrbitControls, useGLTF } from '@react-three/drei'
+import { Canvas, events, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, Glitch } from '@react-three/postprocessing'
 import { KernelSize } from 'postprocessing'
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -10,8 +10,9 @@ import * as THREE from 'three'
 import { brandPalette, defaultConfig } from './helpers'
 import { DAVID_CAMERA_TARGET, DAVID_URL, DRACO_URL, DavidStage, LEAF_URL } from './home/DavidStage'
 import { FLIGHT, flightCamera } from './home/davidFlight'
-import { CANARY_3D_ORIGIN, FlyingCanary, RIGGED_CANARY_URL } from './home/FlyingCanary'
-import { CANARY_URL, CanaryNodes, PolygonalCanary } from './home/PolygonalCanary'
+import { FlyingCanary, RIGGED_CANARY_URL } from './home/FlyingCanary'
+import { CANARY_FLOOR_Y, CANARY_URL, CanaryNodes, PolygonalCanary } from './home/PolygonalCanary'
+import { DAVID_LIGHT_GAINS, HaloFloor, NoirLights } from './home/StageLook'
 
 // Each step plays forwards to go 2D -> 3D -> David -> 2D; 3D -> 2D and David -> 3D rewind it.
 const STEPS = {
@@ -26,6 +27,7 @@ const FOV_DAVID = 30
 const NEAR = 0.1
 const FLIGHT_NEAR = 0.01
 const TARGET_2D = new THREE.Vector3(0, 0.40, 0.004)
+const FRAME_3D_PULLBACK = 1.65
 const HIGH_CONFIDENCE = '#e6007a'
 const HIGHLIGHT = '#01ffff'
 
@@ -61,9 +63,10 @@ function computeCameraFrames(aspect) {
   // 2D pure side profile (-X looking right so beak points screen right).
   const dist2d = Math.max(7.2, 10.6 / safeAspect)
 
-  // 3D hero framing (matches existing InteractiveCanary framing).
-  const dist3d = Math.max(2.1, 2.6 / safeAspect)
-  const widthLimited = dist3d - 2.1
+  // 3D hero framing, pulled back so the spread wings of the flight clips stay in frame.
+  const fit3d = Math.max(2.1, 2.6 / safeAspect)
+  const widthLimited = fit3d - 2.1
+  const dist3d = fit3d * FRAME_3D_PULLBACK
   const target3d = new THREE.Vector3(
     -0.06 + 0.02 * widthLimited,
     0.35 - 0.2 * widthLimited,
@@ -98,8 +101,7 @@ function computeCameraFrames(aspect) {
 }
 
 // Orbiting storm lights matching the existing 3D wireframe canary.
-function StormLights({ config, stageRef }) {
-  const intensityScale = Math.max(...config.pointLight.intensity) < 10 ? 100 : 10
+function StormLights({ config, stageRef, reducedMotion }) {
   const groupL = useRef(null)
   const groupR = useRef(null)
   const front = useRef(null)
@@ -108,10 +110,11 @@ function StormLights({ config, stageRef }) {
   const lightF = useRef(null)
 
   useFrame((state) => {
-    const mult = stageRef.current.lights3d
-    const t = state.clock.getElapsedTime()
-    let currentPosition = 15
-    if (parseInt(t, 10) % 4 === 1) currentPosition = (Math.random() * 15) | 0
+    const { lights3d, look } = stageRef.current
+    const mult = look.lighting === 'storm' ? lights3d * look.lightIntensity : 0
+    const intensityScale = look.surface === 'wireframe' ? 16 : 3
+    const t = reducedMotion ? 0.75 : state.clock.elapsedTime * 0.55
+    const currentPosition = 12 + Math.sin(t * 1.7) * 2
 
     groupL.current.position.set(
       (Math.sin(t) / 4) * currentPosition,
@@ -176,12 +179,17 @@ function StudioLights({ stageRef }) {
   const bounceRef = useRef(null)
 
   useFrame(() => {
-    const m = stageRef.current.lightsDavid
-    if (hemiRef.current) hemiRef.current.intensity = 1.25 * m
-    if (keyRef.current) keyRef.current.intensity = 2.35 * m
-    if (rimPinkRef.current) rimPinkRef.current.intensity = 0.42 * m
-    if (rimCyanRef.current) rimCyanRef.current.intensity = 0.36 * m
-    if (bounceRef.current) bounceRef.current.intensity = 0.65 * m
+    // David uses the chosen David lighting; 3D borrows the gallery rig for "Studio".
+    const { lightsDavid, lights3d, look } = stageRef.current
+    const gains = DAVID_LIGHT_GAINS[look.davidLighting]
+    const fill = look.surface === 'wireframe' ? 0.36 : 0.72
+    const studio = lights3d * look.lightIntensity * (look.lighting === 'studio' ? 1 : look.lighting === 'storm' ? fill : 0)
+    const m = (i) => lightsDavid * gains[i] + studio
+    if (hemiRef.current) hemiRef.current.intensity = 1.25 * m(0)
+    if (keyRef.current) keyRef.current.intensity = 2.35 * m(1)
+    if (rimPinkRef.current) rimPinkRef.current.intensity = 0.42 * m(2)
+    if (rimCyanRef.current) rimCyanRef.current.intensity = 0.36 * m(3)
+    if (bounceRef.current) bounceRef.current.intensity = 0.65 * m(4)
   })
 
   return (
@@ -194,39 +202,10 @@ function StudioLights({ stageRef }) {
     </>
   )
 }
-// Floor grid at the 3D canary's feet.
-function WireframeGrid({ stageRef }) {
-  const gridRef = useRef(null)
 
-  useEffect(() => {
-    const grid = gridRef.current
-    if (!grid) return
-    grid.material.transparent = true
-    grid.material.opacity = 0
-  }, [])
-
-  useFrame(() => {
-    const grid = gridRef.current
-    if (!grid) return
-    const { gridOpacity } = stageRef.current
-    grid.visible = gridOpacity > 0.005
-    grid.material.opacity = gridOpacity
-  })
-
-  return (
-    <gridHelper
-      ref={gridRef}
-      args={[40, 40, brandPalette.black, brandPalette.black]}
-      position={[0, CANARY_3D_ORIGIN.y, 0]}
-      visible={false}
-    />
-  )
-}
-
-function FloatingParticles({ count, stageRef }) {
+function FloatingParticles({ count, stageRef, reducedMotion }) {
   const meshRef = useRef(null)
-  const matRef = useRef(null)
-  const dummy = useMemo(() => new THREE.Object3D(), [])
+  const positions = useMemo(() => new THREE.BufferAttribute(new Float32Array(count * 3), 3), [count])
 
   const particles = useMemo(() => {
     const temp = []
@@ -243,44 +222,33 @@ function FloatingParticles({ count, stageRef }) {
     return temp
   }, [count])
 
-  useFrame(() => {
+  useFrame((_, dt) => {
     const mesh = meshRef.current
-    const mat = matRef.current
-    if (!mesh || !mat) return
-    const opacity = stageRef.current.particlesOpacity
+    const opacity = stageRef.current.look.particles ? stageRef.current.particlesOpacity : 0
     mesh.visible = opacity > 0.005
     if (!mesh.visible) return
-    mat.opacity = opacity * 0.3
+    mesh.material.opacity = opacity * 0.55
+    if (reducedMotion && positions.version) return
 
     particles.forEach((particle, i) => {
-      particle.t += particle.speed / 4
+      particle.t += particle.speed * dt * 15
       const { t, factor, xFactor, yFactor, zFactor } = particle
-      const s = Math.cos(t) / 6
-      dummy.position.set(
+      positions.setXYZ(i,
         xFactor + Math.cos((t / 10) * factor) + (Math.sin(t) * factor) / 10,
         yFactor + Math.sin((t / 10) * factor) + (Math.cos(t * 2) * factor) / 10,
         zFactor + Math.cos((t / 10) * factor) + (Math.sin(t * 3) * factor) / 10
       )
-      dummy.scale.set(s, s, s)
-      dummy.rotation.set(s * 5, s * 5, s * 5)
-      dummy.updateMatrix()
-      mesh.setMatrixAt(i, dummy.matrix)
     })
-    mesh.instanceMatrix.needsUpdate = true
+    positions.needsUpdate = true
   })
 
   return (
-    <instancedMesh ref={meshRef} args={[null, null, count]} visible={false}>
-      <boxGeometry args={[1]} />
-      <pointsMaterial
-        ref={matRef}
-        color={brandPalette.magenta}
-        size={0.02}
-        transparent
-        sizeAttenuation={false}
-        opacity={0}
-      />
-    </instancedMesh>
+    <points ref={meshRef} visible={false} frustumCulled={false}>
+      <bufferGeometry>
+        <primitive object={positions} attach="attributes-position" />
+      </bufferGeometry>
+      <pointsMaterial color={brandPalette.magenta} size={2.5} transparent depthWrite={false} sizeAttenuation={false} />
+    </points>
   )
 }
 
@@ -392,14 +360,12 @@ function StageDirector({
     onPhaseChange?.(nextMode)
   }
 
-  // Snap camera immediately on initial mount into the starting mode.
-  useEffect(() => {
-    const s = stageRef.current
-    if (s.initialized) return
-    s.initialized = true
+  // Frame the Canvas camera before first paint, using the same pose as a mode change.
+  useLayoutEffect(() => {
     snap(mode)
+    lastAspectRef.current = size.width / viewHeight
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [camera])
 
   // A new mode either starts a step, or turns the running one around when it asks for the mode
   // that step is leaving.
@@ -627,6 +593,21 @@ function StageDirector({
   )
 }
 
+// Use the same viewport coordinates as the projected members, even in a scaled embed.
+function stageEvents(store) {
+  return {
+    ...events(store),
+    compute(event, { gl, pointer, raycaster, camera }) {
+      const rect = gl.domElement.getBoundingClientRect()
+      pointer.set(
+        (event.clientX - rect.left) / rect.width * 2 - 1,
+        1 - (event.clientY - rect.top) / rect.height * 2
+      )
+      raycaster.setFromCamera(pointer, camera)
+    }
+  }
+}
+
 function UnifiedTestHook({ stageRef }) {
   useEffect(() => {
     const hook = {
@@ -668,6 +649,9 @@ function HomeStage({
   onDavidSelect,
   onDavidInteract,
   onPhaseChange,
+  look,
+  onAnimationsChange,
+  onAnimationStateChange,
   ariaLabel
 }) {
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
@@ -677,7 +661,6 @@ function HomeStage({
   const readyFlags = useRef({ rig: false, david: false })
 
   const stageRef = useRef({
-    initialized: false,
     phase: mode,
     transition: null,
     transitionCount: 0,
@@ -696,8 +679,18 @@ function HomeStage({
     getCanaryNodes: null,
     getDavidNodes: null,
     canaryHit: null,
-    pokeCanary: null
+    pokeCanary: null,
+    look,
+    rigReady: false,
+    rigShowcase: false
   })
+  stageRef.current.look = look
+
+  // The "Poke canary" control fires the same hop-or-glitch as tapping the perched bird.
+  const pokeNonce = look.pokeNonce
+  useEffect(() => {
+    if (pokeNonce) stageRef.current.pokeCanary?.()
+  }, [pokeNonce])
 
   const handlePhaseChange = useCallback((nextPhase) => {
     setPhase(nextPhase)
@@ -789,18 +782,20 @@ function HomeStage({
   return (
     <div ref={wrapperRef} style={{ width: '100%', height: '100%' }}>
       <Canvas
+        events={stageEvents}
+        camera={{ near: NEAR, far: 1000, fov: FOV_3D }}
         shadows
         dpr={[1, 2]}
         performance={{ min: 0.1 }}
         role="img"
         aria-label={ariaLabel}
       >
-        <PerspectiveCamera makeDefault manual position={[-6.8, 0.4, 0.004]} fov={FOV_2D} near={NEAR} far={1000} />
 
-        <StormLights config={config} stageRef={stageRef} />
+        <StormLights config={config} stageRef={stageRef} reducedMotion={reducedMotion} />
         <StudioLights stageRef={stageRef} />
-        <WireframeGrid stageRef={stageRef} />
-        <FloatingParticles count={isMobile ? 50 : 200} stageRef={stageRef} />
+        <NoirLights stageRef={stageRef} />
+        <HaloFloor stageRef={stageRef} y={CANARY_FLOOR_Y} reducedMotion={reducedMotion} />
+        <FloatingParticles count={isMobile ? 50 : 200} stageRef={stageRef} reducedMotion={reducedMotion} />
 
         {/* Canary 2D polygonal + 3D wireframe + member nodes load immediately */}
         <Suspense fallback={null}>
@@ -833,10 +828,11 @@ function HomeStage({
             stageRef={stageRef}
             reducedMotion={reducedMotion}
             onReady={handleRigReady}
+            onAnimationsChange={onAnimationsChange}
+            onAnimationStateChange={onAnimationStateChange}
           />
         </Suspense>
 
-        {/* Keep 3D Bloom + Glitch identical to today's 3D wireframe canary */}
         {show3dPost && (
           <EffectComposer multisampling={4}>
             <Bloom

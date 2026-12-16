@@ -1,5 +1,8 @@
 import type { FC } from 'react'
 import type { HeatSource, Placement } from '@/pages/AnatomyPage/anatomy'
+import type { CanaryState } from './canaryMoves'
+
+export type { CanaryState }
 
 export type ModelNode = {
   hash: string
@@ -31,6 +34,26 @@ export type InteractiveModelProps = {
   ariaLabel?: string
 }
 
+export type CanarySurface = 'wireframe' | 'solid' | 'realistic'
+/** 'none' holds the bird still; the rest are clips of the rigged canary GLB. */
+export type CanaryAnimation =
+  | 'none' | 'idle' | 'walk' | 'hop' | 'takeoff' | 'flap' | 'glide' | 'bound' | 'land'
+  | 'bank_left' | 'bank_right'
+
+export type HomeStageLook = {
+  surface: CanarySurface
+  animation: CanaryAnimation
+  lighting: 'storm' | 'studio' | 'noir'
+  lightIntensity: number
+  floor: 'halo' | 'dots' | 'off'
+  particles: boolean
+  palette2d: 'paper' | 'blueprint' | 'neon'
+  lines2d: 'fine' | 'bold' | 'none'
+  davidLighting: 'gallery' | 'neon' | 'noir'
+  /** Bump to make the perched canary hop or glitch. */
+  pokeNonce: number
+}
+
 export type HomeStageProps = {
   mode: VisualizationMode
   reducedMotion?: boolean
@@ -50,6 +73,11 @@ export type HomeStageProps = {
   onDavidSelect?: (address: string | null) => void
   onDavidInteract?: () => void
   onPhaseChange?: (phase: VisualizationPhase) => void
+  look: HomeStageLook
+  /** Clips the loaded rigged canary can play; empty until it loads. */
+  onAnimationsChange?: (animations: CanaryAnimation[]) => void
+  /** The rigged canary's animator state as it changes; null while the rig is not loaded. */
+  onAnimationStateChange?: (state: CanaryState | null) => void
   ariaLabel?: string
 }
 

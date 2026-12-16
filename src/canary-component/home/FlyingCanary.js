@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* eslint-disable react/no-unknown-property */
 /* eslint-disable react/prop-types */
-import { useGLTF } from '@react-three/drei'
+import { useGLTF, useTexture } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import React, { useEffect, useRef } from 'react'
 import * as THREE from 'three'
@@ -11,20 +11,12 @@ import { createLegMotion } from '../rig/canaryLegs'
 import { createPlumage } from '../rig/canaryPlumage'
 import { createScan } from '../rig/canaryScan'
 import { subdivideCanary } from '../rig/subdivideCanary'
-import { fitOffsets, trianglesOf } from '../rig/swapFit'
+import { nextStep, settleMove } from '../canaryMoves'
 import { DAVID_CROWN } from './DavidStage'
 import { FLIGHT, flightCamera, lookQuaternion } from './davidFlight'
 import { CANARY_SCALE, CANARY_URL } from './PolygonalCanary'
 
 const RIGGED_CANARY_URL = `${process.env.PUBLIC_URL || ''}/static/canary-rigged.glb`
-
-// Beak-to-tail world length of canary.glb in 3D.
-const CANARY_3D_LENGTH = 1.736
-const CANARY_3D_ORIGIN = new THREE.Vector3(0, -0.128, 0.004)
-
-// The rigged bird takes over from the 3D wireframe bird, a different mesh in a different pose.
-// Fitted onto its surface it starts out identical, then relaxes into its own shape.
-const SWAP_FIT_RELAX = [0.28, 0.6]
 
 // On David the bird keeps real proportions: a domestic canary is about 13 cm beak to tail, an
 // adult head about 23.5 cm chin to crown, and David's head runs from y 1.735 to 2.0 in david.glb.
@@ -42,6 +34,8 @@ const AXIS_X = new THREE.Vector3(1, 0, 0)
 const AXIS_Z = new THREE.Vector3(0, 0, 1)
 const IDENTITY = new THREE.Quaternion()
 const AIRBORNE = ['flap', 'glide', 'bound']
+const SHOWCASE_HOVER = 0.13
+const SHOWCASE_REVEAL = 1.1
 
 function clamp01(value) {
   return Math.max(0, Math.min(1, value))
@@ -56,16 +50,11 @@ function lerp(a, b, t) {
   return a + (b - a) * t
 }
 
-// Per-vertex offsets, applied after skinning, that morph the rigged bird posed as it takes over
-// (idle frame 0, standing on the 3D grid) onto the 3D wireframe bird.
-function addSwapFit(meshes, wires, staticGeometry) {
-  const staticMatrix = new THREE.Matrix4()
-    .makeRotationX(Math.PI / 2)
-    .scale(new THREE.Vector3().setScalar(CANARY_SCALE))
-  const triangles = trianglesOf(staticGeometry, staticMatrix)
+// Member nodes sit on canary.glb vertices, where the rig stands at idle frame 0. Each binds once to
+// its nearest rig vertex in that pose, then follows that vertex through skinning.
+function bindNodes(meshes) {
   const local = new THREE.Vector3()
-  const inverse = new THREE.Matrix4()
-  const fits = new Map()
+  const restMeshes = []
   for (const mesh of meshes) {
     if (!mesh.isSkinnedMesh) continue
     const count = mesh.geometry.attributes.position.count
@@ -73,39 +62,31 @@ function addSwapFit(meshes, wires, staticGeometry) {
     for (let i = 0; i < count; i += 1) {
       mesh.getVertexPosition(i, local).applyMatrix4(mesh.matrixWorld).toArray(world, i * 3)
     }
-    const offsets = fitOffsets(world, triangles)
-    inverse.copy(mesh.matrixWorld).invert()
-    const fit = new Float32Array(count * 3)
-    const target = new THREE.Vector3()
-    for (let i = 0; i < count; i += 1) {
-      mesh.getVertexPosition(i, local)
-      target.fromArray(world, i * 3)
-      target.x += offsets[i * 3]
-      target.y += offsets[i * 3 + 1]
-      target.z += offsets[i * 3 + 2]
-      target.applyMatrix4(inverse).sub(local).toArray(fit, i * 3)
-    }
-    // The contour shells share these attributes.
-    mesh.geometry.setAttribute('swapFit', new THREE.BufferAttribute(fit, 3))
-    fits.set(mesh, fit)
+    restMeshes.push({ mesh, world })
   }
-  // Scan wires are de-indexed copies of their parent's geometry.
-  for (const wire of wires) {
-    const fit = fits.get(wire.parent)
-    const index = wire.parent.geometry.index
-    const count = wire.geometry.attributes.position.count
-    const wireFit = new Float32Array(count * 3)
-    for (let k = 0; k < count; k += 1) {
-      const j = (index ? index.getX(k) : k) * 3
-      wireFit[k * 3] = fit[j]
-      wireFit[k * 3 + 1] = fit[j + 1]
-      wireFit[k * 3 + 2] = fit[j + 2]
+
+  const bindings = new WeakMap()
+  return (position, target) => {
+    let binding = bindings.get(position)
+    if (!binding) {
+      let nearest = Infinity
+      const anchor = local.fromArray(position)
+      for (const { mesh, world } of restMeshes) {
+        for (let i = 0; i < world.length; i += 3) {
+          const distance = target.fromArray(world, i).distanceToSquared(anchor)
+          if (distance < nearest) {
+            nearest = distance
+            binding = { mesh, index: i / 3 }
+          }
+        }
+      }
+      bindings.set(position, binding)
     }
-    wire.geometry.setAttribute('swapFit', new THREE.BufferAttribute(wireFit, 3))
+    binding.mesh.getVertexPosition(binding.index, target).applyMatrix4(binding.mesh.matrixWorld)
   }
 }
 
-function buildRigRuntime(gltf, gl, staticGeometry) {
+function buildRigRuntime(gltf, gl, staticGeometry, downTexture) {
   const mobile = window.matchMedia?.('(pointer: coarse)').matches
     && Math.min(window.screen.width, window.screen.height) < 768
   const quality = gl.capabilities.maxTextureSize < 4096 || mobile ? 'low' : 'high'
@@ -119,18 +100,17 @@ function buildRigRuntime(gltf, gl, staticGeometry) {
   const rig = clone(gltf.scene)
   const clips = clipsWithExtras(gltf)
   const animator = new CanaryAnimator(rig, clips, { initial: 'idle', cruise: false })
-  animator.freeze(0)
-  rig.updateMatrixWorld(true)
 
-  const bounds = new THREE.Box3().setFromObject(rig, true)
-  const center = bounds.getCenter(new THREE.Vector3())
-  const size = bounds.getSize(new THREE.Vector3())
-  rig.position.set(-center.x, -bounds.min.y, -center.z)
+  // The rig shares canary.glb's scene frame and idle frame 0 is canary.glb's pose, so at the static
+  // bird's transform it covers that bird exactly. `fitted` scales the beak-to-tail length to 1 for
+  // the perch; canary.glb's node turns its geometry's +Y into the beak direction.
+  staticGeometry.computeBoundingBox()
+  const length = staticGeometry.boundingBox.max.y - staticGeometry.boundingBox.min.y
+  const length3d = length * CANARY_SCALE
 
   const uScan = { value: 1 }
   const uGlitch = { value: 0 }
   const uGlitchTime = { value: 0 }
-  const uSwapFit = { value: 0 }
   const surfaceFill = { value: 0.78 }
 
   rig.traverse((object) => {
@@ -147,22 +127,43 @@ function buildRigRuntime(gltf, gl, staticGeometry) {
 
   const plumage = createPlumage(resources, meshes, {
     quality,
+    downTexture,
     surfaceFill,
     uScan,
     uGlitch,
-    uGlitchTime,
-    uSwapFit
+    uGlitchTime
   })
   const scan = createScan(resources, meshes, {
     uScan,
     uGlitch,
     uGlitchTime,
-    uSwapFit,
     quality
   })
   meshes.forEach((mesh) => {
     mesh.material = plumage.material
   })
+  // Surfaces the 3D viewer can put on the animated bird instead of its plumage.
+  const surfaces = {
+    realistic: plumage.material,
+    wireframe: new THREE.MeshStandardMaterial({
+      emissive: '#23313c', metalness: 0.45, roughness: 0.4, transparent: true
+    }),
+    solid: new THREE.MeshStandardMaterial({
+      color: '#d9dee8', metalness: 0.35, roughness: 0.42, flatShading: true
+    })
+  }
+  // Follow the original triangles, not the extra subdivisions used to smooth the feathers.
+  surfaces.wireframe.onBeforeCompile = (shader) => {
+    shader.vertexShader = `attribute vec3 scanCoarseBarycentric; varying vec3 vEdge;\n` +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvEdge = scanCoarseBarycentric;')
+    shader.fragmentShader = `varying vec3 vEdge;\n` + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      vec3 distancePx = vEdge / max(fwidth(vEdge), vec3(0.00001));
+      diffuseColor.a *= 1.0 - smoothstep(0.12, 0.80, min(min(distancePx.x, distancePx.y), distancePx.z));
+      if (diffuseColor.a < 0.02) discard;
+    `)
+  }
+  resources.push(surfaces.wireframe, surfaces.solid)
 
   const legs = createLegMotion(rig)
   const state = {
@@ -178,18 +179,25 @@ function buildRigRuntime(gltf, gl, staticGeometry) {
   })
 
   fitted.add(rig)
-  fitted.scale.setScalar(1 / Math.max(size.z, 0.001))
+  fitted.scale.setScalar(1 / length)
   hero.add(fitted)
 
-  hero.scale.setScalar(CANARY_3D_LENGTH)
-  hero.position.copy(CANARY_3D_ORIGIN)
+  hero.scale.setScalar(length3d)
   animator.freeze(0)
   hero.updateMatrixWorld(true)
-  addSwapFit(meshes, scan.wires, staticGeometry)
+  const sampleRigNode = bindNodes(meshes)
 
   const feet = ['leg_left_foot_end', 'leg_right_foot_end'].map((name) => rig.getObjectByName(name))
   const footWorldA = new THREE.Vector3()
   const footWorldB = new THREE.Vector3()
+
+  const feetCenter = (out) => {
+    hero.updateMatrixWorld(true)
+    if (!feet[0] || !feet[1]) return out.set(hero.position.x, hero.position.z)
+    feet[0].getWorldPosition(footWorldA)
+    feet[1].getWorldPosition(footWorldB)
+    return out.set((footWorldA.x + footWorldB.x) * 0.5, (footWorldA.z + footWorldB.z) * 0.5)
+  }
 
   // Shift hero so the feet straddle target.xz and the lower foot touches target.y.
   const placeFeetAt = (target) => {
@@ -214,12 +222,31 @@ function buildRigRuntime(gltf, gl, staticGeometry) {
     perch.quat.copy(hero.quaternion)
   }
 
+  const bankable = Boolean(animator.available('glide') && animator._bankActions.some(Boolean))
+  const animations = [
+    ...animator.states,
+    ...(bankable ? ['bank_left', 'bank_right'] : [])
+  ]
+
   return {
     hero,
+    length3d,
     animator,
+    animations,
+    sampleRigNode,
+    meshes,
+    surfaces,
+    surface: 'realistic',
+    showcase: false,
+    // The view settings' move, and the move the bird is heading for once one-shots settle.
+    move: null,
+    goal: 'none',
+    showcaseReveal: 1,
+    showcaseLift: 0,
     scan,
     state,
     placeFeetAt,
+    feetCenter,
     perch,
     setPerch,
     perchYaw: CANARY_PERCH_YAW,
@@ -233,7 +260,6 @@ function buildRigRuntime(gltf, gl, staticGeometry) {
     glitchKind: 'periodic',
     nextGlitchAt: 5.5,
     clock: 0,
-    uSwapFit,
     dispose: () => {
       animator.dispose()
       scan.dispose()
@@ -304,8 +330,98 @@ function headingOf(vector) {
   return Math.atan2(vector.x, vector.z)
 }
 
-function FlyingCanary({ stageRef, reducedMotion, onReady }) {
+function applySurface(r, surface) {
+  if (r.surface === surface) return
+  r.surface = surface
+  r.meshes.forEach((mesh) => {
+    mesh.material = r.surfaces[surface]
+    mesh.children.forEach((child) => {
+      if (child.name.startsWith('contour-plumage')) child.visible = surface === 'realistic'
+    })
+  })
+}
+
+// The rig at the static bird's exact transform: idle frame 0 covers canary.glb, every clip plays
+// at that one size.
+function placeAtStatic(r, lift = 0) {
+  r.hero.scale.setScalar(r.length3d)
+  r.hero.quaternion.identity()
+  r.hero.position.set(0, lift, 0)
+}
+
+// 2D <-> 3D: the rig is the wireframe the white 2D polygons dissolve into, still in idle frame 0.
+function holdWire(r, opacity) {
+  applySurface(r, 'wireframe')
+  r.surfaces.wireframe.opacity = opacity
+  r.scan.setScan(1)
+  r.scan.setGlitch(0, r.clock)
+  if (r.animator.state !== 'idle') r.animator._go('idle', { fade: 0 })
+  r.animator.freeze(0)
+  r.state.airborne = false
+  r.hero.visible = opacity > 0.005
+  placeAtStatic(r)
+}
+
+// Settled 3D: the rigged bird in the chosen surface, held in idle frame 0 ("Still") or walked
+// through the animator's state diagram to the chosen move.
+function runShowcase(r, look, dt, reducedMotion) {
+  const { animator } = r
+  if (!r.showcase) {
+    r.showcase = true
+    r.move = null
+    r.hop = null
+    r.scan.setGlitch(0, r.clock)
+    r.surface = null
+    r.surfaces.wireframe.opacity = 1
+  }
+
+  const surface = look.surface
+  if (surface !== r.surface && surface === 'realistic') r.showcaseReveal = reducedMotion ? 1 : 0
+  applySurface(r, surface)
+  // Realistic scans in from the neon wireframe to the yellow plumage.
+  if (surface === 'realistic') {
+    r.showcaseReveal = Math.min(1, r.showcaseReveal + dt / SHOWCASE_REVEAL)
+    r.scan.setScan(0.5 + 0.5 * smoothstep(0, 1, r.showcaseReveal))
+  } else {
+    r.scan.setScan(1)
+  }
+
+  if (look.animation !== r.move) {
+    r.move = look.animation
+    r.goal = look.animation
+    animator.setBank(look.animation === 'bank_left' ? -1 : look.animation === 'bank_right' ? 1 : 0)
+  }
+  const step = nextStep(animator.state, r.goal)
+  if (step) animator.request(step)
+
+  const airborne = AIRBORNE.includes(animator.state)
+  r.state.airborne = airborne
+  r.state.turn = 0
+  if (r.goal === 'none' && animator.state === 'idle') animator.freeze(0)
+  else animator.update(dt)
+
+  r.showcaseLift = THREE.MathUtils.damp(r.showcaseLift, airborne ? SHOWCASE_HOVER : 0, 4, dt)
+  r.hero.visible = true
+  placeAtStatic(r, r.showcaseLift)
+  r.hero.updateMatrixWorld(true)
+}
+
+function trackFeet(r, stage) {
+  stage.feet ??= new THREE.Vector2()
+  r.feetCenter(stage.feet)
+}
+
+function endShowcase(r) {
+  r.showcase = false
+  r.showcaseLift = 0
+  r.animator.setBank(0)
+  r.surfaces.wireframe.opacity = 1
+  applySurface(r, 'realistic')
+}
+
+function FlyingCanary({ stageRef, reducedMotion, onReady, onAnimationsChange, onAnimationStateChange }) {
   const gltf = useGLTF(RIGGED_CANARY_URL)
+  const downTexture = useTexture(`${process.env.PUBLIC_URL || ''}/static/canary-down.webp`)
   const { nodes: staticNodes } = useGLTF(CANARY_URL)
   const { gl, camera } = useThree()
   const containerRef = useRef(null)
@@ -317,7 +433,11 @@ function FlyingCanary({ stageRef, reducedMotion, onReady }) {
     const container = containerRef.current
     if (!container) return undefined
     const stage = stageRef.current
-    const runtime = buildRigRuntime(gltf, gl, staticNodes.canary.geometry)
+    downTexture.wrapS = downTexture.wrapT = THREE.RepeatWrapping
+    downTexture.needsUpdate = true
+    const runtime = buildRigRuntime(gltf, gl, staticNodes.canary.geometry, downTexture)
+    stage.sampleRigNode = runtime.sampleRigNode
+    stage.rigReady = true
     runtimeRef.current = runtime
     container.add(runtime.hero)
     runtime.hero.visible = false
@@ -357,8 +477,22 @@ function FlyingCanary({ stageRef, reducedMotion, onReady }) {
       glitch('tap', 0.6)
     }
 
+    // A one-shot the view settings asked for is done once the bird reaches its exit.
+    const offState = runtime.animator.on('state', (next) => {
+      runtime.goal = settleMove(runtime.goal, next)
+      onAnimationStateChange?.(next)
+    })
+
     onReady?.(true)
+    onAnimationsChange?.(runtime.animations)
+    onAnimationStateChange?.(runtime.animator.state)
     return () => {
+      offState()
+      stage.rigShowcase = false
+      stage.rigReady = false
+      stage.sampleRigNode = null
+      onAnimationsChange?.([])
+      onAnimationStateChange?.(null)
       stage.triggerCanaryGlitch = null
       stage.canaryHit = null
       stage.pokeCanary = null
@@ -367,7 +501,7 @@ function FlyingCanary({ stageRef, reducedMotion, onReady }) {
       runtime.dispose()
       runtimeRef.current = null
     }
-  }, [gltf, staticNodes, gl, camera, stageRef, onReady])
+  }, [gltf, downTexture, staticNodes, gl, camera, stageRef, onReady, onAnimationsChange, onAnimationStateChange])
 
   useFrame((_, rawDelta) => {
     const r = runtimeRef.current
@@ -378,6 +512,18 @@ function FlyingCanary({ stageRef, reducedMotion, onReady }) {
     r.clock += dt
 
     const phase = s.phase
+    s.rigShowcase = phase === '3d' && !transition
+    if (s.rigShowcase) {
+      runShowcase(r, s.look, dt, reducedRef.current)
+      trackFeet(r, s)
+      return
+    }
+    if (r.showcase) endShowcase(r)
+    if (transition?.key === '2d->3d') {
+      holdWire(r, s.wireOpacity)
+      trackFeet(r, s)
+      return
+    }
     const visible = phase === '3d->david' || phase === 'david' || phase === 'david->2d'
     r.hero.visible = visible
     if (!visible) return
@@ -396,9 +542,9 @@ function FlyingCanary({ stageRef, reducedMotion, onReady }) {
         }
         r.setPerch(r.perchYaw)
         lookQuaternion(transition.from.pos, transition.from.target, qTemp)
-        r.startRel.subVectors(CANARY_3D_ORIGIN, transition.from.pos)
+        r.startRel.copy(transition.from.pos).negate()
           .applyQuaternion(qTemp.invert())
-          .multiplyScalar(CANARY_PERCH_LENGTH / CANARY_3D_LENGTH)
+          .multiplyScalar(CANARY_PERCH_LENGTH / r.length3d)
       }
     }
 
@@ -406,7 +552,6 @@ function FlyingCanary({ stageRef, reducedMotion, onReady }) {
       const t = transition.time
       const dir = transition.dir
       r.scan.setScan(0.5 + 0.5 * smoothstep(0.02, 0.55, t))
-      r.uSwapFit.value = 1 - smoothstep(SWAP_FIT_RELAX[0], SWAP_FIT_RELAX[1], t)
 
       // The clip state follows the direction of play: leave the ground as the path starts moving,
       // land as it stops, so a rewind takes off from David's head and lands on the 3D grid.
@@ -426,10 +571,8 @@ function FlyingCanary({ stageRef, reducedMotion, onReady }) {
 
       let bank = 0
       if (t < FLIGHT.rebase) {
-        // Standing in for the 3D wireframe canary while the plumage fills in.
-        r.hero.scale.setScalar(CANARY_3D_LENGTH)
-        r.hero.position.copy(CANARY_3D_ORIGIN)
-        r.hero.quaternion.identity()
+        // Still on the 3D grid while the plumage fills in.
+        placeAtStatic(r)
       } else {
         flightPoint(t, transition, r, point0)
         flightPoint(t + TANGENT_STEP, transition, r, point1)
@@ -535,9 +678,9 @@ function FlyingCanary({ stageRef, reducedMotion, onReady }) {
     } else {
       r.scan.setGlitch(0, r.clock)
     }
-  })
+  }, -0.5)
 
   return <group ref={containerRef} />
 }
 
-export { CANARY_3D_LENGTH, CANARY_3D_ORIGIN, FlyingCanary, RIGGED_CANARY_URL }
+export { FlyingCanary, RIGGED_CANARY_URL }

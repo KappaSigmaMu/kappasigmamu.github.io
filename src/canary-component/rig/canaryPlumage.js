@@ -92,6 +92,12 @@ const featherPars = /* glsl */ `
       edge * (0.19 + seed * 0.07) + seed * 0.025) * resolved;
   }
 
+  uniform sampler2D uDownTexture;
+
+  float fiberGrain(vec2 uv) {
+    return clamp((texture2D(uDownTexture, uv).r - 0.515) * 15.0, -2.8, 2.8);
+  }
+
   vec3 plumageFeathers() {
     vec3 p = vPlumagePosition;
     vec3 weights = pow(abs(normalize(vPlumageNormal)), vec3(4.0));
@@ -100,6 +106,13 @@ const featherPars = /* glsl */ `
     vec2 down = plumageDown(p.zy * contourScale) * weights.x
       + plumageDown(p.xz * contourScale) * weights.y
       + plumageDown(p.xy * contourScale) * weights.z;
+    // The teaser's feather photograph adds relief and pigment in bind space, not screen space.
+    vec2 flow = vec2(p.y * 0.89 - p.z * 0.46, -p.z * 0.89 - p.y * 0.46);
+    vec2 detail = vec2(5.6, 5.0);
+    float fibers = fiberGrain(flow * detail + vec2(0.35, 0.17)) * weights.x
+      + fiberGrain(vec2(p.x, -p.z) * detail + vec2(0.54, 0.29)) * weights.y
+      + fiberGrain(vec2(p.x, -p.y) * detail + vec2(0.56, 0.68)) * weights.z;
+    down += fibers * vec2(0.00012, -0.32);
     if (vPlumageContour.x > 0.0) {
       down += plumageCoverts(vPlumageVane.xy) * vPlumageContour.x;
     }
@@ -140,8 +153,6 @@ const restVertex = (shader, uniforms) => {
     uniform float uPlumageDepth;
     uniform float uGlitch;
     uniform float uGlitchTime;
-    uniform float uSwapFit;
-    attribute vec3 swapFit;
     attribute float scanArrival;
     attribute float plumageFlight;
     attribute vec4 plumageVane;
@@ -182,7 +193,6 @@ const restVertex = (shader, uniforms) => {
     vPlumageContour = plumageContour;
     vPlumageTail = plumageTail;
     #include <skinning_vertex>
-    transformed += swapFit * uSwapFit;
     vScanArrival = scanArrival;
   `)
 }
@@ -266,11 +276,11 @@ const makeContourShells = (resources, mesh, uniforms) => {
 
 export const createPlumage = (resources, meshes, {
   quality = 'high',
+  downTexture,
   surfaceFill = { value: 0.7 },
   uScan,
   uGlitch,
-  uGlitchTime,
-  uSwapFit
+  uGlitchTime
 } = {}) => {
   const bounds = new Box3()
   for (const mesh of meshes) {
@@ -278,9 +288,10 @@ export const createPlumage = (resources, meshes, {
     bounds.union(mesh.geometry.userData.plumageBounds || mesh.geometry.boundingBox)
   }
   const size = bounds.getSize(new Vector3())
-  const uniforms = { uScan, uGlitch, uGlitchTime, uSwapFit, uSurfaceFill: surfaceFill }
+  const uniforms = { uScan, uGlitch, uGlitchTime, uSurfaceFill: surfaceFill }
   const shaderUniforms = {
     ...uniforms,
+    uDownTexture: { value: downTexture },
     uPlumageMin: { value: bounds.min },
     uPlumageDepth: { value: size.z },
     uPlumageExtent: { value: size.clone().multiplyScalar(1 / size.z) }

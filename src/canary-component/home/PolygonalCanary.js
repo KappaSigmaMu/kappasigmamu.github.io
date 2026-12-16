@@ -12,7 +12,18 @@ const CANARY_URL = `${process.env.PUBLIC_URL || ''}/static/canary.glb`
 // World-space bounds of canary.glb at scale 0.4:
 // X: [-0.284, 0.284], Y: [-0.128, 0.940], Z: [-0.864, 0.872] (beak at +Z, tail at -Z)
 const CANARY_SCALE = 0.4
+// The 3D floor: the lowest point of canary.glb (its toes) in world space.
+const CANARY_FLOOR_Y = -0.128
 const HALF_PI = Math.PI / 2
+
+// 2D viewer palettes: surface fill, polygon line, and the member dot colour on top of them.
+const PALETTES_2D = {
+  paper: { fill: '#ffffff', line: '#030305', node: '#050505' },
+  blueprint: { fill: '#06132b', line: '#01ffff', node: '#ffffff' },
+  neon: { fill: '#050505', line: '#e6007a', node: '#01ffff' }
+}
+// Line width scale and strength per 2D "Lines" option.
+const LINES_2D = { fine: [1, 1], bold: [1.9, 1], none: [1, 0] }
 
 function clamp01(value) {
   return Math.max(0, Math.min(1, value))
@@ -228,6 +239,9 @@ const POLY_VERTEX_SHADER = /* glsl */ `
 const POLY_FRAGMENT_SHADER = /* glsl */ `
   uniform float uReveal;
   uniform float uOpacity;
+  uniform vec3 uFill;
+  uniform vec3 uLine;
+  uniform vec2 uLines;
   varying vec3 vBarycentric;
   varying float vScanArrival;
   varying float vScanTint;
@@ -256,10 +270,10 @@ const POLY_FRAGMENT_SHADER = /* glsl */ `
     // Thin dense micro-triangles (claws/beak tip) so the white canary stays crisp and graphic.
     float density = mix(smoothstep(2.0, 5.8, spacing), 0.78, contour);
     float edgeDist = min(pixels.x, min(pixels.y, pixels.z));
-    float line = (1.0 - smoothstep(0.38, 1.25, edgeDist)) * density;
+    float line = (1.0 - smoothstep(0.38 * uLines.x, 1.25 * uLines.x, edgeDist)) * density * uLines.y;
 
-    // Pure white fill with crisp black polygon lines.
-    vec3 baseColor = mix(vec3(1.0), vec3(0.01, 0.01, 0.02), line * 0.96);
+    // Palette fill with crisp polygon lines (white and black by default).
+    vec3 baseColor = mix(uFill, uLine, line * 0.96);
 
     // Glowing cyan/magenta scan front during 2D <-> 3D transition.
     float scanActive = smoothstep(0.0, 0.05, uReveal) * (1.0 - smoothstep(0.92, 1.0, uReveal));
@@ -286,7 +300,10 @@ function PolygonalCanary({ stageRef, config }) {
   const polyMaterial = useMemo(() => new THREE.ShaderMaterial({
     uniforms: {
       uReveal: { value: 0 },
-      uOpacity: { value: 1 }
+      uOpacity: { value: 1 },
+      uFill: { value: new THREE.Color(PALETTES_2D.paper.fill) },
+      uLine: { value: new THREE.Color(PALETTES_2D.paper.line) },
+      uLines: { value: new THREE.Vector2(1, 1) }
     },
     vertexShader: POLY_VERTEX_SHADER,
     fragmentShader: POLY_FRAGMENT_SHADER,
@@ -300,7 +317,8 @@ function PolygonalCanary({ stageRef, config }) {
 
   const wireMaterial = useMemo(() => new THREE.MeshStandardMaterial({
     wireframe: true,
-    metalness: config.model?.metalness ?? 0.8,
+    emissive: '#23313c',
+    metalness: config.model?.metalness ?? 0.45,
     roughness: Math.min(config.model?.roughness ?? 0.2, 1),
     color: new THREE.Color(brandPalette[config.model?.color ?? 'white']),
     transparent: true,
@@ -319,12 +337,18 @@ function PolygonalCanary({ stageRef, config }) {
     const wire = wireMeshRef.current
     if (!poly || !wire) return
 
-    polyMaterial.uniforms.uReveal.value = s.polyReveal
-    polyMaterial.uniforms.uOpacity.value = s.polyOpacity
+    const { uniforms } = polyMaterial
+    const palette = PALETTES_2D[s.look.palette2d]
+    uniforms.uReveal.value = s.polyReveal
+    uniforms.uOpacity.value = s.polyOpacity
+    uniforms.uFill.value.set(palette.fill)
+    uniforms.uLine.value.set(palette.line)
+    uniforms.uLines.value.fromArray(LINES_2D[s.look.lines2d])
     poly.visible = s.polyOpacity > 0.005 && s.polyReveal < 0.995
 
+    // Once loaded, the animated rig is the 3D bird; this wireframe only stands in until then.
     wireMaterial.opacity = s.wireOpacity
-    wire.visible = s.wireOpacity > 0.005
+    wire.visible = s.wireOpacity > 0.005 && !s.rigReady
   })
 
   return (
@@ -344,7 +368,7 @@ function PolygonalCanary({ stageRef, config }) {
 
 const tempColor = new THREE.Color()
 const targetColor = new THREE.Color()
-const blackColor = new THREE.Color('#050505')
+const nodeColor2d = new THREE.Color()
 const cyanColor = new THREE.Color(brandPalette.ciano)
 const magentaColor = new THREE.Color(brandPalette.magenta)
 
@@ -389,11 +413,15 @@ function CanaryNode({
       return
     }
 
-    group.position.set(
-      pos2d[0] + (pos3d[0] - pos2d[0]) * blend,
-      pos2d[1] + (pos3d[1] - pos2d[1]) * blend,
-      pos2d[2] + (pos3d[2] - pos2d[2]) * blend
-    )
+    if (s.rigShowcase) {
+      s.sampleRigNode(pos3d, group.position)
+    } else {
+      group.position.set(
+        pos2d[0] + (pos3d[0] - pos2d[0]) * blend,
+        pos2d[1] + (pos3d[1] - pos2d[1]) * blend,
+        pos2d[2] + (pos3d[2] - pos2d[2]) * blend
+      )
+    }
 
     const baseScale = baseScale2d + (baseScale3d - baseScale2d) * blend
     const pulse = active ? 1.65 + Math.sin(state.clock.getElapsedTime() * 4) * 0.22 : 1
@@ -403,7 +431,7 @@ function CanaryNode({
     if (active || hovered) {
       targetColor.copy(magentaColor)
     } else {
-      targetColor.copy(blackColor).lerp(cyanColor, blend)
+      targetColor.copy(nodeColor2d.set(PALETTES_2D[s.look.palette2d].node)).lerp(cyanColor, blend)
     }
     inst.color.lerp(targetColor, active || hovered ? 0.85 : 0.25)
   })
@@ -546,4 +574,4 @@ function CanaryNodes({
   )
 }
 
-export { CANARY_SCALE, CANARY_URL, CanaryNodes, PolygonalCanary }
+export { CANARY_FLOOR_Y, CANARY_SCALE, CANARY_URL, CanaryNodes, PolygonalCanary }
