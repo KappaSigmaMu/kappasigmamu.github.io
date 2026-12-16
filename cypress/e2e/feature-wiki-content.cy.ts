@@ -2,16 +2,23 @@ describe('Wiki build guard: Cyborg guide and Wiki render content', () => {
   it('renders the Cyborg guide journey', () => {
     cy.visit('/guide')
 
-    cy.contains('Cyborg Guide').should('be.visible')
-    cy.contains('The journey').should('be.visible')
-    cy.contains('To become a Cyborg means to get a membership in the Kappa Sigma Mu Society.').should('be.visible')
-    cy.wait(600)
+    cy.contains('h1', 'Cyborg Guide').should('be.visible')
+    cy.contains('a', 'View my journey').should('have.attr', 'href', '/profile')
 
-    cy.contains('.h1', 'Bidder').scrollIntoView({ duration: 800 }).should('be.visible')
-    cy.contains('Place a Bid').should('be.visible')
-    cy.contains('.h1', 'Candidate').scrollIntoView({ duration: 800 }).should('be.visible')
-    cy.contains('Request a Payout').scrollIntoView({ duration: 800 }).should('be.visible')
-    cy.wait(600)
+    const stages = ['Human', 'Bidder', 'Candidate', 'Cyborg', 'Ranked']
+    const images = new Set<string>()
+    cy.get('ol[aria-label="The journey"] > li').should('have.length', stages.length).each(($stop, index) => {
+      cy.wrap($stop).within(() => {
+        cy.contains('h2', stages[index]).scrollIntoView({ duration: 400 }).should('be.visible')
+        cy.get('section img').should('be.visible').and(($img) => {
+          expect($img[0].naturalWidth).to.be.greaterThan(0)
+        }).then(($img) => {
+          images.add($img[0].currentSrc)
+        })
+      })
+    }).then(() => expect(images.size).to.equal(stages.length))
+    cy.contains('h2', 'Cyborg').closest('li').find('aside').should('contain', 'Defender')
+    cy.contains('a', 'collect your bid reward').should('have.attr', 'href', '/explore/payouts')
   })
 
   it('renders the wiki article from public/wiki/Cyborg-Guide.md', () => {

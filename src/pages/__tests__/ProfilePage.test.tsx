@@ -12,6 +12,7 @@ const ADDRESS = '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY'
 let mockLevel: SocietyAccountLevel = 'human'
 let mockConnected = true
 let mockDefender: string | undefined
+let mockRank = 0
 let mockBlock: number | undefined = 5
 let mockSigner = true
 let mockLoading = false
@@ -37,7 +38,10 @@ jest.mock('../../chain/society/SocietyContext', () => ({
     info: { data: { defender: mockDefender }, isLoading: false, error: mockError },
     bids: { data: [{ who: ADDRESS, kind: { type: 'Deposit' } }], error: null },
     candidates: { data: [], error: null },
-    memberEntries: { data: [], error: null }
+    memberEntries: {
+      data: mockLevel === 'cyborg' ? [{ accountId: ADDRESS, member: { rank: mockRank, strikes: 0 } }] : [],
+      error: null
+    }
   })
 }))
 jest.mock('../../chain/hooks', () => ({
@@ -74,6 +78,7 @@ beforeEach(() => {
   mockLevel = 'human'
   mockConnected = true
   mockDefender = undefined
+  mockRank = 0
   mockBlock = 5
   mockSigner = true
   mockLoading = false
@@ -126,9 +131,27 @@ it('recognizes the defending member across address prefixes', () => {
   mockLevel = 'cyborg'
   mockDefender = normalizeAddress(ADDRESS, 2)
   renderProfile()
-  expect(screen.getByRole('button', { name: 'Step 5 Defender You are here' })).toHaveAttribute('aria-current', 'step')
+  expect(screen.getByRole('button', { name: 'Side path Defender You are here' }))
+    .toHaveAttribute('aria-current', 'step')
   expect(screen.getByRole('link', { name: 'Submit Proof of Ink' }))
     .toHaveAttribute('href', '/explore/poi/submit?rpc=ws://localhost:8000')
+})
+
+it('goes straight from Cyborg to Ranked and keeps the account marker on Ranked during a challenge preview', () => {
+  mockLevel = 'cyborg'
+  mockRank = 1
+  renderProfile()
+  const ranked = screen.getByRole('button', { name: 'Step 5 Ranked You are here' })
+  expect(ranked).toHaveAttribute('aria-current', 'step')
+  expect(screen.getByRole('link', { name: 'View Payouts' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Side path Defender' }))
+  expect(screen.getByRole('button', { name: 'Submit Proof of Ink' })).toBeDisabled()
+  expect(ranked).toHaveAttribute('aria-current', 'step')
+  fireEvent.click(screen.getByRole('button', { name: 'Previous level' }))
+  expect(screen.getByRole('img', { name: 'Cyborg journey canary' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Next level' }))
+  expect(ranked).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: 'Next level' })).toBeDisabled()
 })
 
 it('previews other stages without moving You are here or enabling their actions', () => {
@@ -192,7 +215,7 @@ it('disables actions when Society data cannot be loaded', () => {
 
 it('resets the preview when the account level changes', () => {
   const view = renderProfile()
-  fireEvent.click(screen.getByRole('button', { name: 'Step 5 Defender' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Step 5 Ranked' }))
   mockLevel = 'bidder'
   view.rerender(<MemoryRouter><ThemeProvider theme={Theme}><ProfilePage /></ThemeProvider></MemoryRouter>)
   expect(screen.getByRole('button', { name: 'Step 2 Bidder You are here' })).toHaveAttribute('aria-pressed', 'true')
