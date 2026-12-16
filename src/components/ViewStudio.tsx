@@ -11,12 +11,13 @@ export const DEFAULT_LOOK: HomeStageLook = {
   animation: 'none',
   lighting: 'storm',
   lightIntensity: 1,
-  floor: 'halo',
+  floor: 'circle',
   particles: true,
   palette2d: 'paper',
   lines2d: 'fine',
   davidLighting: 'gallery',
-  pokeNonce: 0
+  pokeNonce: 0,
+  glitchNonce: 0
 }
 
 const ANIMATION_LABELS: Record<CanaryAnimation, string> = {
@@ -124,6 +125,15 @@ export function ViewStudio({
       disabled: canaryState ? !canPick(value, canaryState) : value !== 'none'
     }))
   const flightMoves = moveOptions(FLIGHT_MOVES)
+  const glitchAction = (
+    <Action
+      type="button"
+      disabled={reducedMotion}
+      onClick={() => onLookChange({ glitchNonce: look.glitchNonce + 1 })}
+    >
+      Glitch
+    </Action>
+  )
 
   let controls: ReactNode
   if (mode === '3d') {
@@ -162,7 +172,11 @@ export function ViewStudio({
           options={[
             { value: 'storm', label: 'Storm' },
             { value: 'studio', label: 'Studio' },
-            { value: 'noir', label: 'Noir' }
+            { value: 'noir', label: 'Noir' },
+            { value: 'neon', label: 'Neon' },
+            { value: 'sunset', label: 'Sunset' },
+            { value: 'aurora', label: 'Aurora' },
+            { value: 'spotlight', label: 'Spotlight' }
           ]}
           onChange={(lighting) => onLookChange({ lighting })}
         />
@@ -181,7 +195,9 @@ export function ViewStudio({
           legend="Floor"
           value={look.floor}
           options={[
-            { value: 'halo', label: 'Halo' },
+            { value: 'circle', label: 'Circle' },
+            { value: 'rings', label: 'Circular grid' },
+            { value: 'square', label: 'Square grid' },
             { value: 'dots', label: 'Dots' },
             { value: 'off', label: 'Off' }
           ]}
@@ -195,6 +211,7 @@ export function ViewStudio({
           />
           <span>Particles</span>
         </Toggle>
+        {glitchAction}
       </>
     )
   } else if (mode === '2d') {
@@ -250,6 +267,7 @@ export function ViewStudio({
         >
           Poke canary
         </Action>
+        {glitchAction}
       </>
     )
   }

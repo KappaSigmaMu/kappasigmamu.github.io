@@ -253,12 +253,8 @@ function buildRigRuntime(gltf, gl, staticGeometry, downTexture) {
     // Start of the flight in camera space, scaled down to perch size (set per transition).
     startRel: new THREE.Vector3(),
     transitionId: -1,
-    lastTime: 0,
     hop: null,
     glitchRemaining: 0,
-    glitchDuration: 0,
-    glitchKind: 'periodic',
-    nextGlitchAt: 5.5,
     clock: 0,
     dispose: () => {
       animator.dispose()
@@ -269,23 +265,18 @@ function buildRigRuntime(gltf, gl, staticGeometry, downTexture) {
   }
 }
 
-// Compute crisp multi-pulse brand-book glitch strength (0..1) over a burst window.
-function evalGlitchEnvelope(elapsed, duration, kind) {
-  if (duration <= 0 || elapsed < 0 || elapsed >= duration) return 0
-  const u = elapsed / duration
-  if (kind === 'landing' || kind === 'tap') {
-    // Starts full wireframe flash, stutters cleanly back to solid yellow.
-    if (u < 0.22) return 0.98
-    if (u < 0.34) return 0.15
-    if (u < 0.56) return 0.92
-    if (u < 0.68) return 0.08
-    if (u < 0.84) return 0.65
-    return 0
-  }
-  // Short staccato brand-book glitch while idle on David's head.
-  if (u < 0.28) return 0.88
-  if (u < 0.45) return 0.1
-  if (u < 0.78) return 0.76
+const GLITCH_DURATION = 0.6
+
+// Brand-book glitch strength (0..1) over a burst: a full wireframe flash that stutters cleanly
+// back to solid yellow.
+function evalGlitchEnvelope(elapsed) {
+  const u = elapsed / GLITCH_DURATION
+  if (u < 0 || u >= 1) return 0
+  if (u < 0.22) return 0.98
+  if (u < 0.34) return 0.15
+  if (u < 0.56) return 0.92
+  if (u < 0.68) return 0.08
+  if (u < 0.84) return 0.65
   return 0
 }
 
@@ -442,12 +433,10 @@ function FlyingCanary({ stageRef, reducedMotion, onReady, onAnimationsChange, on
     container.add(runtime.hero)
     runtime.hero.visible = false
 
-    const glitch = (kind, duration) => {
-      runtime.glitchKind = kind
-      runtime.glitchDuration = duration
-      runtime.glitchRemaining = duration
+    // The view settings' "Glitch" control, on the perched bird.
+    stage.triggerCanaryGlitch = () => {
+      runtime.glitchRemaining = GLITCH_DURATION
     }
-    stage.triggerCanaryGlitch = (kind = 'landing') => glitch(kind, kind === 'landing' ? 0.6 : 0.28)
 
     // Screen-space hit test against the perched bird, generous for touch.
     stage.canaryHit = (clientX, clientY, pointerType) => {
@@ -466,15 +455,13 @@ function FlyingCanary({ stageRef, reducedMotion, onReady, onAnimationsChange, on
       return Math.hypot(clientX - x, clientY - y) <= reach
     }
 
-    // Tap or click: hop and turn on the crown, or glitch out, at even odds.
+    // Tap or click: hop and turn on the crown.
     stage.pokeCanary = () => {
-      if (reducedRef.current || stage.phase !== 'david' || runtime.hop || runtime.glitchRemaining > 0) return
-      if (Math.random() < 0.5 && runtime.animator.state === 'idle' && runtime.animator.request('hop')) {
+      if (reducedRef.current || stage.phase !== 'david' || runtime.hop) return
+      if (runtime.animator.state === 'idle' && runtime.animator.request('hop')) {
         const turn = (0.5 + Math.random() * 0.9) * (Math.random() < 0.5 ? -1 : 1)
         runtime.hop = { fromYaw: runtime.perchYaw, toYaw: runtime.perchYaw + turn }
-        return
       }
-      glitch('tap', 0.6)
     }
 
     // A one-shot the view settings asked for is done once the bird reaches its exit.
@@ -514,8 +501,10 @@ function FlyingCanary({ stageRef, reducedMotion, onReady, onAnimationsChange, on
     const phase = s.phase
     s.rigShowcase = phase === '3d' && !transition
     if (s.rigShowcase) {
+      // The floor centres on the bird's rest pose, so it holds still while the bird moves.
+      const entering = !r.showcase
       runShowcase(r, s.look, dt, reducedRef.current)
-      trackFeet(r, s)
+      if (entering) trackFeet(r, s)
       return
     }
     if (r.showcase) endShowcase(r)
@@ -530,7 +519,6 @@ function FlyingCanary({ stageRef, reducedMotion, onReady, onAnimationsChange, on
 
     if (transition && transition.id !== r.transitionId) {
       r.transitionId = transition.id
-      r.lastTime = transition.time
       if (phase === '3d->david') {
         // A forward flight lands facing the default way; a rewind starts wherever hops left it.
         r.hop = null
@@ -611,16 +599,8 @@ function FlyingCanary({ stageRef, reducedMotion, onReady, onAnimationsChange, on
       }
       r.animator.setBank(bank)
       r.animator.update(dt)
-
-      if (!reducedMotion && dir > 0 && r.lastTime < FLIGHT.touch && t >= FLIGHT.touch) {
-        r.glitchKind = 'landing'
-        r.glitchDuration = 0.6
-        r.glitchRemaining = 0.6
-      }
-      r.lastTime = t
-      if (t >= FLIGHT.touch) r.nextGlitchAt = r.clock + 4.5 + Math.random() * 5
     } else if (phase === 'david') {
-      // Perched on David's head with the idle clip, now and then a hop or a glitch.
+      // Perched on David's head with the idle clip; pokes hop, the Glitch control glitches.
       r.state.airborne = false
       r.state.turn = 0
       r.animator.setBank(0)
@@ -645,21 +625,14 @@ function FlyingCanary({ stageRef, reducedMotion, onReady, onAnimationsChange, on
       }
       r.hero.quaternion.setFromAxisAngle(UP, yaw)
       r.placeFeetAt(hopTarget.copy(DAVID_CROWN).addScaledVector(UP, lift))
-      // A tap glitch also tears the bird sideways in steps, like dropped frames.
-      if (r.glitchKind === 'tap' && r.glitchRemaining > 0) {
+      // A glitch also tears the bird sideways in steps, like dropped frames.
+      if (r.glitchRemaining > 0) {
         const tick = Math.floor(r.clock * 24)
         if (tick % 3) {
           const noise = (seed) => (Math.sin(tick * seed) * 43758.5453) % 1
           r.hero.position.x += noise(12.9898) * CANARY_PERCH_LENGTH * 0.5
           r.hero.position.z += noise(78.233) * CANARY_PERCH_LENGTH * 0.5
         }
-      }
-
-      if (!reducedMotion && r.glitchRemaining <= 0 && r.clock >= r.nextGlitchAt) {
-        r.glitchKind = 'periodic'
-        r.glitchDuration = 0.18 + Math.random() * 0.14
-        r.glitchRemaining = r.glitchDuration
-        r.nextGlitchAt = r.clock + 5.0 + Math.random() * 6.0
       }
     } else if (phase === 'david->2d') {
       const u = clamp01(transition.time / 1.15)
@@ -671,8 +644,7 @@ function FlyingCanary({ stageRef, reducedMotion, onReady, onAnimationsChange, on
 
     // Drive glitch shader uniform.
     if (r.glitchRemaining > 0) {
-      const elapsed = r.glitchDuration - r.glitchRemaining
-      r.scan.setGlitch(evalGlitchEnvelope(elapsed, r.glitchDuration, r.glitchKind), r.clock)
+      r.scan.setGlitch(evalGlitchEnvelope(GLITCH_DURATION - r.glitchRemaining), r.clock)
       r.glitchRemaining = Math.max(0, r.glitchRemaining - dt)
       if (r.glitchRemaining === 0) r.scan.setGlitch(0, r.clock)
     } else {

@@ -10,8 +10,8 @@ export const FLIGHT_MOVES: readonly CanaryAnimation[] = ['flap', 'glide', 'bound
 const GROUNDED: readonly CanaryState[] = ['idle', 'walk', 'hop']
 const FLYING: readonly CanaryState[] = ['flap', 'glide', 'bound']
 
-/** Where each one-shot leaves the bird when it ends on its own. */
-const ONE_SHOT_EXIT: Partial<Record<CanaryAnimation, CanaryState>> = { hop: 'idle', takeoff: 'flap', land: 'idle' }
+/** Where each one-shot leaves the bird when it ends on its own. Hop has none: it repeats until another move is picked. */
+const ONE_SHOT_EXIT: Partial<Record<CanaryAnimation, CanaryState>> = { takeoff: 'flap', land: 'idle' }
 
 export type CanaryPhase = 'ground' | 'takeoff' | 'flight' | 'landing'
 

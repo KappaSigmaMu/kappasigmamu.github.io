@@ -74,7 +74,7 @@ export function InteractiveCanary() {
   const [look, setLook] = useState<HomeStageLook>(DEFAULT_LOOK)
   const [animations, setAnimations] = useState<CanaryAnimation[]>([])
   const [canaryState, setCanaryState] = useState<CanaryState | null>(null)
-  const [backdrop, setBackdrop] = useState<Backdrop>('void')
+  const [backdrop, setBackdrop] = useState<Backdrop>('aurora')
   const [davidSpin, setDavidSpin] = useState(true)
   const updateLook = useCallback(
     (patch: Partial<HomeStageLook>) => setLook((current) => ({ ...current, ...patch })),

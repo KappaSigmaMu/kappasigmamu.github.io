@@ -4,7 +4,7 @@
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import { Canvas, events, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, Glitch } from '@react-three/postprocessing'
-import { KernelSize } from 'postprocessing'
+import { GlitchMode, KernelSize } from 'postprocessing'
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { brandPalette, defaultConfig } from './helpers'
@@ -12,7 +12,7 @@ import { DAVID_CAMERA_TARGET, DAVID_URL, DRACO_URL, DavidStage, LEAF_URL } from 
 import { FLIGHT, flightCamera } from './home/davidFlight'
 import { FlyingCanary, RIGGED_CANARY_URL } from './home/FlyingCanary'
 import { CANARY_FLOOR_Y, CANARY_URL, CanaryNodes, PolygonalCanary } from './home/PolygonalCanary'
-import { DAVID_LIGHT_GAINS, HaloFloor, NoirLights } from './home/StageLook'
+import { DAVID_LIGHT_GAINS, HaloFloor, MoodLights, NoirLights } from './home/StageLook'
 
 // Each step plays forwards to go 2D -> 3D -> David -> 2D; 3D -> 2D and David -> 3D rewind it.
 const STEPS = {
@@ -30,6 +30,7 @@ const TARGET_2D = new THREE.Vector3(0, 0.40, 0.004)
 const FRAME_3D_PULLBACK = 1.65
 const HIGH_CONFIDENCE = '#e6007a'
 const HIGHLIGHT = '#01ffff'
+const GLITCH_BURST_MS = 650
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v))
@@ -618,7 +619,7 @@ function UnifiedTestHook({ stageRef }) {
         return stageRef.current.getCanaryNodes ? stageRef.current.getCanaryNodes() : []
       },
       phase: () => stageRef.current.phase,
-      triggerGlitch: (kind) => stageRef.current.triggerCanaryGlitch?.(kind),
+      triggerGlitch: () => stageRef.current.triggerCanaryGlitch?.(),
       pokeCanary: () => stageRef.current.pokeCanary?.()
     }
     if (window.Cypress !== undefined || process.env.NODE_ENV !== 'production') {
@@ -686,11 +687,25 @@ function HomeStage({
   })
   stageRef.current.look = look
 
-  // The "Poke canary" control fires the same hop-or-glitch as tapping the perched bird.
+  // The "Poke canary" control fires the same hop as tapping the perched bird.
   const pokeNonce = look.pokeNonce
   useEffect(() => {
     if (pokeNonce) stageRef.current.pokeCanary?.()
   }, [pokeNonce])
+
+  // The "Glitch" control: a screen-space burst in 3D, the bird's wireframe glitch on David.
+  const glitchNonce = look.glitchNonce
+  const [glitching, setGlitching] = useState(false)
+  useEffect(() => {
+    if (!glitchNonce) return undefined
+    if (stageRef.current.phase === 'david') {
+      stageRef.current.triggerCanaryGlitch?.('tap')
+      return undefined
+    }
+    setGlitching(true)
+    const timer = window.setTimeout(() => setGlitching(false), GLITCH_BURST_MS)
+    return () => window.clearTimeout(timer)
+  }, [glitchNonce])
 
   const handlePhaseChange = useCallback((nextPhase) => {
     setPhase(nextPhase)
@@ -794,6 +809,7 @@ function HomeStage({
         <StormLights config={config} stageRef={stageRef} reducedMotion={reducedMotion} />
         <StudioLights stageRef={stageRef} />
         <NoirLights stageRef={stageRef} />
+        <MoodLights stageRef={stageRef} reducedMotion={reducedMotion} />
         <HaloFloor stageRef={stageRef} y={CANARY_FLOOR_Y} reducedMotion={reducedMotion} />
         <FloatingParticles count={isMobile ? 50 : 200} stageRef={stageRef} reducedMotion={reducedMotion} />
 
@@ -842,12 +858,7 @@ function HomeStage({
               luminanceSmoothing={config.bloom.luminanceSmoothing}
               intensity={config.bloom.intensity}
             />
-            <Glitch
-              active={!reducedMotion}
-              delay={config.glitch.delay}
-              strength={config.glitch.strength}
-              duration={config.glitch.duration}
-            />
+            <Glitch active={glitching} mode={GlitchMode.CONSTANT_WILD} strength={config.glitch.strength} />
           </EffectComposer>
         )}
 

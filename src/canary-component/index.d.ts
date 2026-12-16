@@ -43,15 +43,17 @@ export type CanaryAnimation =
 export type HomeStageLook = {
   surface: CanarySurface
   animation: CanaryAnimation
-  lighting: 'storm' | 'studio' | 'noir'
+  lighting: 'storm' | 'studio' | 'noir' | 'neon' | 'sunset' | 'aurora' | 'spotlight'
   lightIntensity: number
-  floor: 'halo' | 'dots' | 'off'
+  floor: 'circle' | 'rings' | 'square' | 'dots' | 'off'
   particles: boolean
   palette2d: 'paper' | 'blueprint' | 'neon'
   lines2d: 'fine' | 'bold' | 'none'
   davidLighting: 'gallery' | 'neon' | 'noir'
-  /** Bump to make the perched canary hop or glitch. */
+  /** Bump to make the perched canary hop. */
   pokeNonce: number
+  /** Bump for a glitch burst: the whole 3D view, or the perched canary on David. */
+  glitchNonce: number
 }
 
 export type HomeStageProps = {

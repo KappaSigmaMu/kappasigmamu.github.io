@@ -181,17 +181,19 @@ it('tunes each view through the view settings panel', () => {
   fireEvent.click(toggle)
   expect(toggle).toHaveAttribute('aria-expanded', 'true')
   expect(panel).toHaveAccessibleName('3D view settings')
-  expect(look()).toMatchObject({ surface: 'wireframe', animation: 'none', floor: 'halo' })
+  expect(look()).toMatchObject({ surface: 'wireframe', animation: 'none', floor: 'circle' })
+  expect(screen.getByTestId('stage-backdrop')).toHaveAttribute('data-backdrop', 'aurora')
 
   // Rig-backed surfaces and clips wait for the animated canary to load.
   expect(screen.getByRole('radio', { name: 'Realistic' })).toBeDisabled()
   click('Load rig')
   fireEvent.click(screen.getByRole('radio', { name: 'Realistic' }))
-  fireEvent.click(screen.getByRole('radio', { name: 'Noir' }))
-  fireEvent.click(screen.getByRole('radio', { name: 'Dots' }))
-  fireEvent.click(screen.getByRole('radio', { name: 'Aurora' }))
-  expect(look()).toMatchObject({ surface: 'realistic', lighting: 'noir', floor: 'dots' })
-  expect(screen.getByTestId('stage-backdrop')).toHaveAttribute('data-backdrop', 'aurora')
+  fireEvent.click(screen.getByRole('radio', { name: 'Sunset' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Square grid' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Dusk' }))
+  click('Glitch')
+  expect(look()).toMatchObject({ surface: 'realistic', lighting: 'sunset', floor: 'square', glitchNonce: 1 })
+  expect(screen.getByTestId('stage-backdrop')).toHaveAttribute('data-backdrop', 'dusk')
 
   // Moves follow the flight state: flight moves wait for a takeoff, ground moves for a landing.
   const move = (name: string) => screen.getByRole('radio', { name })
