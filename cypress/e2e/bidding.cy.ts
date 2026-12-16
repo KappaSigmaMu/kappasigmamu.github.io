@@ -123,7 +123,9 @@ describe('Bidding Operations', () => {
       cy.getBySel('vouch-tip-input').clear().type('0.1')
       cy.getBySel('submit-vouch-button').click()
 
-      cy.verifyToast('The provided address is not a valid Kusama address')
+      cy.getBySel('vouch-address-feedback')
+        .should('be.visible')
+        .and('contain.text', 'The provided address is not a valid Kusama address')
     })
   })
 

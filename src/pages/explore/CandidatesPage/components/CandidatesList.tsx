@@ -9,14 +9,14 @@ import { VoteButton } from './VoteButton'
 import { useAccount } from '@/account/AccountContext'
 import { useAssetHub } from '@/chain/ChainProvider'
 import { useChainQuery, useChainSub } from '@/chain/hooks'
+import type { StatusChangeHandler } from '@/chain/society/tx'
 import { isSameAddress } from '@/chain/ss58'
-import type { AccountId, ExtrinsicResult, SocietyCandidate } from '@/chain/types'
+import type { AccountId, SocietyCandidate } from '@/chain/types'
 import { AccountIdentity } from '@/components/AccountIdentity'
 import { DataHeaderRow, DataRow } from '@/components/base'
 import { FormatBalance } from '@/components/FormatBalance'
 import { Identicon } from '@/pages/explore/components/Identicon'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
-import { toastByStatus } from '@/pages/explore/helpers'
 
 const StyledCol = styled(Col)`
   &:hover {
@@ -47,10 +47,9 @@ const CandidatesList = ({ activeAccount, candidates, handleUpdate }: Props): JSX
   )
   const roundCount = roundState.data?.value ?? 0
   const voted = voteState.data ?? []
-  const showMessage = (result: ExtrinsicResult) => {
-    setDisabledAction(result.status === 'loading')
-    if (result.status === 'success') voteState.refetch()
-    toastByStatus[result.status](result.message, { id: result.message })
+  const onStatusChange: StatusChangeHandler = ({ status }) => {
+    setDisabledAction(status === 'loading')
+    if (status === 'success') voteState.refetch()
   }
   const isCandidate = (candidate: SocietyCandidate) => isSameAddress(activeAccount?.address, candidate.accountId)
   const isDroppable = (candidate: SocietyCandidate) =>
@@ -125,9 +124,7 @@ const CandidatesList = ({ activeAccount, candidates, handleUpdate }: Props): JSX
               <>
                 <VoteButton
                   disabled={disabledAction}
-                  showMessage={showMessage}
-                  successText="Approval vote sent."
-                  waitingText="Request sent. Waiting for response..."
+                  onStatusChange={onStatusChange}
                   vote={{
                     approve: true,
                     voterAccount: activeAccount!,
@@ -140,9 +137,7 @@ const CandidatesList = ({ activeAccount, candidates, handleUpdate }: Props): JSX
                 />
                 <VoteButton
                   disabled={disabledAction}
-                  showMessage={showMessage}
-                  successText="Rejection vote sent."
-                  waitingText="Request sent. Waiting for response..."
+                  onStatusChange={onStatusChange}
                   vote={{
                     approve: false,
                     voterAccount: activeAccount!,
@@ -158,9 +153,7 @@ const CandidatesList = ({ activeAccount, candidates, handleUpdate }: Props): JSX
             {isDroppable(candidate) && (
               <DropButton
                 disabled={disabledAction}
-                showMessage={showMessage}
-                successText="Candidate dropped."
-                waitingText="Request sent. Waiting for response..."
+                onStatusChange={onStatusChange}
                 drop={{ callerAccount: activeAccount!, accountId: candidate.accountId }}
                 handleUpdate={handleUpdate}
                 data-test={`candidate-drop-button-${candidate.accountId}`}

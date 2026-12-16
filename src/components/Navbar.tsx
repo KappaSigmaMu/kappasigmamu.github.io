@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, Navbar as RBNavbar, Offcanvas, OverlayTrigger, Tooltip } from 'react-bootstrap'
-import { FaBars, FaTriangleExclamation, FaXmark } from 'react-icons/fa6'
+import { Button, Navbar as RBNavbar, Offcanvas } from 'react-bootstrap'
+import { FaBars, FaXmark } from 'react-icons/fa6'
 import styled from 'styled-components'
 import { IndexSelectorModal } from './IndexSelectorModal'
 import { LinkWithQuery } from './LinkWithQuery'
 import { SelectedAccount } from './SelectedAccount'
-import { SettingsDropdown } from './SettingsDropdown'
 import { SocialIcons } from './SocialIcons'
 import { Wallets } from './Wallets'
 import { useAccount } from '@/account/AccountContext'
 import type { NavRouteProps } from '@/chain/types'
+import { NavbarNetwork, NavbarNotifications } from '@/notifications/NavbarStatus'
 import KappaSigmaMu from '@/static/kappa-sigma-mu-logo-trimmed.svg'
 
 const navigationItems = [
@@ -85,8 +85,6 @@ const Navbar = ({
             )}
 
             <DesktopActions>
-              <SettingsDropdown />
-              <IndexWarningButton onClick={openIndexSelector} />
               {showSocialIcons && <SocialIcons />}
             </DesktopActions>
           </DesktopHeader>
@@ -104,7 +102,9 @@ const Navbar = ({
               <FaBars />
             </MenuButton>
           </MobileHeader>
+          <NavbarNetwork />
           {showAccount && <AccountNavbar onClick={openWallets} />}
+          <NavbarNotifications onIndexAction={openIndexSelector} />
         </HeaderInner>
       </HeaderNavbar>
 
@@ -134,13 +134,6 @@ const Navbar = ({
           </MobileNavigation>
         )}
 
-        <DrawerActions>
-          <SettingsDropdown mobile />
-          <MobileIndexAction type="button" onClick={openIndexSelector} data-test="mobile-index-selector">
-            <FaTriangleExclamation aria-hidden="true" />
-            <span>Account Index</span>
-          </MobileIndexAction>
-        </DrawerActions>
         {showAccount && (
           <DrawerWalletAction>
             <Button
@@ -164,22 +157,6 @@ const Navbar = ({
     </>
   )
 }
-
-const IndexWarningButton = ({ onClick }: { onClick: () => void }) => (
-  <OverlayTrigger
-    placement="bottom"
-    overlay={<Tooltip id="index-selector-tooltip">Claim or freeze an account index</Tooltip>}
-  >
-    <WarningButton
-      type="button"
-      onClick={onClick}
-      aria-label="Open account index selector"
-      data-test="index-selector-button"
-    >
-      <FaTriangleExclamation aria-hidden="true" />
-    </WarningButton>
-  </OverlayTrigger>
-)
 
 const NavbarBrand = ({ onClick }: { onClick?: () => void }) => (
   <BrandLink as={LinkWithQuery} to="/" onClick={onClick} aria-label="Kappa Sigma Mu home" allowActiveClick>
@@ -437,14 +414,6 @@ const MobileNavLink = styled(LinkWithQuery)`
   }
 `
 
-const DrawerActions = styled.div`
-  display: flex;
-  margin-top: 6px;
-  padding-top: 4px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  flex-direction: column;
-`
-
 const DrawerWalletAction = styled.div`
   margin-top: auto;
   padding: 16px;
@@ -454,47 +423,6 @@ const DrawerWalletAction = styled.div`
   .btn {
     width: 100%;
     min-height: 44px;
-  }
-`
-
-const WarningButton = styled.button`
-  display: inline-flex;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  color: #ffc107;
-  font-size: 16px;
-
-  &:hover,
-  &:focus-visible {
-    background: rgba(255, 193, 7, 0.12);
-    color: #ffd54f;
-  }
-`
-
-const MobileIndexAction = styled.button`
-  display: flex;
-  min-height: 48px;
-  width: 100%;
-  padding: 0 18px;
-  border: 0;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 7px;
-  background: transparent;
-  color: #ffc107;
-  font-size: 1rem;
-  text-align: left;
-
-  &:hover,
-  &:focus-visible {
-    background: rgba(255, 193, 7, 0.08);
-    color: #ffd54f;
   }
 `
 

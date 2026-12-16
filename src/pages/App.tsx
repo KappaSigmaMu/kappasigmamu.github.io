@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router'
 import { createGlobalStyle, ThemeProvider } from 'styled-components'
 import { AnatomyPage } from './AnatomyPage'
@@ -16,9 +16,14 @@ import { AccountContextProvider } from '@/account/AccountContext'
 import { ChainProvider } from '@/chain/ChainProvider'
 import { SocietyProvider } from '@/chain/society/SocietyContext'
 import { Navbar } from '@/components/Navbar'
-import { Toaster } from '@/components/Toaster'
 import { GlobalStyle } from '@/styles/globalStyle'
 import { Theme } from '@/styles/Theme'
+
+/** Dev tool: the import is dropped from production builds. */
+const NotificationsLabPage =
+  process.env.NODE_ENV === 'production'
+    ? null
+    : lazy(() => import('./NotificationsLabPage').then((module) => ({ default: module.NotificationsLabPage })))
 
 const AppNavigation = () => {
   const location = useLocation()
@@ -28,7 +33,6 @@ const AppNavigation = () => {
   return (
     <>
       {isScrollLockedPage && <LandingPageScrollLock />}
-      <Toaster />
       <Navbar showAccount showNavLinks showBrandIcon />
       <Outlet />
     </>
@@ -58,6 +62,7 @@ const AppRouter = () => {
           <Route path="/guide" element={<CyborgGuidePage />} />
           <Route path="/futurivel" element={<FuturivelPage />} />
           <Route path="/wiki" element={<WikiPage />} />
+          {NotificationsLabPage && <Route path="/lab/notifications" element={<NotificationsLabPage />} />}
           <Route path="*" element={<>NOT FOUND</>} />
         </Route>
       </Routes>

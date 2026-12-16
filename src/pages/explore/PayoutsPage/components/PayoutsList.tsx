@@ -3,13 +3,12 @@ import { Badge, Col } from 'react-bootstrap'
 import styled from 'styled-components'
 import { ClaimPayoutButton } from './ClaimPayoutButton'
 import { isSameAddress } from '@/chain/ss58'
-import type { ExtendedSocietyMember, ExtrinsicResult } from '@/chain/types'
+import type { ExtendedSocietyMember } from '@/chain/types'
 import { DataHeaderRow, DataRow } from '@/components/base'
 import { FormatBalance } from '@/components/FormatBalance'
 import { useBlockTime } from '@/hooks/useBlockTime'
 import { useRelayChainBlockNumber } from '@/hooks/useRelayChainBlockNumber'
 import { Identicon } from '@/pages/explore/components/Identicon'
-import { toastByStatus } from '@/pages/explore/helpers'
 
 const StyledDataRow = styled(DataRow)`
   background-color: ${(props) => (props.$isDefender ? props.theme.colors.black : '')};
@@ -56,9 +55,6 @@ const TimeRemaining = ({
         {activeAccount && isSameAddress(activeAccount.address, member.accountId) && (
           <ClaimPayoutButton
             activeAccount={activeAccount}
-            showMessage={(result: ExtrinsicResult) =>
-              toastByStatus[result.status](result.message, { id: result.message })
-            }
             handleUpdate={handleUpdate}
             disabled={false}
             data-test={dataTest}

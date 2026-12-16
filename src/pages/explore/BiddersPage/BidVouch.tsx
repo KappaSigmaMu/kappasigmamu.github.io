@@ -5,19 +5,15 @@ import styled from 'styled-components'
 import { useAccount } from '@/account/AccountContext'
 import { useAssetHub } from '@/chain/ChainProvider'
 import { useSociety } from '@/chain/society/SocietyContext'
-import { submitTx } from '@/chain/society/tx'
-import type { ExtrinsicResult } from '@/chain/types'
+import { submitTx, type StatusChangeHandler } from '@/chain/society/tx'
 import { FormatBalance } from '@/components/FormatBalance'
 import { CurrentRound } from '@/components/rotation-bar/CurrentRound'
 import { isValidAddress } from '@/helpers/validAccount'
-import { toastByStatus } from '@/pages/explore/helpers'
 
 type BidVouchProps = {
-  handleResult: (result: ExtrinsicResult) => void
   dashboard?: boolean
   compact?: boolean
 }
-type OnStatusChangeProps = ExtrinsicResult
 
 const parseKsm = (value: string): bigint => {
   const [whole = '0', fraction = ''] = value.trim().split('.')
@@ -28,23 +24,22 @@ const parseKsm = (value: string): bigint => {
   return BigInt(whole || '0') * 1_000_000_000_000n + BigInt(decimals || '0')
 }
 
-const BidVouch = ({ handleResult, dashboard = false, compact = false }: BidVouchProps) => {
+const BidVouch = ({ dashboard = false, compact = false }: BidVouchProps) => {
   const { api } = useAssetHub()
   const { txCreator, isSignerLoading } = useAccount()
   const potState = useSociety().info
   const [bidAmount, setBidAmount] = useState<bigint | null>(null)
   const [vouch, setVouch] = useState<{ address: string; value: bigint; tip: bigint } | null>(null)
   const [loading, setLoading] = useState(false)
+  const [invalidAddress, setInvalidAddress] = useState(false)
 
-  const onStatusChange = ({ loading: nextLoading, message, status }: OnStatusChangeProps) => {
-    setLoading(Boolean(nextLoading))
-    handleResult({ message, status })
-  }
+  const onStatusChange: StatusChangeHandler = ({ status }) => setLoading(status === 'loading')
 
   useEffect(() => {
     if (!api || bidAmount === null) return
     void submitTx(api.tx.Society.bid({ value: bidAmount }), txCreator, {
-      finalizedText: 'Bid submitted successfully. You are now a Bidder!',
+      label: 'Place bid',
+      successText: 'Bid placed. You are now a Bidder',
       onStatusChange
     })
     setBidAmount(null)
@@ -55,7 +50,7 @@ const BidVouch = ({ handleResult, dashboard = false, compact = false }: BidVouch
     void submitTx(
       api.tx.Society.vouch({ who: MultiAddress.Id(vouch.address), value: vouch.value, tip: vouch.tip }),
       txCreator,
-      { finalizedText: 'Vouch submitted successfully.', onStatusChange }
+      { label: 'Vouch for account', successText: 'Vouch submitted', onStatusChange }
     )
     setVouch(null)
   }, [api, txCreator, vouch])
@@ -69,7 +64,7 @@ const BidVouch = ({ handleResult, dashboard = false, compact = false }: BidVouch
     event.preventDefault()
     const address = (event.currentTarget[0] as HTMLInputElement).value
     if (!isValidAddress(address)) {
-      toastByStatus.error('The provided address is not a valid Kusama address.', { duration: 5000 })
+      setInvalidAddress(true)
       return
     }
     setVouch({
@@ -147,14 +142,19 @@ const BidVouch = ({ handleResult, dashboard = false, compact = false }: BidVouch
           <Form onSubmit={handleVouchSubmit}>
             <Form.Group className="mb-3">
               <StyledFormLabel $dashboard={dashboard}>Vouch for</StyledFormLabel>
-              <StyledFormInput className="mb-3">
+              <StyledFormInput className="mb-3" hasValidation>
                 <StyledFormControl
                   $dashboard={dashboard}
                   type="text"
                   placeholder="Address to vouch for"
                   aria-label="Address"
+                  isInvalid={invalidAddress}
+                  onChange={() => setInvalidAddress(false)}
                   data-test="vouch-address-input"
                 />
+                <Form.Control.Feedback type="invalid" data-test="vouch-address-feedback">
+                  The provided address is not a valid Kusama address.
+                </Form.Control.Feedback>
               </StyledFormInput>
             </Form.Group>
             <Form.Group className="mb-3">
@@ -222,6 +222,10 @@ const StyledFormControl = styled(FormControl)<{ $dashboard: boolean }>`
   &::placeholder {
     color: #495057;
     opacity: 1;
+  }
+
+  &.is-invalid {
+    border-color: var(--bs-form-invalid-border-color);
   }
 
   &:focus,

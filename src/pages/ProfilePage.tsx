@@ -13,9 +13,9 @@ import { Level } from '@/components/Level'
 import { LinkWithQuery } from '@/components/LinkWithQuery'
 import { NextStep } from '@/components/NextStep'
 import { Wallets } from '@/components/Wallets'
+import { notify } from '@/notifications/store'
 import { Identicon } from '@/pages/explore/components/Identicon'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
-import { toastByStatus } from '@/pages/explore/helpers'
 
 const ProfilePage = () => {
   const profile = useProfile()
@@ -44,7 +44,10 @@ const ProfileContent = ({ profile }: { profile: ProfileState }) => {
       await navigator.clipboard.writeText(activeAccount.address)
       setCopied(true)
     } catch {
-      toastByStatus.error('Could not copy the address. Select and copy it below.', { id: 'copy-profile-address' })
+      notify.message('error', 'Could not copy the address', {
+        detail: 'Select and copy it below.',
+        id: 'copy-profile-address'
+      })
     }
   }
   const selectedIndex = PROFILE_LEVELS.indexOf(viewedLevel)

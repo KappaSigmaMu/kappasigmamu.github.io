@@ -12,9 +12,17 @@ export type IndexAssignment = {
 export type ClaimedIndices = Map<number, IndexAssignment>
 
 const cache = new WeakMap<object, Promise<ClaimedIndices>>()
+const changeListeners = new Set<() => void>()
+
+/** Called after claim/freeze/free invalidates the cache, so every reader can refetch. */
+export function onIndicesChange(listener: () => void): () => void {
+  changeListeners.add(listener)
+  return () => changeListeners.delete(listener)
+}
 
 export function clearIndicesCache(api: AssetHubApi): void {
   cache.delete(api)
+  changeListeners.forEach((listener) => listener())
 }
 
 export function getClaimedIndices(api: AssetHubApi): Promise<ClaimedIndices> {

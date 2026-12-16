@@ -51,9 +51,6 @@ jest.mock('../../components/Wallets', () => ({
 }))
 jest.mock('../../components/IndexSelectorModal', () => ({ IndexSelectorModal: () => null }))
 jest.mock('../../pages/explore/components/Identicon', () => ({ Identicon: () => null }))
-jest.mock('../../pages/explore/helpers', () => ({
-  toastByStatus: { success: jest.fn(), error: jest.fn(), loading: jest.fn() }
-}))
 jest.mock('../../chain/society/tx', () => ({ submitTx: jest.fn() }))
 
 const Location = () => {

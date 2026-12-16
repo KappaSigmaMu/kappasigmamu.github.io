@@ -80,10 +80,6 @@ Cypress.Commands.add('verifyAccountLevel', (level: string, timeout = 15000) => {
   cy.getBySel('account-level', { timeout }).should('be.visible').and('have.text', level.toUpperCase())
 })
 
-Cypress.Commands.add('verifyToast', (message: string, timeout?: number) => {
-  cy.contains(message, { timeout: timeout || 15000 }).should('be.visible')
-})
-
 Cypress.Commands.add('unloadApp', () => {
   cy.window().then((win) => {
     win.location.replace('about:blank')

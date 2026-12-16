@@ -85,7 +85,6 @@ it.each(['member', 'defender', 'candidate', 'bidder'])('opens shared account det
       <BiddersList
         bids={[{ who: accountId, kindType: 'Deposit', value: 1n }]}
         activeAccount={undefined}
-        handleResult={jest.fn()}
       />
     ) : type === 'candidate' ? (
       <CandidatesList

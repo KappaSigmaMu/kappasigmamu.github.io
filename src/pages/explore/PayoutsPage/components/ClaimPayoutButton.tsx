@@ -6,35 +6,28 @@ import { styled } from 'styled-components'
 import { useAccount } from '@/account/AccountContext'
 import { useAssetHub } from '@/chain/ChainProvider'
 import { submitTx, type StatusChangeHandler } from '@/chain/society/tx'
-import type { ExtrinsicResult } from '@/chain/types'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
 
 type Props = {
   activeAccount: WalletAccount | undefined
-  showMessage: (args: ExtrinsicResult) => void
   handleUpdate: () => void
 } & React.ComponentProps<typeof Button>
 
-export function ClaimPayoutButton({ activeAccount: _activeAccount, showMessage, handleUpdate, ...buttonProps }: Props) {
+export function ClaimPayoutButton({ activeAccount: _activeAccount, handleUpdate, ...buttonProps }: Props) {
   const { api } = useAssetHub()
   const { txCreator } = useAccount()
   const [loading, setLoading] = useState(false)
-  const onStatusChange: StatusChangeHandler = ({ loading: nextLoading, message, status }) => {
-    setLoading(Boolean(nextLoading))
-    showMessage({ status, message })
-    handleUpdate()
+  const onStatusChange: StatusChangeHandler = ({ status }) => {
+    setLoading(status === 'loading')
+    if (status === 'success') handleUpdate()
   }
   const handleClaimPayout = async () => {
     if (!api) return
-    try {
-      await submitTx(api.tx.Society.payout(), txCreator, {
-        finalizedText: 'Payout claimed successfully!',
-        onStatusChange
-      })
-    } catch (error) {
-      console.error(error)
-      showMessage({ status: 'error', message: 'Failed to claim payout' })
-    }
+    await submitTx(api.tx.Society.payout(), txCreator, {
+      label: 'Claim payout',
+      successText: 'Payout claimed',
+      onStatusChange
+    })
   }
   if (loading)
     return (

@@ -7,8 +7,8 @@ import { useAccount } from '@/account/AccountContext'
 import { normalizeAddress } from '@/chain/ss58'
 import { walletTestId } from '@/helpers/test-utils/testIds'
 import { wallets } from '@/helpers/wallets'
+import { notify } from '@/notifications/store'
 import { Identicon } from '@/pages/explore/components/Identicon'
-import { toastByStatus } from '@/pages/explore/helpers'
 
 const APP_NAME = process.env.REACT_APP_NAME
 const KUSAMA_PREFIX = Number(process.env.REACT_APP_KEYRING_PREFIX ?? 2)
@@ -72,7 +72,10 @@ function Wallets({ show, setShow }: { show: boolean; setShow: (show: boolean) =>
       })
       .catch((e) => {
         if (!cancelled) {
-          toastByStatus['error']((e as Error).message, {})
+          notify.message('error', 'Could not load wallet accounts', {
+            detail: e instanceof Error ? e.message : String(e),
+            id: 'wallet-accounts'
+          })
           setAccounts([])
         }
       })
@@ -179,7 +182,10 @@ async function selectWallet(wallet: WalletType, setSelectedWallet: (wallet: Wall
     await wallet.enable(APP_NAME ?? 'Kappa Sigma Mu')
     setSelectedWallet(wallet)
   } catch (e) {
-    toastByStatus['error']((e as Error).message, {})
+    notify.message('error', 'Could not connect wallet', {
+      detail: e instanceof Error ? e.message : String(e),
+      id: 'wallet-connect'
+    })
   }
 }
 
