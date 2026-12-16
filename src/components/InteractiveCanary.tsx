@@ -460,6 +460,10 @@ const ModelArea = styled.div`
   min-height: 0;
   width: 100%;
 
+  &:focus, h2[tabindex='-1']:focus {
+    outline: none;
+  }
+
   canvas {
     touch-action: none;
   }
@@ -523,7 +527,7 @@ const ViewSwitcher = styled.div`
   text-transform: uppercase;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 
-  &:hover, &:focus-within {
+  ${ModelArea}:focus-visible &, &:hover, &:focus-within {
     border-color: ${(props) => props.theme.colors.secondary};
     box-shadow: 0 0 20px rgba(1, 255, 255, 0.22);
   }
