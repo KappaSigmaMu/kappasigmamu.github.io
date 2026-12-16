@@ -11,11 +11,13 @@ export const DEFAULT_LOOK: HomeStageLook = {
   animation: 'none',
   lighting: 'storm',
   lightIntensity: 1,
-  floor: 'circle',
+  floor: 'water',
   particles: true,
   palette2d: 'paper',
   lines2d: 'fine',
-  davidLighting: 'gallery',
+  davidLighting: 'neon',
+  quality: 'medium',
+  wireStyle: 'mirror',
   pokeNonce: 0,
   glitchNonce: 0
 }
@@ -135,6 +137,13 @@ export function ViewStudio({
     </Action>
   )
 
+  const changeQuality = (quality: HomeStageLook['quality']) => {
+    if (quality === 'max' && !window.confirm(
+      'Max quality is hardware intensive and may impact performance. Proceed?'
+    )) return
+    onLookChange({ quality })
+  }
+
   let controls: ReactNode
   if (mode === '3d') {
     controls = (
@@ -149,6 +158,18 @@ export function ViewStudio({
           ]}
           onChange={(surface) => onLookChange({ surface })}
         />
+        {look.surface === 'wireframe' && (
+          <Choice
+            legend="Wireframe style"
+            value={look.wireStyle}
+            options={[
+              { value: 'xray', label: 'X-ray' },
+              { value: 'hidden-line', label: 'Hidden-line' },
+              { value: 'mirror', label: 'Mirror' }
+            ]}
+            onChange={(wireStyle) => onLookChange({ wireStyle })}
+          />
+        )}
         <Choice
           legend="On the ground"
           value={look.animation}
@@ -195,7 +216,7 @@ export function ViewStudio({
           legend="Floor"
           value={look.floor}
           options={[
-            { value: 'circle', label: 'Circle' },
+            { value: 'water', label: 'Water' },
             { value: 'rings', label: 'Circular grid' },
             { value: 'square', label: 'Square grid' },
             { value: 'dots', label: 'Dots' },
@@ -301,8 +322,30 @@ export function ViewStudio({
         data-testid="view-studio-panel"
         hidden={!open}
       >
-        <PanelTitle>{title}</PanelTitle>
+        <PanelHeader>
+          <PanelTitle>{title}</PanelTitle>
+          <CloseButton
+            type="button"
+            aria-label="Close view settings"
+            onClick={() => {
+              setOpen(false)
+              toggleRef.current?.focus()
+            }}
+          >
+            ×
+          </CloseButton>
+        </PanelHeader>
         {controls}
+        <Choice
+          legend="Quality"
+          value={look.quality}
+          options={[
+            { value: 'low', label: 'Low' },
+            { value: 'medium', label: 'Medium' },
+            { value: 'max', label: 'Max' }
+          ]}
+          onChange={changeQuality}
+        />
         <Choice
           legend="Backdrop"
           value={backdrop}
@@ -378,6 +421,33 @@ const Panel = styled.div`
     label span {
       padding-block: 8px;
     }
+  }
+`
+
+const PanelHeader = styled.div`
+  position: sticky;
+  top: -14px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -14px -14px 0;
+  padding: 10px 14px 6px;
+  background: rgba(5, 5, 5, 0.96);
+`
+
+const CloseButton = styled.button`
+  display: none;
+  min-width: 32px;
+  min-height: 32px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 20px;
+  line-height: 1;
+
+  @media (max-width: 768px) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 `
 

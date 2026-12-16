@@ -80,7 +80,8 @@ export const prepareFeatherGeometry = (mesh, depth) => {
       vane[i * 4] = across
       const start = bone.covert ? bone.bounds[3] : 0
       vane[i * 4 + 2] = Math.max(0, (vane[i * 4 + 1] - start) / Math.max(bone.bounds[2] - start, 1e-6))
-      vane[i * 4 + 3] = Math.abs(across) / Math.max(width, 1e-6)
+      // Keep opposite edges distinct when a triangle spans the entire web.
+      vane[i * 4 + 3] = across / Math.max(width, 1e-6)
       const reach = bone.primary ? bone.bounds[2] / longestPrimary : 0
       tips[i * 3] = bone.tail ? 0.985 : bone.primary ? 0.90 + reach * 0.1 : 0.96
       tips[i * 3 + 1] = bone.tail ? 0.72 : bone.primary ? 0.58 + reach * 0.14 : 0.55

@@ -17,7 +17,7 @@ import { useSociety } from '@/chain/society/SocietyContext'
 import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { MemberPreviewCard } from '@/components/MemberPreviewCard'
 import { type Backdrop, DEFAULT_LOOK, ViewStudio } from '@/components/ViewStudio'
-import { HIGH_CONFIDENCE, LOW_CONFIDENCE, heatSources, loadAnatomy } from '@/pages/AnatomyPage/anatomy'
+import { HIGH_CONFIDENCE, heatSources, loadAnatomy } from '@/pages/AnatomyPage/anatomy'
 import { AnatomyCard } from '@/pages/AnatomyPage/AnatomyCard'
 import StaticCanary from '@/static/grid-canary-red.png'
 
@@ -238,7 +238,8 @@ export function InteractiveCanary() {
     setSelectedId(id)
   }, [cancelHide, clearPreview, placeCard, selectedId])
 
-  // Any mode can be picked: forwards plays the next step, back to the previous mode rewinds it.
+  // Any mode can be picked. Changing mode only changes `mode`; the look (lighting, intensity,
+  // animation) is stage-owned state and is never reset here. Leaving David plays its own return flight.
   const selectMode = useCallback((next: VisualizationMode) => {
     if (next === mode) return
     clearPreview()
@@ -386,7 +387,7 @@ export function InteractiveCanary() {
         {isDavidSettled && (
           <Legend>
             <span>Placement confidence</span>
-            <ScaleRow><span>low</span><Scale aria-hidden="true" /><span>high</span></ScaleRow>
+            <ScaleRow><span>low</span><Scale aria-hidden="true"><i /><i /><i /><i /></Scale><span>high</span></ScaleRow>
             <span>
               Model: <a href={MODEL_SOURCE} target="_blank" rel="noopener noreferrer">David, Scan the World</a>
               {' '}(<a href={MODEL_LICENSE} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)
@@ -475,8 +476,11 @@ const FallbackCanary = styled.img`
 // Art-directed backdrops behind the transparent canvas, chosen in the view settings.
 const BACKDROPS: Record<Backdrop, string> = {
   void: 'none',
-  aurora: `radial-gradient(55% 45% at 28% 72%, rgba(1, 255, 255, 0.16), transparent 70%),
-    radial-gradient(50% 42% at 74% 34%, rgba(230, 0, 122, 0.2), transparent 70%)`,
+  aurora: `radial-gradient(52% 54% at 17% 24%, transparent 48%, rgba(1, 255, 255, 0.13) 67%, transparent 92%),
+    radial-gradient(57% 57% at 84% 80%, transparent 44%, rgba(255, 38, 155, 0.16) 65%, transparent 93%),
+    radial-gradient(42% 48% at 26% 61%, rgba(1, 255, 255, 0.32), transparent 88%),
+    radial-gradient(43% 42% at 73% 39%, rgba(230, 0, 122, 0.42), transparent 92%),
+    radial-gradient(60% 50% at 53% 54%, rgba(89, 58, 197, 0.26), transparent 94%)`,
   eclipse: `radial-gradient(circle at 50% 52%, #000 0 17%, rgba(1, 255, 255, 0.28) 18.5%,
     rgba(230, 0, 122, 0.14) 25%, transparent 46%)`,
   dusk: 'linear-gradient(180deg, transparent 0%, rgba(230, 0, 122, 0.1) 55%, rgba(1, 255, 255, 0.12) 100%)'
@@ -487,6 +491,9 @@ const BackdropLayer = styled.div<{ $kind: Backdrop }>`
   inset: 0;
   pointer-events: none;
   background: ${({ $kind }) => BACKDROPS[$kind]};
+  mask-image: ${({ $kind }) => $kind === 'aurora'
+    ? 'radial-gradient(ellipse 70% 50%, black 56%, transparent 100%)'
+    : 'none'};
 `
 
 const StageLayer = styled.div`
@@ -619,10 +626,25 @@ const ScaleRow = styled.span`
 `
 
 const Scale = styled.span`
+  display: flex;
   flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, ${LOW_CONFIDENCE}, ${HIGH_CONFIDENCE});
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #202529;
+
+  i {
+    display: block;
+    flex: none;
+    border-radius: 50%;
+    background: ${HIGH_CONFIDENCE};
+  }
+
+  i:nth-child(1) { width: 6px; height: 6px; }
+  i:nth-child(2) { width: 8px; height: 8px; }
+  i:nth-child(3) { width: 10px; height: 10px; }
+  i:nth-child(4) { width: 12px; height: 12px; }
 `
 
 const CardPosition = styled.div<{ $side: 'left' | 'right' }>`

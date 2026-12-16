@@ -3,17 +3,17 @@
 /* eslint-disable react/prop-types */
 import { Instance, Instances, useGLTF } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { brandPalette } from '../helpers'
+import { pickBodyVertices } from './nodeSampling'
+import { REFLECTION_LAYER } from './StageLook'
 
 const CANARY_URL = `${process.env.PUBLIC_URL || ''}/static/canary.glb`
 
 // World-space bounds of canary.glb at scale 0.4:
 // X: [-0.284, 0.284], Y: [-0.128, 0.940], Z: [-0.864, 0.872] (beak at +Z, tail at -Z)
 const CANARY_SCALE = 0.4
-// The 3D floor: the lowest point of canary.glb (its toes) in world space.
-const CANARY_FLOOR_Y = -0.128
 const HALF_PI = Math.PI / 2
 
 // 2D viewer palettes: surface fill, polygon line, and the member dot colour on top of them.
@@ -27,20 +27,6 @@ const LINES_2D = { fine: [1, 1], bold: [1.9, 1], none: [1, 0] }
 
 function clamp01(value) {
   return Math.max(0, Math.min(1, value))
-}
-
-// Deterministic pseudo-random index selection so node positions stay stable across renders.
-function seededSample(indices, count) {
-  const pool = [...indices]
-  let seed = 0x5f3759df
-  for (let i = pool.length - 1; i > 0; i -= 1) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-    const j = seed % (i + 1)
-    const tmp = pool[i]
-    pool[i] = pool[j]
-    pool[j] = tmp
-  }
-  return pool.slice(0, Math.min(count, pool.length))
 }
 
 // Nearest surface depth (world x; the 2D camera looks along +X) over the (z, y) side profile,
@@ -288,13 +274,13 @@ const POLY_FRAGMENT_SHADER = /* glsl */ `
     if (alpha < 0.005) discard;
 
     gl_FragColor = vec4(color, alpha);
+    #include <colorspace_fragment>
   }
 `
 
-function PolygonalCanary({ stageRef, config }) {
+function PolygonalCanary({ stageRef }) {
   const { nodes } = useGLTF(CANARY_URL)
   const polyMeshRef = useRef(null)
-  const wireMeshRef = useRef(null)
 
   const polyGeometry = useMemo(() => buildPolygonalGeometry(nodes.canary.geometry), [nodes.canary.geometry])
   const polyMaterial = useMemo(() => new THREE.ShaderMaterial({
@@ -311,31 +297,23 @@ function PolygonalCanary({ stageRef, config }) {
     depthWrite: true,
     side: THREE.FrontSide,
     polygonOffset: true,
-    polygonOffsetFactor: 1,
-    polygonOffsetUnits: 1
+    polygonOffsetFactor: -3,
+    polygonOffsetUnits: -3
   }), [])
 
-  const wireMaterial = useMemo(() => new THREE.MeshStandardMaterial({
-    wireframe: true,
-    emissive: '#23313c',
-    metalness: config.model?.metalness ?? 0.45,
-    roughness: Math.min(config.model?.roughness ?? 0.2, 1),
-    color: new THREE.Color(brandPalette[config.model?.color ?? 'white']),
-    transparent: true,
-    opacity: 0
-  }), [config.model])
+  useLayoutEffect(() => {
+    polyMeshRef.current.layers.enable(REFLECTION_LAYER)
+  }, [])
 
   useEffect(() => () => {
     polyGeometry.dispose()
     polyMaterial.dispose()
-    wireMaterial.dispose()
-  }, [polyGeometry, polyMaterial, wireMaterial])
+  }, [polyGeometry, polyMaterial])
 
   useFrame(() => {
     const s = stageRef.current
     const poly = polyMeshRef.current
-    const wire = wireMeshRef.current
-    if (!poly || !wire) return
+    if (!poly) return
 
     const { uniforms } = polyMaterial
     const palette = PALETTES_2D[s.look.palette2d]
@@ -345,23 +323,11 @@ function PolygonalCanary({ stageRef, config }) {
     uniforms.uLine.value.set(palette.line)
     uniforms.uLines.value.fromArray(LINES_2D[s.look.lines2d])
     poly.visible = s.polyOpacity > 0.005 && s.polyReveal < 0.995
-
-    // Once loaded, the animated rig is the 3D bird; this wireframe only stands in until then.
-    wireMaterial.opacity = s.wireOpacity
-    wire.visible = s.wireOpacity > 0.005 && !s.rigReady
   })
 
   return (
     <group scale={CANARY_SCALE} rotation={[HALF_PI, 0, 0]}>
-      <mesh ref={polyMeshRef} geometry={polyGeometry} material={polyMaterial} renderOrder={2} />
-      <mesh
-        ref={wireMeshRef}
-        geometry={nodes.canary.geometry}
-        material={wireMaterial}
-        castShadow
-        receiveShadow
-        renderOrder={1}
-      />
+      <mesh ref={polyMeshRef} geometry={polyGeometry} material={polyMaterial} renderOrder={13} />
     </group>
   )
 }
@@ -369,7 +335,7 @@ function PolygonalCanary({ stageRef, config }) {
 const tempColor = new THREE.Color()
 const targetColor = new THREE.Color()
 const nodeColor2d = new THREE.Color()
-const cyanColor = new THREE.Color(brandPalette.ciano)
+const nodeColor3d = new THREE.Color('#ffffff')
 const magentaColor = new THREE.Color(brandPalette.magenta)
 
 function CanaryNode({
@@ -388,6 +354,7 @@ function CanaryNode({
 }) {
   const groupRef = useRef(null)
   const instRef = useRef(null)
+  const primedRef = useRef(false)
   const [hovered, setHover] = useState(false)
   const baseScale3d = THREE.MathUtils.lerp(
     THREE.MathUtils.lerp(nodeScale, 1, nodeScale),
@@ -431,9 +398,11 @@ function CanaryNode({
     if (active || hovered) {
       targetColor.copy(magentaColor)
     } else {
-      targetColor.copy(nodeColor2d.set(PALETTES_2D[s.look.palette2d].node)).lerp(cyanColor, blend)
+      targetColor.copy(nodeColor2d.set(PALETTES_2D[s.look.palette2d].node)).lerp(nodeColor3d, blend)
     }
-    inst.color.lerp(targetColor, active || hovered ? 0.85 : 0.25)
+    // Instances start white; take the first colour outright instead of fading in from it.
+    inst.color.lerp(targetColor, !primedRef.current ? 1 : active || hovered ? 0.85 : 0.25)
+    primedRef.current = true
   })
 
   return (
@@ -494,9 +463,8 @@ function CanaryNodes({
 
   const { positions2d, positions3d } = useMemo(() => {
     if (!positions || !numNodes) return { positions2d: [], positions3d: [] }
-    const allIndices = Array.from({ length: numPositions }, (_, i) => i)
-    const sampled3d = seededSample(allIndices, numNodes)
     const signs = config.nodeSigns ?? [1, 1, -1]
+    const sampled3d = pickBodyVertices(geometry, numNodes, signs)
     const p3d = sampled3d.map((i) => [
       positions.getX(i) * signs[0] * CANARY_SCALE,
       positions.getZ(i) * signs[2] * CANARY_SCALE,
@@ -550,7 +518,7 @@ function CanaryNodes({
   }, [camera, gl, nodeRefs, stageRef])
 
   return (
-    <Instances key={numNodes} limit={Math.max(1, numNodes)} range={numNodes} renderOrder={4}>
+    <Instances key={numNodes} limit={Math.max(1, numNodes)} range={numNodes} renderOrder={14}>
       <meshBasicMaterial ref={materialRef} transparent toneMapped={false} />
       <sphereGeometry args={[0.04, 14, 14]} />
       {numNodes > 0 && nodesData.map((node, i) => (
@@ -574,4 +542,4 @@ function CanaryNodes({
   )
 }
 
-export { CANARY_FLOOR_Y, CANARY_SCALE, CANARY_URL, CanaryNodes, PolygonalCanary }
+export { CANARY_SCALE, CANARY_URL, CanaryNodes, PolygonalCanary }

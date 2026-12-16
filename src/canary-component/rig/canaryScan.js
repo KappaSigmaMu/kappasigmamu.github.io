@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { Box3, BufferAttribute, DoubleSide, MeshBasicMaterial, SkinnedMesh, Vector3 } from 'three'
+import { createFacetUniforms, facetPars, setFacetWater } from './facetMirror'
 
 export const scanPars = /* glsl */ `
   uniform float uScan;
@@ -26,13 +27,17 @@ export const scanPars = /* glsl */ `
   }
 
   float plumageWireActive() {
-    return smoothstep(0.0, 0.035, plumageWireProgress())
-      * (1.0 - smoothstep(0.84, 1.0, plumageFillProgress()));
+    return smoothstep(0.0, 0.04, plumageWireProgress())
+      * (1.0 - smoothstep(0.96, 1.0, plumageFillProgress()));
   }
 
   float plumageFillActive() {
     float fill = plumageFillProgress();
-    return smoothstep(0.0, 0.035, fill) * (1.0 - smoothstep(0.84, 1.0, fill));
+    return smoothstep(0.0, 0.04, fill) * (1.0 - smoothstep(0.96, 1.0, fill));
+  }
+
+  float plumageReveal(float distanceBehind) {
+    return smoothstep(-0.012, 0.054, distanceBehind);
   }
 
   float glitchHash(float n) {
@@ -53,19 +58,16 @@ export const scanPars = /* glsl */ `
   }
 `
 
-export const createScan = (resources, meshes, { uScan, uGlitch, uGlitchTime, quality = 'high' }) => {
+export const createScan = (resources, meshes, {
+  uScan, uGlitch, uGlitchTime, uMaxDpr = { value: 0 }, quality = 'high'
+}) => {
   const bounds = new Box3()
   for (const mesh of meshes) {
     if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
-    bounds.union(mesh.geometry.boundingBox)
+    bounds.union(mesh.geometry.userData.plumageBounds || mesh.geometry.boundingBox)
   }
   const size = bounds.getSize(new Vector3())
-  const seeds = [
-    [0.5, 0.76, 0.88], [0.22, 0.58, 0.56],
-    [0.78, 0.58, 0.56], [0.5, 0.34, 0.18]
-  ].map(([x, y, z]) => new Vector3(
-    bounds.min.x + size.x * x, bounds.min.y + size.y * y, bounds.min.z + size.z * z
-  ))
+  const midline = bounds.min.x + size.x * 0.5
   let earliest = Infinity
   let latest = -Infinity
   const point = new Vector3()
@@ -75,13 +77,12 @@ export const createScan = (resources, meshes, { uScan, uGlitch, uGlitchTime, qua
     const arrival = new Float32Array(position.count)
     for (let i = 0; i < position.count; i += 1) {
       point.fromBufferAttribute(position, i)
-      let distance = Infinity
-      for (let seed = 0; seed < seeds.length; seed += 1) {
-        distance = Math.min(distance, point.distanceTo(seeds[seed]) / size.z + seed * 0.018)
-      }
-      const noise = Math.sin(point.x / size.z * 27 + point.z / size.z * 19)
-        * Math.sin(point.y / size.z * 23 - point.z / size.z * 13) * 0.024
-      arrival[i] = distance + noise
+      // A bowed front opens at the crown, wraps both shoulders, then runs down the tail.
+      const side = Math.abs(point.x - midline) / size.z
+      const drop = 0.56 - (point.y - bounds.min.y) / size.z
+      const aft = 0.92 - (point.z - bounds.min.z) / size.z
+      arrival[i] = Math.sqrt(aft * aft + 0.72 * drop * drop + 1.35 * side * side)
+        + 0.22 * aft + 0.12 * drop
       earliest = Math.min(earliest, arrival[i])
       latest = Math.max(latest, arrival[i])
     }
@@ -91,104 +92,159 @@ export const createScan = (resources, meshes, { uScan, uGlitch, uGlitchTime, qua
     if (!mesh.isSkinnedMesh) continue
     const arrival = mesh.geometry.attributes.scanArrival.array
     for (let i = 0; i < arrival.length; i += 1) {
-      arrival[i] = 0.045 + (arrival[i] - earliest) / (latest - earliest) * 0.72
+      arrival[i] = 0.085 + (arrival[i] - earliest) / (latest - earliest) * 0.735
     }
   }
 
+  const facetUniforms = createFacetUniforms()
+  const uWireStyle = { value: 2 }
   const wireMaterial = new MeshBasicMaterial({
-    transparent: true, depthWrite: false, polygonOffset: true,
-    polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-    toneMapped: false, side: DoubleSide, fog: false
+    transparent: true, depthWrite: true,
+    toneMapped: false, side: DoubleSide, forceSinglePass: true, fog: false
   })
+  Object.defineProperty(wireMaterial.userData, 'facetUniforms', { value: facetUniforms })
+  const setWireStyle = (style = 'mirror', water = null) => {
+    uWireStyle.value = style === 'mirror' ? 2 : style === 'hidden-line' ? 1 : 0
+    wireMaterial.depthWrite = uWireStyle.value !== 0
+    setFacetWater(facetUniforms, style === 'mirror' ? water : null)
+  }
   wireMaterial.customProgramCacheKey = () => `ksm-canary-discovery-${quality}`
   wireMaterial.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, facetUniforms)
+    shader.uniforms.uWireStyle = uWireStyle
+    shader.uniforms.uMaxDpr = uMaxDpr
     shader.uniforms.uScan = uScan
     shader.uniforms.uGlitch = uGlitch
     shader.uniforms.uGlitchTime = uGlitchTime
     shader.uniforms.uBoundsMin = { value: bounds.min }
     shader.uniforms.uBoundsDepth = { value: size.z }
     shader.vertexShader = `
+      uniform float uMaxDpr;
       uniform float uGlitch;
       uniform float uGlitchTime;
       uniform vec3 uBoundsMin;
       uniform float uBoundsDepth;
-      attribute vec3 barycentric;
+      attribute vec3 scanCoarseBarycentric;
       attribute float scanArrival;
-      attribute float scanTint;
       varying vec3 vBarycentric;
       varying float vScanArrival;
-      varying float vScanTint;
       varying vec3 vScanViewPosition;
       varying float vNormY;
       ${shader.vertexShader}
     `.replace('#include <begin_vertex>', `
       #include <begin_vertex>
-      vBarycentric = barycentric;
+      vBarycentric = scanCoarseBarycentric;
       vScanArrival = scanArrival;
-      vScanTint = scanTint;
       vNormY = (position.y - uBoundsMin.y) / max(uBoundsDepth, 0.001);
       if (uGlitch > 0.001) {
         float gTick = floor(uGlitchTime * 28.0);
         float gBand = floor(vNormY * 11.0 + gTick * 0.43);
         float gRand = fract(sin(gBand * 127.1 + gTick * 311.7) * 43758.5453);
-        float gShift = (gRand - 0.5) * 2.0 * step(1.0 - uGlitch * 0.75, gRand) * uGlitch * uBoundsDepth * 0.09;
+        float gShift = (gRand - 0.5) * 2.0 * step(1.0 - uGlitch * 0.75, gRand) * uGlitch * uBoundsDepth * 0.07;
         transformed.x += gShift;
       }
     `).replace('#include <project_vertex>', `
       #include <project_vertex>
       vScanViewPosition = mvPosition.xyz;
+      // Cancel perspective interpolation for screen-space edge distances.
+      if (uMaxDpr > 0.0) vBarycentric *= gl_Position.w;
     `)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${scanPars}
+        ${facetPars}
+        uniform int uWireStyle;
+        uniform float uMaxDpr;
         varying vec3 vBarycentric;
-        varying float vScanTint;
         varying vec3 vScanViewPosition;
         varying float vNormY;
+
+        float scanFilament(float d, float width, float pixel) {
+          return (1.0 - smoothstep(width, width + pixel, abs(d))) * width / max(width, pixel);
+        }
       `)
       .replace('#include <opaque_fragment>', `
         float wireDistance = plumageWireDistance();
         float fillDistance = plumageFillDistance();
-        float wireFront = exp(-pow2(wireDistance / 0.07));
-        float fillFront = exp(-pow2(fillDistance / 0.07)) * plumageFillActive();
-        float front = max(wireFront, fillFront);
-        float discovered = smoothstep(-0.055, 0.01, wireDistance);
-        float trail = 1.0 - smoothstep(0.14, 0.38, fillDistance);
+        float d = uScan < 0.5 ? wireDistance : fillDistance;
+        float pixel = clamp(fwidth(d), 0.001, 0.035);
         float scanActive = plumageWireActive();
-        float envelope = max(wireFront, discovered * trail) * scanActive;
+        float front = smoothstep(-0.018, 0.028, wireDistance) * scanActive;
+        float envelope = front * (1.0 - smoothstep(0.012, 0.104, fillDistance));
+        float core = scanFilament(d, 0.007, pixel);
+        float halo = 1.0 - smoothstep(0.0, 0.043, abs(d));
+        float wake = smoothstep(0.0, 0.024, d) * (1.0 - smoothstep(0.024, 0.138, d));
+        float tracer = scanFilament(d + 0.036, 0.0025, pixel);
+        ${quality === 'low' ? 'if (uMaxDpr > 0.0)' : ''}
+          tracer += 0.45 * scanFilament(d + 0.061, 0.0015, pixel);
 
         float gBand = glitchBandMask(vNormY);
         float fullWire = smoothstep(0.72, 0.95, uGlitch);
         float glitchWire = max(uGlitch * max(0.35, gBand), fullWire);
         float combinedEnvelope = max(envelope, glitchWire);
 
-        vec3 gradient = sqrt(pow2(dFdx(vBarycentric)) + pow2(dFdy(vBarycentric)));
+        bool maxDetail = uMaxDpr > 0.0;
+        vec3 bary = maxDetail ? vBarycentric * gl_FragCoord.w : vBarycentric;
+        vec3 bx = dFdx(bary), by = dFdy(bary);
+        vec3 gradient = ${quality === 'low' ? 'maxDetail ? sqrt(pow2(bx) + pow2(by)) : abs(bx) + abs(by)' : 'sqrt(pow2(bx) + pow2(by))'};
         vec3 altitude = 1.0 / max(gradient, vec3(0.00001));
-        vec3 pixels = vBarycentric * altitude;
+        vec3 pixels = bary * altitude;
         float spacing = min(altitude.x, min(altitude.y, altitude.z));
         vec3 faceNormal = normalize(cross(dFdx(vScanViewPosition), dFdy(vScanViewPosition)));
-        float facing = abs(dot(faceNormal, normalize(vScanViewPosition)));
+        vec3 incident = normalize(vScanViewPosition);
+        float facing = clamp(abs(dot(faceNormal, incident)), 0.0, 1.0);
         float contour = 1.0 - smoothstep(0.08, 0.30, facing);
-        float baseDensity = mix(smoothstep(2.0, 5.5, spacing), 1.0, contour);
-        float density = mix(baseDensity, 1.0, clamp(uGlitch * 1.4, 0.0, 1.0));
+        float density = mix(smoothstep(1.3, 4.8, spacing), 1.0, max(contour, glitchWire));
         float edgeDistance = min(pixels.x, min(pixels.y, pixels.z));
-        float lineWidth = mix(0.85, 0.95, clamp(uGlitch, 0.0, 1.0));
-        float line = 1.0 - smoothstep(0.2, lineWidth, edgeDistance);
-        float nodeDistance = min(max(pixels.x, pixels.y),
-          min(max(pixels.y, pixels.z), max(pixels.z, pixels.x)));
-        float node = (1.0 - smoothstep(0.55, 1.05, nodeDistance))
-          * step(0.86, vScanTint) * max(front, glitchWire) * smoothstep(5.0, 11.0, spacing);
-        float ink = max(line * density, node) * combinedEnvelope;
-        float whiteSurface = (1.0 - discovered) * (1.0 - step(0.99, uScan)) * (1.0 - step(0.01, uGlitch));
-        float blackSurface = discovered * (1.0 - smoothstep(0.025, 0.12, fillDistance)) * scanActive;
+        float line;
+        float bevel = 0.0;
+        vec2 bevelDir = vec2(0.0);
+        if (maxDetail) {
+          // Scale the stroke in CSS pixels, but filter its boundary in device pixels.
+          float radius = max(0.5, (0.43 + 0.16 * contour) * uMaxDpr);
+          float aa = 0.62;
+          line = 1.0 - smoothstep(radius - aa, radius + aa, edgeDistance);
+          if (uWireStyle != 0) {
+            float shoulder = radius + 0.85 * uMaxDpr;
+            vec3 weights = 1.0 - smoothstep(vec3(radius), vec3(shoulder), pixels);
+            vec3 slope = weights * altitude;
+            bevelDir = -vec2(dot(bx, slope), dot(by, slope));
+            bevel = (1.0 - smoothstep(radius, shoulder, edgeDistance)) * density;
+          }
+        } else {
+          line = 1.0 - smoothstep(0.14, 0.9, edgeDistance);
+        }
+        float ink = line * density * combinedEnvelope;
+        float pulse = (core + 0.32 * halo + 0.58 * tracer) * scanActive;
+        float afterglow = wake * (0.26 + 0.38 * line * density) * scanActive;
         float glitchDark = glitchWire * gBand * 0.45;
-        diffuseColor.a = clamp(max(max(whiteSurface + blackSurface, glitchDark), ink), 0.0, 1.0);
+        // Keep the facet opaque until the underlying fill has reached full coverage.
+        float facet = uWireStyle == 0 ? 0.0 : front * (1.0 - smoothstep(0.054, 0.104, fillDistance));
+        diffuseColor.a = clamp(max(facet, max(ink, glitchDark)) + pulse + afterglow, 0.0, 1.0);
         if (diffuseColor.a < 0.003) discard;
         vec3 cyan = vec3(0.004, 1.0, 1.0);
         vec3 magenta = vec3(0.902, 0.0, 0.478);
-        float tintFlip = fract(vScanTint + floor(uGlitchTime * 22.0) * 0.37 * step(0.01, uGlitch));
-        vec3 edgeColor = mix(cyan, magenta, step(0.5, tintFlip));
-        outgoingLight = (vec3(whiteSurface) + vec3(0.002) * max(blackSurface, glitchDark)
-          + edgeColor * ink * (1.35 + max(front, glitchWire) * 1.45)) / diffuseColor.a;
+        float tint = smoothstep(0.37, 0.68, vScanArrival + (0.32 - vNormY) * 0.65);
+        if (uGlitch > 0.01) tint = step(0.5, fract(tint + floor(uGlitchTime * 22.0) * 0.37));
+        vec3 edgeColor = mix(cyan, magenta, tint);
+        vec3 faceColor = vec3(0.012, 0.015, 0.020);
+        if (uWireStyle == 2) {
+          if (maxDetail) {
+            vec3 tilt = vec3(bevelDir, 0.0);
+            faceNormal = normalize(faceNormal + 0.18 * density * tilt);
+            facing = clamp(abs(dot(faceNormal, incident)), 0.0, 1.0);
+          }
+          vec3 ray = inverseTransformDirection(reflect(incident, faceNormal), viewMatrix);
+          float fresnel = pow(1.0 - facing, 5.0);
+          faceColor = facetMirror(ray, fresnel, vScanViewPosition);
+        } else if (maxDetail && uWireStyle == 1) {
+          float catchLight = saturate(dot(bevelDir, vec2(-0.6, 0.8)));
+          faceColor += edgeColor * bevel * (0.045 + 0.14 * catchLight);
+        }
+        float faceWeight = max(0.0, facet - ink - pulse - afterglow);
+        outgoingLight = (faceColor * faceWeight
+          + edgeColor * ink * (0.86 + contour * 0.4 + glitchWire * 1.5)
+          + cyan * pulse * (1.05 + core * 0.54) + magenta * afterglow * 1.35) / diffuseColor.a;
+        diffuseColor.a *= opacity;
         #include <opaque_fragment>
       `)
   }
@@ -197,19 +253,7 @@ export const createScan = (resources, meshes, { uScan, uGlitch, uGlitchTime, qua
   const sources = []
   for (const mesh of meshes) {
     if (!mesh.isSkinnedMesh) continue
-    const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
-    const count = geometry.attributes.position.count
-    const tint = new Float32Array(count)
-    const position = geometry.attributes.position
-    for (let i = 0; i < count; i += 1) {
-      point.fromBufferAttribute(position, i).sub(bounds.min).divideScalar(size.z)
-      tint[i] = 0.5 + 0.5 * Math.sin(point.x * 19 + point.z * 13)
-        * Math.cos(point.y * 15 - point.z * 8)
-    }
-    geometry.setAttribute('barycentric', geometry.attributes.scanCoarseBarycentric)
-    geometry.setAttribute('scanTint', new BufferAttribute(tint, 1))
-    resources.push(geometry)
-    const wire = new SkinnedMesh(geometry, wireMaterial)
+    const wire = new SkinnedMesh(mesh.geometry, wireMaterial)
     wire.name = `${mesh.name}-surface-discovery`
     wire.skeleton = mesh.skeleton
     wire.bindMode = mesh.bindMode
@@ -230,7 +274,7 @@ export const createScan = (resources, meshes, { uScan, uGlitch, uGlitchTime, qua
     for (let i = 0; i < wires.length; i += 1) {
       const wire = wires[i]
       const source = sources[i]
-      wire.visible = active && source.visible
+      wire.visible = active && source.visible && source.material !== wireMaterial
     }
   }
 
@@ -248,5 +292,5 @@ export const createScan = (resources, meshes, { uScan, uGlitch, uGlitchTime, qua
   const dispose = () => {
     for (const wire of wires) wire.removeFromParent()
   }
-  return { wires, uniforms: { uScan, uGlitch, uGlitchTime }, setScan, setGlitch, dispose }
+  return { wires, uniforms: { uScan, uGlitch, uGlitchTime }, setScan, setGlitch, setWireStyle, dispose }
 }

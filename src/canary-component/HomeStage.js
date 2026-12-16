@@ -3,23 +3,28 @@
 /* eslint-disable react/prop-types */
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import { Canvas, events, useFrame, useThree } from '@react-three/fiber'
-import { Bloom, EffectComposer, Glitch } from '@react-three/postprocessing'
-import { GlitchMode, KernelSize } from 'postprocessing'
+import { Bloom, EffectComposer, Glitch, Noise, ToneMapping, Vignette } from '@react-three/postprocessing'
+import { BlendFunction, Effect, GlitchMode, KernelSize, ToneMappingMode } from 'postprocessing'
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { brandPalette, defaultConfig } from './helpers'
-import { DAVID_CAMERA_TARGET, DAVID_URL, DRACO_URL, DavidStage, LEAF_URL } from './home/DavidStage'
+import { DAVID_CAMERA_TARGET, DAVID_CROWN, DAVID_URL, DRACO_URL, DavidStage, LEAF_URL } from './home/DavidStage'
 import { FLIGHT, flightCamera } from './home/davidFlight'
 import { FlyingCanary, RIGGED_CANARY_URL } from './home/FlyingCanary'
-import { CANARY_FLOOR_Y, CANARY_URL, CanaryNodes, PolygonalCanary } from './home/PolygonalCanary'
-import { DAVID_LIGHT_GAINS, HaloFloor, MoodLights, NoirLights } from './home/StageLook'
+import { StageCadence } from './home/StageCadence'
+import { StageLoading, StageViewport } from './home/StageLoading'
+import { CANARY_FLOOR_Y, DAVID_ORIGIN } from './home/davidPlacement'
+import { CANARY_URL, CanaryNodes, PolygonalCanary } from './home/PolygonalCanary'
+import { DAVID_LIGHT_GAINS, KEY_SHADOW, MOODS, MoodLights, NoirLights, setLight, StageFloor } from './home/StageLook'
 
-// Each step plays forwards to go 2D -> 3D -> David -> 2D; 3D -> 2D and David -> 3D rewind it.
+// A step keeps its canonical endpoints even when the director counts down.
 const STEPS = {
   '2d->3d': { from: '2d', to: '3d', duration: 1.85 },
-  '3d->david': { from: '3d', to: 'david', duration: FLIGHT.duration },
-  'david->2d': { from: 'david', to: '2d', duration: 1.35 }
+  '3d->david': { from: '3d', to: 'david', duration: FLIGHT.duration }
 }
+
+// Modes sit on one line: 2D and David always pass through 3D.
+const ORDER = { '2d': 0, '3d': 1, david: 2 }
 
 const FOV_2D = 14
 const FOV_3D = 35
@@ -45,7 +50,7 @@ function smoothstep(edge0, edge1, x) {
 function stepToward(mode, target) {
   if (mode === '2d') return ['2d->3d', 1]
   if (mode === '3d') return target === '2d' ? ['2d->3d', -1] : ['3d->david', 1]
-  return target === '3d' ? ['3d->david', -1] : ['david->2d', 1]
+  return ['3d->david', -1]
 }
 
 function phaseName(key, dir) {
@@ -70,13 +75,15 @@ function computeCameraFrames(aspect) {
   const dist3d = fit3d * FRAME_3D_PULLBACK
   const target3d = new THREE.Vector3(
     -0.06 + 0.02 * widthLimited,
-    0.35 - 0.2 * widthLimited,
+    // Leave space for the reflected body, and keep the orbit pivot above the surface.
+    THREE.MathUtils.clamp(0.35 - 0.2 * widthLimited, CANARY_FLOOR_Y + 0.1, 0.16),
     0.16 - 0.03 * widthLimited
   )
 
-  // David hero framing (full statue + perched canary on crown).
-  const distDavid = Math.max(4.85, 2.4 / safeAspect)
-  const dirDavid = new THREE.Vector3(0.85, 0.04, 4.1).normalize()
+  // Leave room below the pedestal for its reflection and above the crown for the bird.
+  const targetDavid = DAVID_CAMERA_TARGET.clone()
+  const distDavid = Math.max(5.2, 2.4 / safeAspect)
+  const dirDavid = new THREE.Vector3(0.85, 0.28, 4.1).normalize()
 
   return {
     '2d': {
@@ -94,8 +101,8 @@ function computeCameraFrames(aspect) {
       fov: FOV_3D
     },
     david: {
-      pos: DAVID_CAMERA_TARGET.clone().addScaledVector(dirDavid, distDavid),
-      target: DAVID_CAMERA_TARGET.clone(),
+      pos: targetDavid.clone().addScaledVector(dirDavid, distDavid),
+      target: targetDavid,
       fov: FOV_DAVID
     }
   }
@@ -113,29 +120,19 @@ function StormLights({ config, stageRef, reducedMotion }) {
   useFrame((state) => {
     const { lights3d, look } = stageRef.current
     const mult = look.lighting === 'storm' ? lights3d * look.lightIntensity : 0
-    const intensityScale = look.surface === 'wireframe' ? 16 : 3
+    if (!mult && !lightL.current.visible) return
+    const intensityScale = 3
     const t = reducedMotion ? 0.75 : state.clock.elapsedTime * 0.55
     const currentPosition = 12 + Math.sin(t * 1.7) * 2
+    const x = Math.sin(t) / 4
+    const y = Math.cos(t) / 4
+    groupL.current.position.set(x * currentPosition, y * currentPosition, y * currentPosition)
+    groupR.current.position.set(y * 10, x * 10, x * 10)
+    front.current.position.set(x * 10, y * 10, x * 10)
 
-    groupL.current.position.set(
-      (Math.sin(t) / 4) * currentPosition,
-      (Math.cos(t) / 4) * currentPosition,
-      (Math.cos(t) / 4) * currentPosition
-    )
-    groupR.current.position.set(
-      (Math.cos(t) / 4) * 10,
-      (Math.sin(t) / 4) * 10,
-      (Math.sin(t) / 4) * 10
-    )
-    front.current.position.set(
-      (Math.sin(t) / 4) * 10,
-      (Math.cos(t) / 4) * 10,
-      (Math.sin(t) / 4) * 10
-    )
-
-    lightL.current.intensity = config.pointLight.intensity[0] * intensityScale * mult
-    lightR.current.intensity = config.pointLight.intensity[1] * intensityScale * mult
-    lightF.current.intensity = config.pointLight.intensity[2] * intensityScale * mult
+    setLight(lightL.current, config.pointLight.intensity[0] * intensityScale * mult)
+    setLight(lightR.current, config.pointLight.intensity[1] * intensityScale * mult)
+    setLight(lightF.current, config.pointLight.intensity[2] * intensityScale * mult)
   })
 
   return (
@@ -183,20 +180,27 @@ function StudioLights({ stageRef }) {
     // David uses the chosen David lighting; 3D borrows the gallery rig for "Studio".
     const { lightsDavid, lights3d, look } = stageRef.current
     const gains = DAVID_LIGHT_GAINS[look.davidLighting]
-    const fill = look.surface === 'wireframe' ? 0.36 : 0.72
-    const studio = lights3d * look.lightIntensity * (look.lighting === 'studio' ? 1 : look.lighting === 'storm' ? fill : 0)
-    const m = (i) => lightsDavid * gains[i] + studio
-    if (hemiRef.current) hemiRef.current.intensity = 1.25 * m(0)
-    if (keyRef.current) keyRef.current.intensity = 2.35 * m(1)
-    if (rimPinkRef.current) rimPinkRef.current.intensity = 0.42 * m(2)
-    if (rimCyanRef.current) rimCyanRef.current.intensity = 0.36 * m(3)
-    if (bounceRef.current) bounceRef.current.intensity = 0.65 * m(4)
+    const studio = lights3d * look.lightIntensity * (look.lighting === 'studio' ? 1 : look.lighting === 'storm' ? 0.72 : 0)
+    // Aurora has its own warm key; only Neon needs extra neutral fill.
+    const fillPlumage = look.lighting === 'neon'
+    setLight(hemiRef.current, 1.25 * (lightsDavid * gains[0] + studio) + (fillPlumage ? 1.35 * lights3d * look.lightIntensity : 0))
+    setLight(keyRef.current, 2.35 * (lightsDavid * gains[1] + studio))
+    if (studio > 0 || lightsDavid > 0) {
+      stageRef.current.keyLight = keyRef.current
+      stageRef.current.rimLight = rimPinkRef.current
+    } else if (!lights3d) {
+      stageRef.current.keyLight = null
+      stageRef.current.rimLight = null
+    }
+    setLight(rimPinkRef.current, 0.42 * (lightsDavid * gains[2] + studio))
+    setLight(rimCyanRef.current, 0.36 * (lightsDavid * gains[3] + studio))
+    setLight(bounceRef.current, 0.65 * (lightsDavid * gains[4] + studio))
   })
 
   return (
     <>
       <hemisphereLight ref={hemiRef} args={['#ffffff', '#4a4347', 0]} />
-      <directionalLight ref={keyRef} position={[2.5, 4.5, 5.2]} intensity={0} color="#fff7eb" />
+      <directionalLight ref={keyRef} position={[2.5, 4.5, 5.2]} intensity={0} color="#fff7eb" {...KEY_SHADOW} />
       <directionalLight ref={rimPinkRef} position={[-4, 2, -3]} intensity={0} color={HIGH_CONFIDENCE} />
       <directionalLight ref={rimCyanRef} position={[4, 1.5, -4]} intensity={0} color={HIGHLIGHT} />
       <directionalLight ref={bounceRef} position={[-2, -2, 4]} intensity={0} color="#ffe8b8" />
@@ -204,52 +208,175 @@ function StudioLights({ stageRef }) {
   )
 }
 
-function FloatingParticles({ count, stageRef, reducedMotion }) {
+// Ash rain in the brand's neon: magenta and cyan flakes fall slowly through a box around the
+// bird, sway, and tumble. The whole animation runs in the vertex shader, so the CPU never
+// touches the buffer after upload. On water a second draw of the same buffer mirrors every
+// flake below the surface, weighted by the water shader's own Fresnel and distance falloff,
+// so the reflection stays live without re-rendering the mirror each frame.
+const ASH_BOX = [9, 4.2, 8]
+const ASH_VERTEX = /* glsl */ `
+  attribute vec4 seed;
+  uniform float uTime;
+  uniform float uFloor;
+  uniform float uPixels;
+  uniform float uBaseCount;
+  uniform float uExtraOpacity;
+  uniform vec2 uCenter;
+  uniform vec3 uMagenta;
+  uniform vec3 uCyan;
+  varying vec3 vColor;
+  varying float vAlpha;
+  varying float vSpin;
+  varying float vTilt;
+  varying float vBlur;
+  varying float vShape;
+  varying float vHaze;
+  void main() {
+    vec3 box = vec3(${ASH_BOX.join(', ')});
+    float fall = 0.07 + 0.1 * seed.x;
+    float t = uTime + seed.w * 40.0;
+    vec3 p = position;
+    p.y = uFloor + mod(p.y - uTime * fall, box.y);
+    p.x += uTime * 0.035 + sin(t * (0.35 + 0.3 * seed.y)) * 0.22;
+    p.z += cos(t * (0.28 + 0.25 * seed.z)) * 0.16;
+    p.xz = mod(p.xz + box.xz * 0.5, box.xz) - box.xz * 0.5;
+    float height = p.y - uFloor;
+    float reflectance = 1.0;
+    #ifdef MIRROR
+      p.y = uFloor - height;
+      p.xz += sin(uTime * 1.7 + p.zx * 9.0) * min(height * 0.016, 0.012);
+      // Where the eye ray to the mirrored flake crosses the surface, as in the water shader.
+      vec3 surface = mix(cameraPosition, p, (cameraPosition.y - uFloor) / (cameraPosition.y - p.y));
+      float radius = length(surface.xz - uCenter);
+      float facing = clamp(normalize(cameraPosition - p).y, 0.0, 1.0);
+      float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
+      reflectance = min(fresnel * 2.65, 0.82) * exp(-radius * 0.62) * (1.0 - smoothstep(1.4, 7.5, radius));
+    #endif
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float depth = -mv.z;
+    // Flakes of 0.014 to 0.054 units (the bird stands about 0.6 tall), capped so the ones
+    // grazing the lens stay cheap to fill.
+    gl_PointSize = min(uPixels * (0.014 + 0.04 * seed.y * seed.y) / depth, uPixels * 0.05);
+    vSpin = seed.z * 6.2832 + t * (seed.x - 0.5) * 1.6;
+    vTilt = abs(cos(t * (0.6 + seed.y) + seed.z * 3.0)) * 0.7 + 0.3;
+    vBlur = 0.35 - smoothstep(0.8, 3.0, depth) * 0.27;
+    vShape = seed.w * 6.2832;
+    vHaze = mix(1.0, 0.5, smoothstep(2.0, 9.0, depth));
+    vColor = fract(seed.z * 7.13) < 0.55 ? uMagenta : uCyan;
+    float ground = smoothstep(0.0, 0.12, height);
+    float top = 1.0 - smoothstep(box.y - 0.6, box.y, height);
+    float far = 1.0 - smoothstep(6.0, 11.0, depth);
+    vAlpha = ground * top * far * (0.55 + 0.45 * seed.x) * reflectance;
+    if (float(gl_VertexID) >= uBaseCount) vAlpha *= uExtraOpacity;
+  }
+`
+
+const ASH_FRAGMENT = /* glsl */ `
+  uniform float uOpacity;
+  varying vec3 vColor;
+  varying float vAlpha;
+  varying float vSpin;
+  varying float vTilt;
+  varying float vBlur;
+  varying float vShape;
+  varying float vHaze;
+  void main() {
+    vec2 q = gl_PointCoord - 0.5;
+    float halo = exp(-dot(q, q) * 19.0);
+    #ifdef MIRROR
+      // Water spreads the glint sideways and erases the flake's jagged silhouette.
+      q.y *= 1.55;
+      float flake = exp(-dot(q, q) * 12.0);
+    #else
+      q = mat2(cos(vSpin), -sin(vSpin), sin(vSpin), cos(vSpin)) * q;
+      q.y /= vTilt;
+      float a = atan(q.y, q.x);
+      float edge = 0.32 + 0.04 * sin(a * 3.0 + vShape) + 0.02 * sin(a * 7.0 + vShape * 2.3);
+      float flake = 1.0 - smoothstep(edge - vBlur, edge, length(q));
+    #endif
+    float alpha = mix(flake, 1.0, halo * 0.55);
+    if (alpha < 0.01) discard;
+    vec3 color = vColor * (0.9 + 0.6 * flake * vTilt) * vHaze;
+    gl_FragColor = vec4(color, alpha * uOpacity * vAlpha);
+    #include <colorspace_fragment>
+  }
+`
+
+function AshRain({ isMobile, degraded, stageRef, reducedMotion }) {
+  const fullCount = isMobile ? 400 : 1100
   const meshRef = useRef(null)
-  const positions = useMemo(() => new THREE.BufferAttribute(new Float32Array(count * 3), 3), [count])
-
-  const particles = useMemo(() => {
-    const temp = []
-    for (let i = 0; i < count; i += 1) {
-      temp.push({
-        t: Math.random() * 100,
-        factor: 20 + Math.random() * 10,
-        speed: 0.01 + Math.random() / 200,
-        xFactor: -5 + Math.random() * 10,
-        yFactor: -5 + Math.random() * 10,
-        zFactor: -5 + Math.random() * 10
-      })
+  const mirrorRef = useRef(null)
+  const geometry = useMemo(() => {
+    const positions = new Float32Array(fullCount * 3)
+    const seeds = new Float32Array(fullCount * 4)
+    for (let i = 0; i < fullCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * ASH_BOX[0]
+      positions[i * 3 + 1] = Math.random() * ASH_BOX[1]
+      positions[i * 3 + 2] = (Math.random() - 0.5) * ASH_BOX[2]
+      for (let j = 0; j < 4; j++) seeds[i * 4 + j] = Math.random()
     }
-    return temp
-  }, [count])
-
-  useFrame((_, dt) => {
-    const mesh = meshRef.current
-    const opacity = stageRef.current.look.particles ? stageRef.current.particlesOpacity : 0
-    mesh.visible = opacity > 0.005
-    if (!mesh.visible) return
-    mesh.material.opacity = opacity * 0.55
-    if (reducedMotion && positions.version) return
-
-    particles.forEach((particle, i) => {
-      particle.t += particle.speed * dt * 15
-      const { t, factor, xFactor, yFactor, zFactor } = particle
-      positions.setXYZ(i,
-        xFactor + Math.cos((t / 10) * factor) + (Math.sin(t) * factor) / 10,
-        yFactor + Math.sin((t / 10) * factor) + (Math.cos(t * 2) * factor) / 10,
-        zFactor + Math.cos((t / 10) * factor) + (Math.sin(t * 3) * factor) / 10
-      )
+    const buffer = new THREE.BufferGeometry()
+    buffer.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    buffer.setAttribute('seed', new THREE.BufferAttribute(seeds, 4))
+    return buffer
+  }, [fullCount])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  // Built here rather than as JSX so both draws share one set of uniform objects.
+  const [material, mirrorMaterial] = useMemo(() => {
+    const shared = {
+      uMagenta: { value: new THREE.Color(brandPalette.magenta) },
+      uCyan: { value: new THREE.Color(brandPalette.ciano) },
+      uOpacity: { value: 0 }, uTime: { value: 0 }, uFloor: { value: CANARY_FLOOR_Y }, uPixels: { value: 1 },
+      uBaseCount: { value: isMobile ? 240 : 550 },
+      uExtraOpacity: { value: -1 },
+      uCenter: { value: new THREE.Vector2() }
+    }
+    const make = (uniforms, defines) => new THREE.ShaderMaterial({
+      uniforms, defines, vertexShader: ASH_VERTEX, fragmentShader: ASH_FRAGMENT, transparent: true, depthWrite: false
     })
-    positions.needsUpdate = true
+    // The mirror's opacity also follows the floor's fade.
+    return [make(shared, {}), make({ ...shared, uOpacity: { value: 0 } }, { MIRROR: 1 })]
+  }, [isMobile])
+  useEffect(() => () => {
+    material.dispose()
+    mirrorMaterial.dispose()
+  }, [material, mirrorMaterial])
+  const { uniforms } = material
+
+  useFrame(({ clock, gl, camera, size }, delta) => {
+    const { look, particlesOpacity, gridOpacity, feet } = stageRef.current
+    const mesh = meshRef.current
+    const mirror = mirrorRef.current
+    mesh.visible = look.particles && particlesOpacity > 0.005
+    mirror.visible = mesh.visible && look.floor === 'water' && gridOpacity > 0.005 && camera.position.y > CANARY_FLOOR_Y
+    if (!mesh.visible) {
+      uniforms.uExtraOpacity.value = -1
+      return
+    }
+    // Fade only the extra flakes, then trim both draws to the same stable prefix.
+    const target = degraded ? 0 : 1
+    const current = uniforms.uExtraOpacity.value
+    if (current !== target) {
+      const step = Math.min(delta, 0.05) * 4
+      const next = current < 0 ? target : clamp01(current + (degraded ? -step : step))
+      uniforms.uExtraOpacity.value = next
+      geometry.setDrawRange(0, next ? fullCount : uniforms.uBaseCount.value)
+    }
+    uniforms.uTime.value = reducedMotion ? 0 : clock.elapsedTime
+    uniforms.uOpacity.value = particlesOpacity * 0.85
+    mirrorMaterial.uniforms.uOpacity.value = uniforms.uOpacity.value * gridOpacity
+    // The water is centred on the bird's resting feet.
+    if (feet) uniforms.uCenter.value.set(feet.x, feet.y)
+    // Pixels per world unit at distance 1.
+    uniforms.uPixels.value = size.height * gl.getPixelRatio() * 0.5 * camera.projectionMatrix.elements[5]
   })
 
   return (
-    <points ref={meshRef} visible={false} frustumCulled={false}>
-      <bufferGeometry>
-        <primitive object={positions} attach="attributes-position" />
-      </bufferGeometry>
-      <pointsMaterial color={brandPalette.magenta} size={2.5} transparent depthWrite={false} sizeAttenuation={false} />
-    </points>
+    <>
+      <points ref={meshRef} geometry={geometry} material={material} visible={false} frustumCulled={false} />
+      <points ref={mirrorRef} geometry={geometry} material={mirrorMaterial} visible={false} frustumCulled={false} />
+    </>
   )
 }
 
@@ -259,7 +386,8 @@ const startSpherical = new THREE.Spherical()
 const endSpherical = new THREE.Spherical()
 const lerpTarget = new THREE.Vector3()
 const lerpPos = new THREE.Vector3()
-const flightPose = { pos: new THREE.Vector3(), target: new THREE.Vector3(), fov: FOV_3D, reveal: 0 }
+const flightPose = { pos: new THREE.Vector3(), target: new THREE.Vector3(), fov: FOV_3D }
+const statueAzimuth = Math.atan2(DAVID_ORIGIN.x, DAVID_ORIGIN.z)
 
 function StageDirector({
   mode,
@@ -285,11 +413,15 @@ function StageDirector({
     [size.width, viewHeight]
   )
 
-  // The canvas bleeds up behind the intro; the scene is framed in the part below it.
+  // The manual camera keeps Fiber's DPR updates from substituting the full
+  // canvas aspect for the frame below the intro. Both paths refresh projection.
   useLayoutEffect(() => {
-    camera.aspect = size.width / viewHeight
-    if (bleedTop > 0) camera.setViewOffset(size.width, viewHeight, 0, -bleedTop, size.width, size.height)
-    else camera.clearViewOffset()
+    if (bleedTop > 0) {
+      camera.setViewOffset(size.width, viewHeight, 0, -bleedTop, size.width, size.height)
+    } else {
+      camera.aspect = size.width / viewHeight
+      camera.clearViewOffset()
+    }
   }, [camera, size.width, size.height, viewHeight, bleedTop])
 
   useEffect(() => {
@@ -334,6 +466,8 @@ function StageDirector({
       id: s.transitionCount,
       key,
       dir,
+      returnFlight: key === '3d->david' && fromMode === 'david',
+      cameraTarget: current.target,
       time: dir > 0 ? 0 : step.duration,
       from: dir > 0 ? current : clonePose(frames[step.from]),
       to: dir > 0 ? clonePose(frames[step.to]) : current
@@ -368,12 +502,12 @@ function StageDirector({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [camera])
 
-  // A new mode either starts a step, or turns the running one around when it asks for the mode
-  // that step is leaving.
+  // A new mode either starts a step, or turns the running one around when the step is leaving
+  // toward it, e.g. an outbound flight heads home again when 2D is picked mid-air.
   useEffect(() => {
-    if (targetRef.current === mode) return
-    targetRef.current = mode
     const s = stageRef.current
+    if (targetRef.current === mode && !(reducedMotion && s.transition)) return
+    targetRef.current = mode
     if (reducedMotion) {
       snap(mode)
       return
@@ -384,7 +518,9 @@ function StageDirector({
       return
     }
     const step = STEPS[transition.key]
-    if (mode === (transition.dir > 0 ? step.from : step.to)) {
+    const heading = transition.dir > 0 ? step.to : step.from
+    const leaving = transition.dir > 0 ? step.from : step.to
+    if (Math.abs(ORDER[mode] - ORDER[leaving]) < Math.abs(ORDER[mode] - ORDER[heading])) {
       transition.dir = -transition.dir
       onPhaseChange?.(phaseName(transition.key, transition.dir))
     }
@@ -392,7 +528,7 @@ function StageDirector({
   }, [mode, reducedMotion])
 
   // Re-frame cleanly on viewport resize while settled in 2D or 3D.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const aspect = size.width / viewHeight
     if (Math.abs(aspect - lastAspectRef.current) < 0.005) return
     lastAspectRef.current = aspect
@@ -417,7 +553,7 @@ function StageDirector({
     if (dTheta > Math.PI) dTheta -= Math.PI * 2
 
     // Frame height eases geometrically while the lens widens, so the bird holds its size.
-    const fov = from.fov + (to.fov - from.fov) * e
+    let fov = from.fov + (to.fov - from.fov) * e
     const startHeight = 2 * startSpherical.radius * Math.tan((from.fov * Math.PI) / 360)
     const endHeight = 2 * endSpherical.radius * Math.tan((to.fov * Math.PI) / 360)
     const frameHeight = Math.exp(
@@ -429,75 +565,72 @@ function StageDirector({
       startSpherical.phi + (endSpherical.phi - startSpherical.phi) * e,
       startSpherical.theta + dTheta * e
     )
+    // A portrait paper view may start beyond David's orbit. Pass inside him
+    // rather than through him, widening the lens to preserve the framing.
+    if (tempSpherical.radius > 12) {
+      const gap = Math.cos(tempSpherical.theta - statueAzimuth)
+      tempSpherical.radius -= (tempSpherical.radius - 12) * smoothstep(0.72, 0.97, gap)
+      fov = 360 / Math.PI * Math.atan(frameHeight / (2 * tempSpherical.radius))
+    }
     lerpTarget.lerpVectors(from.target, to.target, e)
     lerpPos.setFromSpherical(tempSpherical).add(lerpTarget)
     placeCamera(lerpPos, lerpTarget, fov)
 
-    // White 2D polygons dissolve via the cyan/magenta scan into the 3D wireframe.
-    s.polyOpacity = 1
-    s.polyReveal = smoothstep(0.08, 0.84, u)
-    s.wireOpacity = smoothstep(0.18, 0.65, u)
-    s.node3dBlend = smoothstep(0.12, 0.82, u)
+    // Finish the paper sweep before the rig can leave idle frame zero.
+    s.polyReveal = smoothstep(0.05, 0.49, u)
+    s.polyOpacity = 1 - smoothstep(0.42, 0.49, u)
+    s.wireOpacity = smoothstep(0.01, 0.14, u)
+    s.node3dBlend = smoothstep(0.08, 0.49, u)
     s.nodesOpacity = 1
-    s.gridOpacity = smoothstep(0.32, 0.92, u)
-    s.particlesOpacity = smoothstep(0.35, 0.95, u)
-    s.lights3d = smoothstep(0.2, 0.8, u)
+    s.gridOpacity = smoothstep(0.08, 0.92, u)
+    s.particlesOpacity = smoothstep(0.24, 0.95, u)
+    s.lights3d = smoothstep(0.02, 0.74, u)
     s.lightsDavid = 0
-    s.davidReveal = 0
   }
 
   const apply3dDavid = (s, transition) => {
     const t = transition.time
-    flightCamera(t, transition.from, transition.to, flightPose)
+    flightCamera(t, transition.from, transition.to, flightPose, transition.returnFlight, DAVID_CROWN, camera.aspect)
     setNear(FLIGHT_NEAR)
     placeCamera(flightPose.pos, flightPose.target, flightPose.fov)
+    transition.cameraTarget = flightPose.target
 
-    // The 3D scene is gone before the camera jumps to David's world at FLIGHT.rebase.
-    const exit3d = 1 - smoothstep(0.0, 0.45, t)
+    const returning = transition.returnFlight
+    const hero = returning ? 1 - smoothstep(0.55, 2.35, t) : 1 - smoothstep(0, 0.55, t)
     s.polyOpacity = 0
     s.polyReveal = 1
-    s.wireOpacity = exit3d
+    s.wireOpacity = hero
     s.node3dBlend = 1
-    s.nodesOpacity = 1 - smoothstep(0.0, 0.4, t)
-    s.gridOpacity = 1 - smoothstep(0.05, 0.5, t)
-    s.particlesOpacity = 1 - smoothstep(0.05, 0.5, t)
-    s.lights3d = exit3d
-    s.lightsDavid = smoothstep(0.05, 0.55, t)
-    s.davidReveal = flightPose.reveal
+    s.nodesOpacity = 1 - smoothstep(0, returning ? 0.72 : 0.4, t)
+    // Release the contact shadow as the bird climbs away from the water.
+    const clear = FLIGHT.lift + 0.23
+    if (returning) {
+      s.waterBlend = smoothstep(1.22, 2.46, t)
+      s.gridOpacity = 1 - s.waterBlend
+      s.lights3d = hero
+    } else {
+      s.gridOpacity = 1 - smoothstep(FLIGHT.lift, clear, t)
+      s.waterBlend = smoothstep(clear, 2.15, t)
+      s.lights3d = 1 - smoothstep(FLIGHT.lift, 2.15, t)
+    }
+    s.particlesOpacity = s.gridOpacity
+    s.lightsDavid = 1 - s.lights3d
   }
 
-  const applyDavid2d = (s, transition) => {
-    const u = clamp01(transition.time / STEPS['david->2d'].duration)
-
-    // First half: David dissolves away. Second half: the white 2D canary scans back in.
-    s.davidReveal = 1 - smoothstep(0.0, 0.52, u)
-    const pose = u < 0.48 ? transition.from : transition.to
-    placeCamera(pose.pos, pose.target, pose.fov)
-
-    s.polyOpacity = smoothstep(0.50, 0.96, u)
-    s.polyReveal = 1 - smoothstep(0.52, 0.96, u)
-    s.wireOpacity = 0
-    s.node3dBlend = 0
-    s.nodesOpacity = smoothstep(0.68, 1.0, u)
-    s.gridOpacity = 0
-    s.particlesOpacity = 0
-    s.lights3d = 0
-    s.lightsDavid = 1 - smoothstep(0.35, 0.65, u)
-  }
-
-  const APPLY = { '2d->3d': apply2d3d, '3d->david': apply3dDavid, 'david->2d': applyDavid2d }
+  const APPLY = { '2d->3d': apply2d3d, '3d->david': apply3dDavid }
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 1 / 20)
     const s = stageRef.current
     const controls = controlsRef.current
+    s.waterOpacity = 1
+    s.waterBlend = s.phase === 'david' ? 1 : 0
 
     const transition = s.transition
     if (transition) {
       const step = STEPS[transition.key]
       // A slow network may still be fetching David or the rigged canary.
-      const waiting = transition.key === '3d->david'
-        && !(readyFlags.current.rig && readyFlags.current.david)
+      const waiting = !readyFlags.current.rig || (transition.key === '3d->david' && !readyFlags.current.david)
       if (!waiting) {
         transition.time = Math.max(0, Math.min(step.duration, transition.time + dt * transition.dir))
       }
@@ -521,7 +654,6 @@ function StageDirector({
       s.particlesOpacity = 0
       s.lights3d = 0
       s.lightsDavid = 0
-      s.davidReveal = 0
       s.canaryInteractive = true
       s.davidInteractive = false
     } else if (s.phase === '3d') {
@@ -534,7 +666,6 @@ function StageDirector({
       s.particlesOpacity = 1
       s.lights3d = 1
       s.lightsDavid = 0
-      s.davidReveal = 0
       s.canaryInteractive = true
       s.davidInteractive = false
     } else if (s.phase === 'david') {
@@ -547,9 +678,21 @@ function StageDirector({
       s.particlesOpacity = 0
       s.lights3d = 0
       s.lightsDavid = 1
-      s.davidReveal = 1
       s.canaryInteractive = false
       s.davidInteractive = true
+
+      // Close-ups can orbit lower than wide shots. Clamp only the elevation if
+      // a zoom-out or enabling water has already put the eye below the limit.
+      if (controls && s.look.floor === 'water') {
+        const radius = camera.position.distanceTo(controls.target)
+        controls.maxPolarAngle = Math.min(Math.PI * 0.64, Math.acos((0.05 - controls.target.y) / radius))
+        if (camera.position.y < 0.04) {
+          tempSpherical.setFromVector3(tempOffset.copy(camera.position).sub(controls.target))
+          tempSpherical.phi = controls.maxPolarAngle
+          camera.position.setFromSpherical(tempSpherical).add(controls.target)
+          camera.lookAt(controls.target)
+        }
+      } else if (controls) controls.maxPolarAngle = Math.PI * 0.64
 
       // Smooth azimuth turn when stepping through David tattoos with arrow keys.
       if (focusAzimuthRef.current !== null && controls) {
@@ -561,13 +704,13 @@ function StageDirector({
         if (Math.abs(turn) < 0.01) {
           focusAzimuthRef.current = null
         } else {
-          tempSpherical.theta += turn * Math.min(1, dt * 5)
+          tempSpherical.theta += turn * (reducedMotion ? 1 : Math.min(1, dt * 5))
           camera.position.setFromSpherical(tempSpherical).add(controls.target)
           controls.update()
         }
       }
     }
-  })
+  }, -0.75)
 
   const controlsEnabled = phase === '3d' || phase === 'david'
   const isDavid = phase === 'david'
@@ -583,8 +726,8 @@ function StageDirector({
       minDistance={isDavid ? 1.1 : 1.0}
       maxDistance={isDavid ? 7.5 : phase === '3d' ? 12 : 40}
       minPolarAngle={isDavid ? Math.PI * 0.16 : Math.PI / 2.8}
-      maxPolarAngle={isDavid ? Math.PI * 0.64 : Math.PI / 1.8}
-      autoRotate={isDavid && davidAutoRotate}
+      maxPolarAngle={isDavid ? Math.PI * 0.64 : Math.PI / 2 - 0.04}
+      autoRotate={isDavid && davidAutoRotate && !reducedMotion}
       autoRotateSpeed={0.65}
       onStart={() => {
         focusAzimuthRef.current = null
@@ -632,6 +775,191 @@ function UnifiedTestHook({ stageRef }) {
   return null
 }
 
+function FirstFrame({ stageRef, readyFlags, request, reveal }) {
+  const invalidate = useThree(state => state.invalidate)
+  const pending = useRef(null)
+  useLayoutEffect(() => {
+    pending.current = null
+    invalidate()
+  }, [request, invalidate])
+  useFrame(({ gl }) => {
+    const { phase, look, waterOpacity, waterRendered } = stageRef.current
+    if (phase !== '2d' && !readyFlags.current.rig) return
+    if (phase === 'david' && !readyFlags.current.david) return
+    // Count only draws after the models and this quality tier were committed.
+    const frame = gl.info.render.frame
+    if (pending.current === null) {
+      pending.current = frame
+      stageRef.current.waterRendered = false
+    }
+    if (pending.current === frame || (look.floor === 'water' && waterOpacity > 0.005 && !waterRendered)) {
+      invalidate()
+      return
+    }
+    reveal(request)
+  })
+  return null
+}
+
+// Direct paper encodes color before alpha blending. Match it in the final
+// EffectPass, which otherwise encodes already-premultiplied linear RGB.
+const PAPER_ALPHA = /* glsl */ `
+  uniform float paperWeight;
+  void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+    outputColor = inputColor;
+    float a = inputColor.a;
+    if (paperWeight > 0.0 && a < 1.0) {
+      vec3 straight = clamp(inputColor.rgb / max(a, 1e-6), 0.0, 1.0);
+      vec3 encoded = sRGBTransferOETF(vec4(straight, a)).rgb * a;
+      // The pass still applies its normal output transfer after all effects.
+      vec3 paper = sRGBTransferEOTF(vec4(encoded, a)).rgb;
+      outputColor.rgb = mix(inputColor.rgb, paper, paperWeight);
+    }
+  }
+`
+
+function StagePost({ stageRef, config, degraded, glitching, multisampling, sceneEffects, low }) {
+  // Changing the JSX sample count rebuilds the composer and its effects.
+  // Resize only its render targets when the sample budget changes.
+  const configureSamples = useCallback(composer => {
+    if (composer) composer.multisampling = multisampling
+  }, [multisampling])
+  const bloom = useRef(null)
+  const tone = useRef(null)
+  const vignette = useRef(null)
+  const noise = useRef(null)
+  const [bloomMounted, setBloomMounted] = useState(!degraded)
+  const bloomWeight = useRef(degraded ? 0 : 1)
+  const bloomEnabled = sceneEffects && !low
+  const paper = useMemo(() => {
+    const { lights3d, lightsDavid } = stageRef.current
+    const weight = new THREE.Uniform(1 - clamp01(lights3d + lightsDavid))
+    const effect = new Effect('PaperAlpha', PAPER_ALPHA, {
+      blendFunction: BlendFunction.SRC,
+      uniforms: new Map([['paperWeight', weight]])
+    })
+    return { effect, weight }
+  }, [stageRef])
+  useEffect(() => () => paper.effect.dispose(), [paper])
+
+  useFrame((_, delta) => {
+    const { lights3d, lightsDavid } = stageRef.current
+    // Keep a single HDR pipeline through the flight. Paper is ungraded, just like
+    // direct canvas rendering once the composer unmounts.
+    const grade = clamp01(lights3d + lightsDavid)
+    paper.weight.value = 1 - grade
+    if (tone.current) tone.current.blendMode.opacity.value = grade
+    if (bloom.current) {
+      const step = Math.min(delta, 0.05) * 4
+      bloomWeight.current = clamp01(bloomWeight.current + (degraded ? -step : step))
+      bloom.current.intensity = config.bloom.intensity * lights3d * bloomWeight.current
+      if (degraded && bloomMounted && !bloomWeight.current) setBloomMounted(false)
+    } else if (!bloomEnabled) {
+      bloomWeight.current = degraded ? 0 : 1
+    }
+    if (!degraded && !bloomMounted) setBloomMounted(true)
+    if (vignette.current) vignette.current.blendMode.opacity.value = lights3d
+    if (noise.current) noise.current.blendMode.opacity.value = 0.35 * lights3d
+  })
+
+  return (
+    <EffectComposer ref={configureSamples} multisampling={0}>
+      {bloomEnabled && bloomMounted && (
+        <Bloom
+          ref={bloom}
+          mipmapBlur={false}
+          kernelSize={KernelSize.SMALL}
+          luminanceThreshold={config.bloom.luminanceThreshold}
+          luminanceSmoothing={config.bloom.luminanceSmoothing}
+          intensity={config.bloom.intensity}
+        />
+      )}
+      {glitching && <Glitch active mode={GlitchMode.CONSTANT_WILD} strength={config.glitch.strength} />}
+      <ToneMapping ref={tone} mode={ToneMappingMode.NEUTRAL} blendFunction={BlendFunction.NORMAL} />
+      {sceneEffects && <Vignette ref={vignette} offset={0.3} darkness={0.55} />}
+      {sceneEffects && <Noise ref={noise} premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.35} />}
+      <primitive object={paper.effect} />
+    </EffectComposer>
+  )
+}
+
+// Only light types, counts and shadow casters enter the program key. Keep the
+// compile rigs isolated so a warmup never changes the live lights or their maps.
+function flightLights(lighting, davidLighting, shadows) {
+  const lights = new THREE.Scene()
+  const studio = lighting === 'studio' || lighting === 'storm'
+  const gallery = davidLighting && DAVID_LIGHT_GAINS[davidLighting]
+  if (studio || gallery || lighting === 'neon') lights.add(new THREE.HemisphereLight())
+  if (studio || gallery) {
+    const count = studio || gallery[4] ? 4 : 3
+    for (let i = 0; i < count; i++) {
+      const light = new THREE.DirectionalLight()
+      light.castShadow = shadows && studio && i === 0
+      lights.add(light)
+    }
+  }
+  if (lighting === 'storm') {
+    lights.add(new THREE.PointLight(), new THREE.PointLight(), new THREE.PointLight())
+  } else if (lighting === 'noir') {
+    const key = new THREE.DirectionalLight()
+    key.castShadow = shadows
+    lights.add(key, new THREE.DirectionalLight())
+  } else if (MOODS[lighting]) {
+    MOODS[lighting].forEach(({ type }, index) => {
+      if (type === 'ambient') return
+      const light = type === 'spot' ? new THREE.SpotLight()
+        : type === 'point' ? new THREE.PointLight()
+          : type === 'hemisphere' ? new THREE.HemisphereLight() : new THREE.DirectionalLight()
+      light.castShadow = shadows && index === 0
+      lights.add(light)
+    })
+  }
+  return lights
+}
+
+function FlightPrograms({ runtime, children, look, degraded }) {
+  const { gl, camera } = useThree()
+  const statue = useRef(null)
+  const { lighting, davidLighting } = look
+  const shadows = look.floor !== 'off'
+  useEffect(() => {
+    if (!runtime && !statue.current) return
+    const models = new THREE.Group()
+    if (runtime) {
+      for (const mesh of runtime.meshes) {
+        const bird = mesh.clone(false)
+        bird.material = degraded ? runtime.lowPlumage : runtime.fullPlumage
+        models.add(bird)
+      }
+      if (!degraded) {
+        for (const shell of runtime.contours) models.add(shell.clone(false))
+      }
+    } else {
+      statue.current.traverse(object => {
+        if (object.isMesh && object.material.isMeshStandardMaterial) models.add(object.clone(false))
+      })
+    }
+
+    // compileAsync submits synchronously, then Three polls the programs. Match
+    // the composer's linear offscreen output only during submission, never draw.
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false })
+    const previous = gl.getRenderTarget()
+    try {
+      gl.setRenderTarget(target)
+      gl.compileAsync(models, camera, flightLights(lighting, davidLighting, shadows))
+      gl.compileAsync(models, camera, flightLights(null, davidLighting, false))
+      if (runtime && lighting !== 'studio' && lighting !== 'storm') {
+        gl.compileAsync(models, camera, flightLights(lighting, null, shadows))
+      }
+    } finally {
+      gl.setRenderTarget(previous)
+      target.dispose()
+    }
+  }, [gl, camera, runtime, degraded, lighting, davidLighting, shadows])
+
+  return children ? <group ref={statue}>{children}</group> : null
+}
+
 function HomeStage({
   mode = '2d',
   reducedMotion = false,
@@ -656,25 +984,79 @@ function HomeStage({
   ariaLabel
 }) {
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+  const [coarse] = useState(() => window.matchMedia('(pointer: coarse)'))
+  const smallTouch = coarse.matches && Math.min(window.innerWidth, window.innerHeight) <= 600
+  const constrained = smallTouch || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4
   const config = defaultConfig.canary
   const wrapperRef = useRef(null)
+  const [area, setArea] = useState(() => window.innerWidth * window.innerHeight)
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      if (width && height) setArea(width * height)
+    })
+    observer.observe(wrapperRef.current)
+    return () => observer.disconnect()
+  }, [])
+
+  // Budget the actual viewport, not the display. Keep Medium's learned DPR
+  // separate so an explicit preset never overwrites it or responds to FPS.
+  const low = look.quality === 'low'
+  const max = look.quality === 'max'
+  const [native, setNative] = useState(() => window.devicePixelRatio || 1)
+  useEffect(() => {
+    const resolution = window.matchMedia(`(resolution: ${native}dppx)`)
+    const update = () => setNative(window.devicePixelRatio || 1)
+    resolution.addEventListener('change', update)
+    return () => resolution.removeEventListener('change', update)
+  }, [native])
+  const mediumLimit = Math.min(native, constrained ? 1 : isMobile ? 1.25 : 1.5)
+  const [adaptiveDpr, setAdaptiveDpr] = useState(() => isMobile ? Math.min(1, mediumLimit) : mediumLimit)
+  const maxBudget = constrained || isMobile ? 4000000 : 6400000
+  const budget = max ? maxBudget : low ? 1400000 : constrained ? 1800000 : 2800000
+  const pixelLimit = Math.sqrt(budget / Math.max(1, area))
+  const mediumCap = Math.min(mediumLimit, pixelLimit)
+  const dpr = max ? Math.min(2.5, Math.max(2, native * 1.25), pixelLimit)
+    : low ? Math.min(native, 0.85, pixelLimit)
+      : Math.min(adaptiveDpr, mediumCap)
+  const degraded = low || (!max && (constrained || dpr < 1))
+  // Supersample first. Spend spare desktop coverage samples on fine wires
+  // only when the multisampled HDR buffers fit the same pixel budget.
+  const useMsaa = max
+    ? !constrained && !isMobile && area * dpr * dpr * 2 <= maxBudget
+    : !degraded && dpr < 1.5 && dpr < pixelLimit
+  const adjustDpr = useCallback((step) => {
+    if (low || max) return
+    setAdaptiveDpr(value => {
+      const current = Math.min(value, mediumCap)
+      const next = Math.min(mediumCap, Math.max(0.75, current + step))
+      return next === current ? value : next
+    })
+  }, [low, max, mediumCap])
   const [phase, setPhase] = useState(mode)
+  const request = useMemo(() => ({ quality: look.quality, degraded }), [look.quality, degraded])
+  const [rendered, reveal] = useState(null)
+  const ready = rendered !== null
+  const pending = rendered !== request
   const readyFlags = useRef({ rig: false, david: false })
 
   const stageRef = useRef({
     phase: mode,
     transition: null,
     transitionCount: 0,
+    degraded,
+    paused: false,
     polyOpacity: mode === '2d' ? 1 : 0,
     polyReveal: mode === '2d' ? 0 : 1,
     wireOpacity: mode === '3d' ? 1 : 0,
     node3dBlend: mode === '3d' ? 1 : 0,
     nodesOpacity: mode === 'david' ? 0 : 1,
     gridOpacity: mode === '3d' ? 1 : 0,
+    waterBlend: mode === 'david' ? 1 : 0,
+    waterOpacity: 1,
     particlesOpacity: mode === '3d' ? 1 : 0,
     lights3d: mode === '3d' ? 1 : 0,
     lightsDavid: mode === 'david' ? 1 : 0,
-    davidReveal: mode === 'david' ? 1 : 0,
     canaryInteractive: mode !== 'david',
     davidInteractive: mode === 'david',
     getCanaryNodes: null,
@@ -682,10 +1064,11 @@ function HomeStage({
     canaryHit: null,
     pokeCanary: null,
     look,
-    rigReady: false,
+    waterRendered: false,
     rigShowcase: false
   })
   stageRef.current.look = look
+  stageRef.current.degraded = degraded
 
   // The "Poke canary" control fires the same hop as tapping the perched bird.
   const pokeNonce = look.pokeNonce
@@ -712,8 +1095,10 @@ function HomeStage({
     onPhaseChange?.(nextPhase)
   }, [onPhaseChange])
 
-  const handleRigReady = useCallback((ready) => {
+  const [rig, setRig] = useState(null)
+  const handleRigReady = useCallback((ready, runtime) => {
     readyFlags.current.rig = ready
+    setRig(ready ? runtime : null)
   }, [])
 
   const handleDavidReady = useCallback((ready) => {
@@ -792,30 +1177,34 @@ function HomeStage({
     }
   }, [gesture, onNodeSelect, onNodeHover])
 
-  const show3dPost = phase === '3d'
+  const show3dPost = phase !== '2d'
 
   return (
-    <div ref={wrapperRef} style={{ width: '100%', height: '100%' }}>
+    <StageViewport ref={wrapperRef} data-ready={ready} aria-busy={pending}>
+      <StageLoading ready={ready} switching={ready && pending} bleedTop={bleedTop} />
       <Canvas
         events={stageEvents}
-        camera={{ near: NEAR, far: 1000, fov: FOV_3D }}
-        shadows
-        dpr={[1, 2]}
-        performance={{ min: 0.1 }}
+        frameloop={stageRef.current.paused ? 'never' : 'demand'}
+        gl={{ antialias: false }}
+        camera={{ manual: true, near: NEAR, far: 1000, fov: FOV_3D }}
+        shadows="percentage"
+        dpr={dpr}
         role="img"
         aria-label={ariaLabel}
       >
-
         <StormLights config={config} stageRef={stageRef} reducedMotion={reducedMotion} />
         <StudioLights stageRef={stageRef} />
         <NoirLights stageRef={stageRef} />
         <MoodLights stageRef={stageRef} reducedMotion={reducedMotion} />
-        <HaloFloor stageRef={stageRef} y={CANARY_FLOOR_Y} reducedMotion={reducedMotion} />
-        <FloatingParticles count={isMobile ? 50 : 200} stageRef={stageRef} reducedMotion={reducedMotion} />
+        <AshRain
+          isMobile={isMobile}
+          degraded={degraded}
+          stageRef={stageRef}
+          reducedMotion={reducedMotion}
+        />
 
-        {/* Canary 2D polygonal + 3D wireframe + member nodes load immediately */}
         <Suspense fallback={null}>
-          <PolygonalCanary stageRef={stageRef} config={config} />
+          <PolygonalCanary stageRef={stageRef} />
           <CanaryNodes
             nodesData={nodes}
             selectedNodeId={selectedNodeId}
@@ -826,20 +1215,25 @@ function HomeStage({
             config={config}
           />
           <UnifiedTestHook stageRef={stageRef} />
+          {pending && <FirstFrame stageRef={stageRef} readyFlags={readyFlags} request={request} reveal={reveal} />}
         </Suspense>
 
-        {/* David statue + yellow rigged flying canary load independently without blocking 2D */}
+        {/* Decoding the statue must not block the canary or its first reflection. */}
         <Suspense fallback={null}>
-          <DavidStage
-            stageRef={stageRef}
-            placements={placements}
-            heat={heat}
-            hoveredId={davidHoveredId}
-            selectedId={davidSelectedId}
-            onHover={onDavidHover}
-            onSelect={onDavidSelect}
-            onReady={handleDavidReady}
-          />
+          <FlightPrograms look={look}>
+            <DavidStage
+              stageRef={stageRef}
+              placements={placements}
+              heat={heat}
+              hoveredId={davidHoveredId}
+              selectedId={davidSelectedId}
+              onHover={onDavidHover}
+              onSelect={onDavidSelect}
+              onReady={handleDavidReady}
+            />
+          </FlightPrograms>
+        </Suspense>
+        <Suspense fallback={null}>
           <FlyingCanary
             stageRef={stageRef}
             reducedMotion={reducedMotion}
@@ -849,17 +1243,17 @@ function HomeStage({
           />
         </Suspense>
 
+        {rig && <FlightPrograms look={look} runtime={rig} degraded={degraded} />}
         {show3dPost && (
-          <EffectComposer multisampling={4}>
-            <Bloom
-              mipmapBlur={false}
-              kernelSize={KernelSize.SMALL}
-              luminanceThreshold={config.bloom.luminanceThreshold}
-              luminanceSmoothing={config.bloom.luminanceSmoothing}
-              intensity={config.bloom.intensity}
-            />
-            <Glitch active={glitching} mode={GlitchMode.CONSTANT_WILD} strength={config.glitch.strength} />
-          </EffectComposer>
+          <StagePost
+            stageRef={stageRef}
+            config={config}
+            degraded={degraded}
+            glitching={glitching}
+            multisampling={useMsaa ? 2 : 0}
+            sceneEffects={phase !== 'david'}
+            low={low}
+          />
         )}
 
         <StageDirector
@@ -874,8 +1268,19 @@ function HomeStage({
           onPhaseChange={handlePhaseChange}
           readyFlags={readyFlags}
         />
+        <StageFloor
+          stageRef={stageRef} y={CANARY_FLOOR_Y} reducedMotion={reducedMotion} isMobile={isMobile} degraded={degraded}
+        />
+        <StageCadence
+          stageRef={stageRef}
+          wrapperRef={wrapperRef}
+          reducedMotion={reducedMotion}
+          selectedNodeId={selectedNodeId}
+          glitching={glitching}
+          adjustDpr={adjustDpr}
+        />
       </Canvas>
-    </div>
+    </StageViewport>
   )
 }
 
