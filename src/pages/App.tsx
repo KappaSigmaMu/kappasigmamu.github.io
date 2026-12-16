@@ -71,7 +71,7 @@ const AppRouter = () => {
 }
 
 const App = () => (
-  <ChainProvider chain="assetHub" showLoading>
+  <ChainProvider chain="assetHub">
     <ChainProvider chain="people">
       <SocietyProvider>
         <AccountContextProvider>

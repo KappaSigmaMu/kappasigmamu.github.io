@@ -181,7 +181,7 @@ const NotificationsLabPage = () => {
           >
             Connecting
           </Button>
-          <Hint>network menu only, no notice</Hint>
+          <Hint>quiet on first connection; retries keep notifications open</Hint>
         </Scenario>
         <Scenario>
           <Button variant="outline-light" size="sm" disabled={!simulateConnection} onClick={() => setPhase('ready')}>

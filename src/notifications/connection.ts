@@ -26,20 +26,16 @@ const host = (url: string | null) => {
   }
 }
 
-/**
- * First load stays quiet (pill only). A notification appears when a failure outlives
- * a grace period, or immediately when a connection that worked is lost.
- */
+// The initial handshake is quiet. A retry can start before the first error's grace period ends.
 export function useConnectionNotice(view: ConnectionView) {
-  const everReady = useRef(false)
-  const raised = useRef(false)
+  const attempt = useRef<'first' | 'failed' | 'retrying' | 'ready'>('first')
   const { phase, provider } = view
 
   useEffect(() => {
     if (phase === 'ready') {
-      everReady.current = true
-      if (raised.current) {
-        raised.current = false
+      const recovered = attempt.current === 'retrying'
+      attempt.current = 'ready'
+      if (recovered) {
         notify.upsert(CONNECTION_ID, {
           kind: 'connection',
           status: 'success',
@@ -50,7 +46,9 @@ export function useConnectionNotice(view: ConnectionView) {
       return
     }
 
-    if (phase === 'connecting' && raised.current) {
+    if (phase === 'connecting') {
+      if (attempt.current === 'first') return
+      attempt.current = 'retrying'
       notify.upsert(CONNECTION_ID, {
         kind: 'connection',
         status: 'pending',
@@ -62,7 +60,7 @@ export function useConnectionNotice(view: ConnectionView) {
 
     if (phase === 'offline') {
       const raise = () => {
-        raised.current = true
+        attempt.current = 'retrying'
         notify.upsert(CONNECTION_ID, {
           kind: 'connection',
           status: 'error',
@@ -70,10 +68,11 @@ export function useConnectionNotice(view: ConnectionView) {
           detail: `${host(provider)} is not responding. Retrying automatically.`
         })
       }
-      if (everReady.current) {
+      if (attempt.current === 'ready' || attempt.current === 'retrying') {
         raise()
         return
       }
+      attempt.current = 'failed'
       const timer = setTimeout(raise, GRACE_MS)
       return () => clearTimeout(timer)
     }

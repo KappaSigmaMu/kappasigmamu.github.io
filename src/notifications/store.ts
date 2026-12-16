@@ -35,11 +35,14 @@ const load = (): ActivityEntry[] => {
   try {
     const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(STORAGE_KEY)
     const parsed = raw ? (JSON.parse(raw) as ActivityEntry[]) : []
-    return parsed.map((entry) =>
-      entry.status === 'pending'
-        ? { ...entry, status: 'unknown', detail: RELOADED_DETAIL, retryable: false, seen: false }
-        : { ...entry, retryable: false }
-    )
+    // A retry belongs to the previous page, not the new page's first connection attempt.
+    return parsed
+      .filter((entry) => entry.kind !== 'connection' || entry.status === 'success')
+      .map((entry) =>
+        entry.status === 'pending'
+          ? { ...entry, status: 'unknown', detail: RELOADED_DETAIL, retryable: false, seen: false }
+          : { ...entry, retryable: false }
+      )
   } catch {
     return []
   }

@@ -144,6 +144,9 @@ const NotificationCenter = ({
   const lastPulse = useRef(pulse)
 
   const pending = entries.filter((entry) => entry.status === 'pending')
+  const reconnecting = entries.some((entry) =>
+    entry.kind === 'connection' && (entry.status === 'pending' || entry.status === 'error')
+  )
   const unseen = entries.filter((entry) => !entry.seen && (entry.status === 'error' || entry.status === 'unknown'))
   const indexOpen = Boolean(indexTask && indexTask.phase !== 'done')
   const latest = entries.reduce<ActivityEntry | undefined>(
@@ -160,15 +163,15 @@ const NotificationCenter = ({
   }, [pulse])
 
   useEffect(() => {
-    if (!open || !auto || hover || pending.length > 0 || unseen.length > 0) return
+    if (!open || !auto || hover || reconnecting || pending.length > 0 || unseen.length > 0) return
     const timer = setTimeout(() => setOpen(false), AUTO_CLOSE_MS)
     return () => clearTimeout(timer)
-  }, [open, auto, hover, pending.length, unseen.length, latest?.updatedAt])
+  }, [open, auto, hover, reconnecting, pending.length, unseen.length, latest?.updatedAt])
 
   useEffect(() => {
     if (!open) return
     const onPointer = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false)
+      if (!reconnecting && !root.current?.contains(event.target as Node)) setOpen(false)
     }
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
     document.addEventListener('pointerdown', onPointer)
@@ -177,7 +180,7 @@ const NotificationCenter = ({
       document.removeEventListener('pointerdown', onPointer)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open])
+  }, [open, reconnecting])
 
   const toggle = () => {
     setAuto(false)
