@@ -12,14 +12,6 @@ const visitBiddersPageWithWallet = (testAccounts: InjectedAccountWitMnemonic[]) 
 
 const CHOPSTICKS_TASK_TIMEOUT = 120000
 
-const expectTransactionSuccess = () => {
-  cy.getBySel('tx-pending', { timeout: 30000 })
-    .find('[data-test="tx-message"]')
-    .should('be.visible')
-    .and('contain.text', 'Request sent. Waiting for response...')
-  cy.waitForTransactionInclusion({ timeout: CHOPSTICKS_TASK_TIMEOUT })
-}
-
 describe('Bidding Operations', () => {
   let testAccounts: InjectedAccountWitMnemonic[]
 
@@ -85,8 +77,7 @@ describe('Bidding Operations', () => {
       cy.getBySel('bid-amount-input').clear().type('1')
       cy.getBySel('submit-bid-button').click()
 
-      cy.approvePendingTransaction()
-      expectTransactionSuccess()
+      cy.submitTransaction()
     })
   })
 
@@ -108,8 +99,7 @@ describe('Bidding Operations', () => {
       cy.getBySel('vouch-tip-input').clear().type('0.1')
       cy.getBySel('submit-vouch-button').click()
 
-      cy.approvePendingTransaction()
-      expectTransactionSuccess()
+      cy.submitTransaction()
     })
 
     it('should show error for invalid vouch address', () => {
@@ -146,13 +136,11 @@ describe('Bidding Operations', () => {
       cy.getBySel('vouch-tip-input').clear().type('0.1')
       cy.getBySel('submit-vouch-button').click()
 
-      cy.approvePendingTransaction()
-      expectTransactionSuccess()
+      cy.submitTransaction()
 
       cy.getBySel('unvouch-button', { timeout: 15000 }).should('be.visible').click()
 
-      cy.approvePendingTransaction()
-      expectTransactionSuccess()
+      cy.submitTransaction()
     })
   })
 
@@ -169,8 +157,7 @@ describe('Bidding Operations', () => {
       cy.getBySel('bid-amount-input').clear().type('1')
       cy.getBySel('submit-bid-button').click()
 
-      cy.approvePendingTransaction()
-      expectTransactionSuccess()
+      cy.submitTransaction()
 
       // The account selector and bids list consume the same live Society snapshot.
       cy.verifyAccountLevel('Bidder')
@@ -182,8 +169,7 @@ describe('Bidding Operations', () => {
 
       cy.getBySel('unbid-button', { timeout: 15000 }).should('be.visible').click()
 
-      cy.approvePendingTransaction()
-      expectTransactionSuccess()
+      cy.submitTransaction()
 
       cy.visitExplore('bidders')
       cy.verifyAccountLevel('Human')
@@ -201,8 +187,7 @@ describe('Bidding Operations', () => {
 
       cy.getBySel('unbid-button', { timeout: 15000 }).should('be.visible').click()
 
-      cy.approvePendingTransaction()
-      expectTransactionSuccess()
+      cy.submitTransaction()
     })
 
     it('should not show unbid button for non-bidders', () => {

@@ -27,7 +27,9 @@ Cypress.Commands.add('connectWallet', (accountName: string) => {
 const approvedTxRequestIds = new Set<number>()
 
 Cypress.Commands.add('approvePendingTransaction', () => {
-  cy.contains(/awaiting signature/i, { timeout: 30000 }).should('be.visible')
+  cy.getBySel('tx-signing', { timeout: 30000 })
+    .should('be.visible')
+    .and('contain.text', 'Confirm in your wallet')
 
   const maxAttempts = 40
   const approvePendingTx = (attempt = 0): void => {

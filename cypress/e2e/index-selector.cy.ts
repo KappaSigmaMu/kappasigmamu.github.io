@@ -20,7 +20,8 @@ const visitExploreWithWallet = (testAccounts: InjectedAccountWitMnemonic[]) => {
 }
 
 const openIndexSelector = () => {
-  cy.getBySel('index-selector-button', { timeout: 10000 }).should('be.visible').click()
+  cy.getBySel('notification-bell').click()
+  cy.getBySel('index-card', { timeout: 30000 }).contains('button', 'Choose an index').click()
   cy.getBySel('index-selector-modal', { timeout: 10000 }).should('be.visible')
   cy.getBySel('index-list', { timeout: 30000 }).should('be.visible')
 }
@@ -44,13 +45,22 @@ describe('Account Index Selector', () => {
     })
   })
 
+  it('does not offer an index task without a connected account', () => {
+    visitExplore()
+    cy.getBySel('connect-wallet-button').should('be.visible')
+    cy.getBySel('notification-bell').click()
+    cy.getBySel('notification-panel').should('be.visible')
+    cy.getBySel('index-card').should('not.exist')
+  })
+
   describe('Modal UI', () => {
     beforeEach(() => {
       cy.resetChopsticksStorage({ timeout: CHOPSTICKS_TASK_TIMEOUT })
-      visitExplore()
+      visitExploreWithWallet(testAccounts)
+      cy.connectWallet('Dave')
     })
 
-    it('opens from the navbar warning button', () => {
+    it('opens from the account index notification', () => {
       openIndexSelector()
       cy.contains('.modal-title', 'Select Account Index').should('be.visible')
       cy.getBySel('index-deposit').should('be.visible')
@@ -95,17 +105,12 @@ describe('Account Index Selector', () => {
       cy.getBySel('index-row-1').should('be.visible')
     })
 
-    it('keeps claim and freeze disabled until an available index is selected', () => {
+    it('keeps claim, freeze and free disabled before selection', () => {
       openIndexSelector()
 
       cy.getBySel('claim-index-button').should('be.disabled')
       cy.getBySel('freeze-index-button').should('be.disabled')
-      cy.getBySel('index-wallet-hint').should('be.visible')
-
-      selectAvailableIndex()
-      // Still disabled without a connected wallet / signer
-      cy.getBySel('claim-index-button').should('be.disabled')
-      cy.getBySel('freeze-index-button').should('be.disabled')
+      cy.getBySel('free-index-button').should('be.disabled')
     })
 
     it('closes when the close control is clicked', () => {
@@ -172,7 +177,8 @@ describe('Account Index Selector', () => {
 
     it('shows the frozen index and hides claim/freeze when the account already has one', () => {
       cy.connectWallet('Eve')
-      openIndexSelector()
+      cy.getBySel('nav-link-journey').click()
+      cy.contains('button', 'Set Index', { timeout: 20000 }).click()
 
       cy.getBySel('owned-frozen-index', { timeout: 30000 })
         .should('be.visible')
@@ -180,6 +186,11 @@ describe('Account Index Selector', () => {
       cy.getBySel('claim-index-button').should('not.exist')
       cy.getBySel('freeze-index-button').should('not.exist')
       cy.getBySel('free-index-button').should('not.exist')
+
+      cy.getBySel('index-selector-close').click()
+      cy.getBySel('notification-bell').click()
+      cy.getBySel('notification-panel').should('be.visible')
+      cy.getBySel('index-card').should('not.exist')
     })
   })
 })
