@@ -7,17 +7,30 @@ describe('Wiki build guard: Cyborg guide and Wiki render content', () => {
 
     const stages = ['Human', 'Bidder', 'Candidate', 'Cyborg', 'Ranked']
     const images = new Set<string>()
+    const checkArtwork = (stage: string) => {
+      const selector = `img[alt="${stage} journey canary"]`
+      // Scroll the lazy image itself, not the heading in the adjacent column.
+      cy.get(selector).then(([image]) => image.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      cy.get<HTMLImageElement>(selector).should('be.visible').and(([image]) => {
+        expect(image.naturalWidth, `${stage} artwork`).to.be.greaterThan(0)
+      }).then(([image]) => {
+        images.add(image.currentSrc)
+      })
+    }
+
     cy.get('ol[aria-label="The journey"] > li').should('have.length', stages.length).each(($stop, index) => {
       cy.wrap($stop).within(() => {
-        cy.contains('h2', stages[index]).scrollIntoView({ duration: 400 }).should('be.visible')
-        cy.get('section img').should('be.visible').and(($img) => {
-          expect($img[0].naturalWidth).to.be.greaterThan(0)
-        }).then(($img) => {
-          images.add($img[0].currentSrc)
-        })
+        const stage = stages[index]
+        checkArtwork(stage)
+        cy.contains('h2', stage).should('be.visible')
+        if (stage === 'Cyborg') {
+          cy.get('aside').within(() => {
+            checkArtwork('Defender')
+            cy.contains('h2', 'Defender').should('be.visible')
+          })
+        }
       })
-    }).then(() => expect(images.size).to.equal(stages.length))
-    cy.contains('h2', 'Cyborg').closest('li').find('aside').should('contain', 'Defender')
+    }).then(() => expect(images.size).to.equal(stages.length + 1))
     cy.contains('a', 'collect your bid reward').should('have.attr', 'href', '/explore/payouts')
   })
 
