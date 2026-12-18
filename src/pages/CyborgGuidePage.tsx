@@ -23,7 +23,6 @@ const CyborgGuidePage = () => {
   return (
     <Guide>
       <Row>
-        <CanaryImg src={CanaryRed} className="float-end" alt="Grid Canary Red" />
         <Col xs={12} lg={6} className="px-0">
           <GuideTitleRow className="mb-5">
             <GuideTitle xs className="display-1 text-uppercase text-center d-flex align-items-center">
@@ -171,6 +170,9 @@ const CyborgGuidePage = () => {
             </GuideRow>
           </TimelineContainer>
         </Col>
+        <Col xs={12} lg={6}>
+          <CanaryImg src={CanaryRed} alt="Grid Canary Red" />
+        </Col>
       </Row>
       <GuideFooter aria-label="Cyborg guide resources">
         <Row className="g-4">
@@ -233,7 +235,8 @@ const footerGroups = [
 const GuideFooter = styled.footer`
   position: relative;
   margin-top: 64px;
-  padding: 32px 0;
+  /* The footer ends the page, so the fixed mobile canary never shows below it. */
+  padding: 32px 0 calc(32px + 5vh);
   border-top: 1px solid ${(props) => props.theme.colors.lightGrey};
   background: ${(props) => props.theme.darkBg};
 
@@ -263,9 +266,9 @@ const GuideFooter = styled.footer`
 
 const Guide = styled(Container)`
   position: relative;
+  isolation: isolate;
   margin: 0 auto;
   padding-top: 5vh;
-  padding-bottom: 5vh;
 `
 
 const GuideRow = styled(Container)`
@@ -320,16 +323,23 @@ const TimelineContainer = styled(Container)`
 }
 `
 
+// Beside the guide it follows the reader down and stops with the guide, above the footer.
 const CanaryImg = styled.img`
-  position: fixed;
-  top: 45%;
+  position: sticky;
+  z-index: -1;
+  top: 45vh;
+  display: block;
   width: 500px;
-  right: 20%;
-  @media (max-width: 1024px) {
-    opacity: 0.5;
-    right: unset;
-    top: unset;
+  max-width: 100%;
+  margin-top: calc(40vh - 64px);
+
+  @media (max-width: 991.98px) {
+    position: fixed;
+    top: auto;
     bottom: -1%;
+    max-width: calc(100vw - 24px);
+    margin-top: 0;
+    opacity: 0.5;
   }
 `
 

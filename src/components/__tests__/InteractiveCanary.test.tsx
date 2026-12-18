@@ -156,27 +156,22 @@ const renderCanary = () => render(canary())
 
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 
-it('rotates visualizations through 2d -> 3d -> david -> 2d and clears open previews', () => {
+it('starts in 3d, rotates through david -> 2d -> 3d and clears open previews', () => {
   renderCanary()
   const rotateButton = screen.getByTestId('rotate-visualization-button')
   const stage = screen.getByTestId('mock-home-stage')
 
-  expect(rotateButton).toHaveAttribute('data-mode', '2d')
-  expect(stage).toHaveAttribute('data-mode', '2d')
+  expect(rotateButton).toHaveAttribute('data-mode', '3d')
+  expect(stage).toHaveAttribute('data-mode', '3d')
 
   click('Select member 1')
   expect(screen.getByTestId('member-preview-card')).toBeInTheDocument()
-
-  // 2D -> 3D
-  fireEvent.click(rotateButton)
-  expect(rotateButton).toHaveAttribute('data-mode', '3d')
-  expect(stage).toHaveAttribute('data-mode', '3d')
-  expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
 
   // 3D -> David
   fireEvent.click(rotateButton)
   expect(rotateButton).toHaveAttribute('data-mode', 'david')
   expect(stage).toHaveAttribute('data-mode', 'david')
+  expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
   click('Settle phase')
   expect(screen.getByText('Placement confidence')).toBeInTheDocument()
 
@@ -190,12 +185,17 @@ it('rotates visualizations through 2d -> 3d -> david -> 2d and clears open previ
   expect(screen.getByRole('dialog', { name: 'Account details' })).toHaveTextContent(ALICE)
   click('Close account details')
 
-  // David -> back to 2D
+  // David -> 2D
   fireEvent.click(rotateButton)
   expect(rotateButton).toHaveAttribute('data-mode', '2d')
   expect(stage).toHaveAttribute('data-mode', '2d')
   click('Settle phase')
   expect(screen.queryByText('Placement confidence')).not.toBeInTheDocument()
+
+  // 2D -> back to 3D
+  fireEvent.click(rotateButton)
+  expect(rotateButton).toHaveAttribute('data-mode', '3d')
+  expect(stage).toHaveAttribute('data-mode', '3d')
 })
 
 it('goes back from 3D to 2D and jumps to any mode from the mode buttons', () => {
@@ -203,7 +203,6 @@ it('goes back from 3D to 2D and jumps to any mode from the mode buttons', () => 
   const rotateButton = screen.getByTestId('rotate-visualization-button')
   const stage = screen.getByTestId('mock-home-stage')
 
-  click('Show 3D')
   expect(stage).toHaveAttribute('data-mode', '3d')
   expect(screen.getByRole('button', { name: 'Show 3D' })).toHaveAttribute('aria-pressed', 'true')
 
@@ -221,9 +220,7 @@ it('goes back from 3D to 2D and jumps to any mode from the mode buttons', () => 
 
 it('steps through David tattoo placements with keyboard arrow keys', () => {
   renderCanary()
-  const rotateButton = screen.getByTestId('rotate-visualization-button')
-  fireEvent.click(rotateButton)
-  fireEvent.click(rotateButton)
+  click('Show David')
 
   const model = screen.getByRole('group', { name: /Interactive Canary/ })
   model.focus()

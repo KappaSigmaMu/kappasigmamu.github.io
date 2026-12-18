@@ -53,8 +53,8 @@ export function InteractiveCanary() {
   const cardHasFocus = useRef(false)
   const instructionsId = useId()
 
-  const [mode, setMode] = useState<VisualizationMode>('2d')
-  const [phase, setPhase] = useState<VisualizationPhase>('2d')
+  const [mode, setMode] = useState<VisualizationMode>('3d')
+  const [phase, setPhase] = useState<VisualizationPhase>('3d')
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   )
