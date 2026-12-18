@@ -7,15 +7,15 @@ import { DropButton } from './CandidatesPage/components/DropButton'
 import { VoteButton } from './CandidatesPage/components/VoteButton'
 import { Identicon } from './components/Identicon'
 import { selectNextRoundBidderIds } from './dashboardHelpers'
-import { toastByStatus } from './helpers'
 import { useAccount } from '@/account/AccountContext'
 import { useAssetHub } from '@/chain/ChainProvider'
 import { useChainQuery, useChainSub } from '@/chain/hooks'
 import { getAccountIndex } from '@/chain/indices'
 import { buildSocietyCandidatesArray, buildSocietyMembersArray } from '@/chain/society/derived'
 import { useSociety } from '@/chain/society/SocietyContext'
+import type { StatusChangeHandler } from '@/chain/society/tx'
 import { isSameAddress } from '@/chain/ss58'
-import type { AccountId, ExtrinsicResult, SocietyCandidate } from '@/chain/types'
+import type { AccountId, SocietyCandidate } from '@/chain/types'
 import { AccountIdentity } from '@/components/AccountIdentity'
 import { FormatBalance } from '@/components/FormatBalance'
 import { LinkWithQuery } from '@/components/LinkWithQuery'
@@ -118,10 +118,9 @@ const DashboardPage = (): JSX.Element => {
       ),
     [bidders, nextPot, maxCandidateIntake, availableMemberships]
   )
-  const showVoteMessage = (result: ExtrinsicResult) => {
-    setDisabledVote(result.status === 'loading')
-    if (result.status === 'success') candidateVoteState.refetch()
-    toastByStatus[result.status](result.message, { id: result.message })
+  const onVoteStatusChange: StatusChangeHandler = ({ status }) => {
+    setDisabledVote(status === 'loading')
+    if (status === 'success') candidateVoteState.refetch()
   }
 
   return (
@@ -204,7 +203,7 @@ const DashboardPage = (): JSX.Element => {
                     currentRound={roundState.data?.value ?? 0}
                     disabledVote={disabledVote}
                     handleUpdate={candidateState.refetch}
-                    showVoteMessage={showVoteMessage}
+                    onVoteStatusChange={onVoteStatusChange}
                     voted={Boolean(candidateVoteState.data?.[index])}
                   />
                 ))
@@ -282,7 +281,7 @@ const DashboardPage = (): JSX.Element => {
                     key={member.accountId}
                     disabledVote={disabledVote}
                     member={member}
-                    showVoteMessage={showVoteMessage}
+                    onVoteStatusChange={onVoteStatusChange}
                     tally={defenderTally}
                     voted={member.showVotes && defenderVoted}
                   />
@@ -351,7 +350,7 @@ const VoteTally = ({ approvals, rejections }: { approvals: number; rejections: n
 
 type VoteRowProps = {
   disabledVote: boolean
-  showVoteMessage: (result: ExtrinsicResult) => void
+  onVoteStatusChange: StatusChangeHandler
   voted: boolean
 }
 
@@ -360,7 +359,7 @@ const CandidateRow = ({
   currentRound,
   disabledVote,
   handleUpdate,
-  showVoteMessage,
+  onVoteStatusChange,
   voted
 }: {
   candidate: SocietyCandidate
@@ -379,9 +378,7 @@ const CandidateRow = ({
             <VoteAction>
               <VoteButton
                 disabled={disabledVote}
-                showMessage={showVoteMessage}
-                successText="Approval vote sent."
-                waitingText="Request sent. Waiting for response..."
+                onStatusChange={onVoteStatusChange}
                 vote={{
                   approve: true,
                   voterAccount: activeAccount!,
@@ -397,9 +394,7 @@ const CandidateRow = ({
             <VoteAction>
               <VoteButton
                 disabled={disabledVote}
-                showMessage={showVoteMessage}
-                successText="Rejection vote sent."
-                waitingText="Request sent. Waiting for response..."
+                onStatusChange={onVoteStatusChange}
                 vote={{
                   approve: false,
                   voterAccount: activeAccount!,
@@ -432,9 +427,7 @@ const CandidateRow = ({
               <DropButton
                 className="p-0"
                 disabled={disabledVote}
-                showMessage={showVoteMessage}
-                successText="Candidate dropped."
-                waitingText="Request sent. Waiting for response..."
+                onStatusChange={onVoteStatusChange}
                 drop={{ callerAccount: activeAccount!, accountId: candidate.accountId }}
                 handleUpdate={handleUpdate}
                 data-test={`candidate-drop-button-${candidate.accountId}`}
@@ -450,7 +443,7 @@ const CandidateRow = ({
 const MemberRow = ({
   disabledVote,
   member,
-  showVoteMessage,
+  onVoteStatusChange,
   tally,
   voted
 }: { member: FeaturedMember; tally: { approvals: number; rejections: number } } & VoteRowProps) => {
@@ -464,12 +457,9 @@ const MemberRow = ({
               <VoteAction>
                 <VoteButton
                   disabled={disabledVote}
-                  showMessage={showVoteMessage}
-                  successText="Approval vote sent."
-                  waitingText="Request sent. Waiting for response..."
+                  onStatusChange={onVoteStatusChange}
                   vote={{ approve: true, voterAccount: activeAccount!, accountId: member.accountId, type: 'defender' }}
                   icon="approve"
-                  handleUpdate={() => undefined}
                   data-test="defender-approve-button"
                 />
                 <span>{tally.approvals}</span>
@@ -477,12 +467,9 @@ const MemberRow = ({
               <VoteAction>
                 <VoteButton
                   disabled={disabledVote}
-                  showMessage={showVoteMessage}
-                  successText="Rejection vote sent."
-                  waitingText="Request sent. Waiting for response..."
+                  onStatusChange={onVoteStatusChange}
                   vote={{ approve: false, voterAccount: activeAccount!, accountId: member.accountId, type: 'defender' }}
                   icon="reject"
-                  handleUpdate={() => undefined}
                   data-test="defender-reject-button"
                 />
                 <span>{tally.rejections}</span>

@@ -27,7 +27,9 @@ Cypress.Commands.add('connectWallet', (accountName: string) => {
 const approvedTxRequestIds = new Set<number>()
 
 Cypress.Commands.add('approvePendingTransaction', () => {
-  cy.contains(/awaiting signature/i, { timeout: 30000 }).should('be.visible')
+  cy.getBySel('tx-signing', { timeout: 30000 })
+    .should('be.visible')
+    .and('contain.text', 'Confirm in your wallet')
 
   const maxAttempts = 40
   const approvePendingTx = (attempt = 0): void => {
@@ -78,10 +80,6 @@ Cypress.Commands.add('visitExplore', (section: string) => {
 Cypress.Commands.add('verifyAccountLevel', (level: string, timeout = 15000) => {
   cy.getBySel('account-balance', { timeout }).should('be.visible')
   cy.getBySel('account-level', { timeout }).should('be.visible').and('have.text', level.toUpperCase())
-})
-
-Cypress.Commands.add('verifyToast', (message: string, timeout?: number) => {
-  cy.contains(message, { timeout: timeout || 15000 }).should('be.visible')
 })
 
 Cypress.Commands.add('unloadApp', () => {

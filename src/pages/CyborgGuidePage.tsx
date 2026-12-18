@@ -1,179 +1,133 @@
-import { Col, Container, Row } from 'react-bootstrap'
+import { Col, Row } from 'react-bootstrap'
 import styled from 'styled-components'
+import { PROFILE_LEVELS, PROFILE_STAGES, type ProfileLevel } from '@/account/profile'
+import { useJourneyStatus } from '@/account/useProfile'
 import { ExternalLink } from '@/components/base'
+import { JourneyCanary } from '@/components/JourneyCanary'
+import { JourneyTrail } from '@/components/JourneyTrail'
 import { LinkWithQuery } from '@/components/LinkWithQuery'
-import CanaryRed from '@/static/grid-canary-red.png'
-import CanaryGreen from '@/static/spots-canary-green.png'
 
-const WikiLink = styled(ExternalLink).attrs(() => ({
-  href: '/wiki'
-}))`
-  font-size: 24px;
-  font-weight: 700;
-  text-decoration: none;
-`
-
-const SocietyElementLink = styled(ExternalLink).attrs(() => ({
-  href: 'https://riot.im/app/#/room/#kappasigmamulounge:matrix.parity.io'
-}))`
-  text-decoration: none;
-`
+const instructions: Record<ProfileLevel, JSX.Element> = {
+  human: (
+    <>
+      <h3>Connect your wallet</h3>
+      <p>
+        Choose a Polkadot account in <LinkWithQuery to="/profile">your profile</LinkWithQuery>.
+        Use this account throughout the journey, from your first bid to your membership claim.
+      </p>
+      <p>Before you bid, check the <LinkWithQuery to="/explore/poi/rules">Proof of Ink rules</LinkWithQuery>.</p>
+    </>
+  ),
+  bidder: (
+    <>
+      <h3>Place a Bid</h3>
+      <p>
+        <LinkWithQuery to="/explore/bidders">Bid the amount of KSM</LinkWithQuery> you want to receive
+        for getting your tattoo. Keep enough KSM in your account for transaction fees.
+      </p>
+      <p>
+        It’s a reverse auction. The lowest bids go first, until the round runs out of places or the pot
+        can’t cover the next bid. Wait for acceptance before getting inked.
+      </p>
+    </>
+  ),
+  candidate: (
+    <>
+      <h3>Show your Proof of Ink</h3>
+      <p>
+        Once your bid is accepted, get a permanent tattoo that identifies both Kusama and the Society’s
+        current Head. Check the <LinkWithQuery to="/explore/poi/rules">design requirements</LinkWithQuery> first.
+      </p>
+      <p>
+        <LinkWithQuery to="/explore/poi/submit">Submit a photo or video</LinkWithQuery> in time for members
+        to vote this round. If approved, <LinkWithQuery to="/profile">claim membership</LinkWithQuery> during
+        the claim period.
+      </p>
+    </>
+  ),
+  cyborg: (
+    <>
+      <h3>Take part as a member</h3>
+      <p>
+        Vote on <LinkWithQuery to="/explore/candidates">new candidates</LinkWithQuery> and vouch for
+        bidders. If you’re selected as a Skeptic, missing a vote can cost you a strike. Ten strikes
+        can suspend your membership.
+      </p>
+      <h3>Request a Payout</h3>
+      <p>
+        After the lock-up period, <LinkWithQuery to="/explore/payouts">collect your bid reward</LinkWithQuery>.
+      </p>
+    </>
+  ),
+  defender: (
+    <p>
+      If your membership is challenged, <LinkWithQuery to="/explore/poi/submit">show your ink again</LinkWithQuery>.
+      Members vote on whether you stay. You can rank up without facing a challenge.
+    </p>
+  ),
+  ranked: (
+    <>
+      <h3>Earn your rank. Learn to fly.</h3>
+      <p>
+        Wait for your payout to mature or give it up to rank up. You can check the timing
+        in <LinkWithQuery to="/explore/payouts">Payouts</LinkWithQuery>.
+      </p>
+      <p>
+        Find your Ranked badge in the <LinkWithQuery to="/explore/members">Members list</LinkWithQuery>.
+      </p>
+    </>
+  )
+}
 
 const CyborgGuidePage = () => {
+  const { account, level: accountLevel, loading, error } = useJourneyStatus()
+  const current = account.activeAccount && (loading || error) ? undefined : accountLevel
+
   return (
     <Guide>
-      <Row>
-        <Col xs={12} lg={6} className="px-0">
-          <GuideTitleRow className="mb-5">
-            <GuideTitle xs className="display-1 text-uppercase text-center d-flex align-items-center">
-              Cyborg Guide
-            </GuideTitle>
-          </GuideTitleRow>
-          <JourneyIntroContainer className="px-0 position-relative">
-            <GuideRow className="mb-5 pt-5">
-              <Col>
-                <div className="h1 text-uppercase font-weight-bold">The journey</div>
-                <p className="mb-1">To become a Cyborg means to get a membership in the Kappa Sigma Mu Society.</p>
-                <div className="mb-5">
-                  <WikiLink>You can learn more about it here.</WikiLink>
-                </div>
-              </Col>
-            </GuideRow>
-          </JourneyIntroContainer>
-          <TimelineContainer>
-            <GuideRow>
-              <Col>
-                <span className="badge rounded-pill bg-primary text-uppercase">Level 1</span>
-              </Col>
-            </GuideRow>
-            <GuideRow>
-              <Col className="mb-2">
-                <div className="h1">Human</div>
-              </Col>
-            </GuideRow>
-            <GuideRow className="pb-5">
-              <Col>
-                <strong>
-                  <p className="mb-1">Connect your wallet</p>
-                </strong>
-                <p>You start out as a Human, with your Polkadot Wallet connected.</p>
-              </Col>
-            </GuideRow>
-          </TimelineContainer>
-          <TimelineContainer>
-            <GuideRow>
-              <Col>
-                <span className="badge rounded-pill bg-primary text-uppercase">Level 2</span>
-              </Col>
-            </GuideRow>
-            <GuideRow>
-              <Col className="mb-2">
-                <div className="h1">Bidder</div>
-              </Col>
-            </GuideRow>
-            <GuideRow className="pb-5">
-              <Col>
-                <strong>
-                  <p className="mb-1">Place a Bid</p>
-                </strong>
-                <p>
-                  Then you must place a bid. Your bid is the KSM value you want to receive for getting your Cyborg
-                  Tattoo, or Proof of Ink (PoI). This process will require some fees.
-                </p>
-                <strong>
-                  <p className="mb-1">Get your Bid Accepted</p>
-                </strong>
-                <p>
-                  You must do this inside a time frame, the Round. Your bid will only get accepted if it’s between the
-                  smallest bids which sum is below the pot value of the round. It is like a reverse auction.
-                </p>
-              </Col>
-            </GuideRow>
-          </TimelineContainer>
-          <TimelineContainer>
-            <GuideRow>
-              <Col>
-                <span className="badge rounded-pill bg-primary text-uppercase">Level 3</span>
-              </Col>
-            </GuideRow>
-            <GuideRow>
-              <Col className="mb-2">
-                <div className="h1">Candidate</div>
-              </Col>
-            </GuideRow>
-            <GuideRow className="pb-5">
-              <Col>
-                <strong>
-                  <p className="mb-1">Becoming a Candidate</p>
-                </strong>
-                <p className="mb-1">
-                  When your bid gets accepted, you become a Candidate. Now it’s time to get tattoed!
-                </p>
-                <p>
-                  <LinkWithQuery to="/explore/poi/rules">See the rules for your PoI here.</LinkWithQuery>
-                </p>
-                <strong>
-                  <p className="mb-1">Your tattoo, the Proof of Ink (PoI)</p>
-                </strong>
-                <p>
-                  After getting your PoI, it’s time to show it to the world! You can submit a photo or video of it&nbsp;
-                  <SocietyElementLink>here on our Kappa Sigma Mu Lounge.</SocietyElementLink>
-                </p>
-                <strong>
-                  <p className="mb-1">Getting votes on your Proof of Ink</p>
-                </strong>
-                <p>
-                  Once it is submitted, the Cyborgs can vote for your approval. You’re almost there! Just be careful
-                  with your timeframe, you have only one round to get the PoI <b>and</b> get voted.
-                </p>
-              </Col>
-            </GuideRow>
-          </TimelineContainer>
-          <TimelineContainer>
-            <GuideRow>
-              <Col>
-                <span className="badge rounded-pill bg-primary text-uppercase">Level 4</span>
-              </Col>
-            </GuideRow>
-            <GuideRow>
-              <Col className="mb-2">
-                <div className="h1">Cyborg</div>
-              </Col>
-            </GuideRow>
-            <GuideRow>
-              <Col>
-                <strong>
-                  <p className="mb-1">Becoming a Cyborg</p>
-                </strong>
-                <p>
-                  Once the round is up, one random vote will decide if you are a Cyborg or not. It’s not the majority of
-                  votes! Still, the most you get approved, the better are your chances.
-                </p>
-                <strong>
-                  <p className="mb-1">
-                    Congrats! You are now a Society member. You can vote, be a Skeptic or a Defender
-                  </p>
-                </strong>
-                <p>
-                  As a Cyborg, you can now vote on new Candidates. If you are a Skeptic in the Round, you must vote,
-                  otherwise you get a strike. 10 strikes eliminate you from the Society. Cyborgs also can be requested
-                  to show their PoI again, as Defenders, to prove they still have their PoI.
-                </p>
-                <strong>
-                  <p className="mb-1">Request a Payout</p>
-                </strong>
-                <p>
-                  Once you become a Cyborg, there is a period to wait until you can request your payout, the bid you
-                  placed. Once this period is up, you can request it here on this website.
-                </p>
-              </Col>
-            </GuideRow>
-          </TimelineContainer>
-        </Col>
-        <Col xs={12} lg={6}>
-          <CanaryImg src={CanaryRed} alt="Grid Canary Red" />
-        </Col>
-      </Row>
+      <Intro>
+        <div>
+          <span>The journey</span>
+          <h1>Cyborg Guide</h1>
+        </div>
+        <div>
+          <p>
+            Joining Kappa Sigma Mu takes more than a wallet. Your tattoo links you to the member before you.
+          </p>
+          <LinkWithQuery to="/profile">View my journey</LinkWithQuery>
+          <LinkWithQuery to="/wiki">Society Wiki</LinkWithQuery>
+        </div>
+      </Intro>
+      <JourneyTrail>
+        {PROFILE_LEVELS.map((level, index) => (
+          <li key={level}>
+            <Stop aria-current={current === level ? 'step' : undefined}>
+              <JourneyCanary level={level} waypoint current={current === level} />
+              <div>
+                <Step>
+                  Step 0{index + 1}
+                  {current === level && (account.activeAccount ? ' · You are here' : ' · Start here')}
+                </Step>
+                <h2>{PROFILE_STAGES[level].name}</h2>
+                {instructions[level]}
+              </div>
+              {level === 'cyborg' && (
+                <aside
+                  aria-label="Defender challenge"
+                  aria-current={current === 'defender' ? 'step' : undefined}
+                >
+                  <JourneyCanary level="defender" waypoint current={current === 'defender'} />
+                  <div>
+                    <Step>Proof of Ink check{current === 'defender' && ' · You are here'}</Step>
+                    <h2>Defender</h2>
+                    {instructions.defender}
+                  </div>
+                </aside>
+              )}
+            </Stop>
+          </li>
+        ))}
+      </JourneyTrail>
       <GuideFooter aria-label="Cyborg guide resources">
         <Row className="g-4">
           {footerGroups.map(({ title, links }) => (
@@ -234,8 +188,6 @@ const footerGroups = [
 
 const GuideFooter = styled.footer`
   position: relative;
-  margin-top: 64px;
-  /* The footer ends the page, so the fixed mobile canary never shows below it. */
   padding: 32px 0 calc(32px + 5vh);
   border-top: 1px solid ${(props) => props.theme.colors.lightGrey};
   background: ${(props) => props.theme.darkBg};
@@ -264,82 +216,110 @@ const GuideFooter = styled.footer`
   }
 `
 
-const Guide = styled(Container)`
-  position: relative;
-  isolation: isolate;
+const Guide = styled.main`
+  width: min(1100px, 100% - 48px);
   margin: 0 auto;
-  padding-top: 5vh;
+  padding-top: clamp(36px, 6vw, 88px);
+
+  p { color: ${(props) => props.theme.colors.grey}; line-height: 1.65; }
+  a:hover, a:focus-visible { text-decoration: underline; }
+
+  @media (max-width: 767px) { width: min(520px, 100% - 32px); }
 `
 
-const GuideRow = styled(Container)`
-  padding-left: 12px;
-  padding-bottom: 20px;
-`
-
-const GuideTitleRow = styled(Container)`
+const Intro = styled.header`
   display: flex;
+  align-items: end;
   justify-content: space-between;
-  padding-left: 12px;
-  padding-bottom: 20px;
+  gap: 24px;
+  border-bottom: 1px solid #495057;
+  padding-bottom: clamp(28px, 4vw, 56px);
+
+  span {
+    display: block;
+    margin-bottom: 12px;
+    color: #ff58ac;
+    font: 600 0.875rem 'IBM Plex Mono', monospace;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 6.1vw, 4.75rem);
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  div:last-child { max-width: 40%; }
+  a { display: inline-block; margin-right: 24px; }
+  @media (max-width: 767px) {
+    display: block;
+    h1 { font-size: min(10.8vw, 3.5rem); }
+    div:last-child { margin-top: 20px; max-width: none; }
+  }
 `
 
-const GuideTitle = styled(Col)`
-  background: url(${CanaryGreen});
-  background-position: center;
-  background-size: contain;
-  background-repeat: no-repeat;
-  font-size: clamp(2rem, 12vw, 5rem);
-  color: white;
-  font-weight: bolder;
-  height: 340px;
+const Step = styled.span`
+  display: block;
+  color: #ff58ac;
+  font: 600 0.875rem 'IBM Plex Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
 `
 
-const JourneyIntroContainer = styled(Container)`
-  @media (max-width: 1024px) {
+const Stop = styled.section`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22% minmax(0, 1fr);
+  grid-template-areas: 'art . copy';
+  align-items: center;
+  padding-block: clamp(40px, 5vw, 64px);
+
+  li:nth-child(even) & { grid-template-areas: 'copy . art'; }
+  > div { grid-area: copy; }
+  h2 {
+    font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    margin: 0 0 20px;
+  }
+  h3 { font-size: 1.125rem; font-weight: 700; }
+  p:last-child { margin-bottom: 0; }
+  &[aria-current='step'] ${Step}, aside ${Step} { color: ${(props) => props.theme.colors.secondary}; }
+
+  aside {
+    grid-area: challenge;
+    justify-self: end;
+    width: min(100%, 340px);
+    margin-top: 40px;
     text-align: center;
+    > [data-artwork] { width: min(68%, 200px); }
+    > div { margin-top: 28px; }
+    h2 { font-size: 2rem; margin-bottom: 12px; }
+    p { text-wrap: pretty; }
   }
-`
 
-const TimelineContainer = styled(Container)`
-  position: relative;
-  @media(min-width: 1024px) {
-    border-left: 2px solid grey;
-  }
-  @media(max-width: 1024px) {
-    * {
-      color: #fff;
-      text-shadow: 2px 2px #000;
-      a {
-        color: ${(props) => props.theme.colors.secondary}
-      }
-      span {
-        font-weight: bold
-      }
+  @media (min-width: 768px) {
+    li:nth-child(even) &:has(aside) {
+      grid-template-areas: 'copy . art' 'copy . challenge';
+      > div { align-self: start; }
     }
   }
-  .badge {
-    text-shadow: none;
-  }
-}
-`
 
-// Beside the guide it follows the reader down and stops with the guide, above the footer.
-const CanaryImg = styled.img`
-  position: sticky;
-  z-index: -1;
-  top: 45vh;
-  display: block;
-  width: 500px;
-  max-width: 100%;
-  margin-top: calc(40vh - 64px);
-
-  @media (max-width: 991.98px) {
-    position: fixed;
-    top: auto;
-    bottom: -1%;
-    max-width: calc(100vw - 24px);
-    margin-top: 0;
-    opacity: 0.5;
+  @media (max-width: 767px) {
+    &, li:nth-child(even) & {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'art' 'copy' 'challenge';
+    }
+    padding: 32px 0 32px 54px;
+    > div { margin-top: 28px; }
+    li:nth-child(even) &:has(aside) {
+      grid-template-areas: 'copy' 'art' 'challenge';
+      > div { margin: 0 0 28px; }
+      aside { justify-self: center; }
+    }
+    h2 { font-size: clamp(2rem, 10vw, 2.5rem); margin-bottom: 12px; }
   }
 `
 

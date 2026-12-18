@@ -1,0 +1,46 @@
+/** Plain-language reasons for errors users can hit in this app; anything else falls back to a generic message. */
+const KNOWN: Record<string, string> = {
+  'Society.NotMember': 'Only society members can do this.',
+  'Society.AlreadyMember': 'You are already a member of the society.',
+  'Society.Suspended': 'This account is suspended.',
+  'Society.NoPayout': 'There is no payout ready to claim yet.',
+  'Society.InsufficientPot': 'The society pot cannot cover this payout right now.',
+  'Society.AlreadyVouching': 'You are already vouching for someone.',
+  'Society.NotVouchingOnBidder': 'You are not vouching for this bidder.',
+  'Society.Head': 'The head of the society cannot do this.',
+  'Society.Founder': 'The founder cannot do this.',
+  'Society.AlreadyBid': 'You already have an active bid.',
+  'Society.AlreadyCandidate': 'This account is already a candidate.',
+  'Society.NotCandidate': 'This account is not a candidate.',
+  'Society.MaxMembers': 'The society is full.',
+  'Society.NotApproved': 'The candidacy has not been approved.',
+  'Society.NotRejected': 'The candidacy has not been rejected.',
+  'Society.Approved': 'The candidacy was already approved.',
+  'Society.Rejected': 'The candidacy was rejected.',
+  'Society.InProgress': 'Voting is still in progress.',
+  'Society.TooEarly': 'It is too early for this; wait for the period to end.',
+  'Society.Voted': 'You already voted.',
+  'Society.Expired': 'The voting period has expired.',
+  'Society.NotBidder': 'There is no active bid for this account.',
+  'Society.NoDefender': 'There is no defender this period.',
+  'Society.NotGroup': 'This action is not available to your group.',
+  'Society.InsufficientFunds': 'Not enough free balance to reserve the deposit.',
+  'Society.NoVotes': 'There are no votes to count.',
+  'Indices.InUse': 'Someone else claimed this index. Pick another one.',
+  'Indices.NotAssigned': 'This index is not assigned.',
+  'Indices.NotOwner': 'You do not own this index.',
+  'Indices.NotTransfer': 'This index cannot be transferred.',
+  'Indices.Permanent': 'This index is frozen and cannot be changed.',
+  'Balances.InsufficientBalance': 'Not enough free balance for this transaction.',
+  'Token.FundsUnavailable': 'Not enough free balance for this transaction.',
+  BadOrigin: 'This account is not allowed to do this.',
+  'Invalid.Payment': 'Not enough balance to pay the network fee.',
+  'Invalid.Stale': 'Another transaction from this account was processed first. Try again.',
+  'Invalid.Future': 'Another transaction from this account is still pending. Wait for it, then try again.',
+  'Invalid.ExhaustsResources': 'The network is busy. Try again in a moment.'
+}
+
+export const describeError = (code: string): { message: string; technical: string } => ({
+  message: KNOWN[code] ?? 'The network rejected this transaction.',
+  technical: code
+})

@@ -1,33 +1,23 @@
 // @ts-nocheck
 /* eslint-disable react/no-unknown-property */
 /* eslint-disable react/prop-types */
-import { Instance, Instances, useGLTF } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import React, { useEffect, useMemo, useRef } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { HIGH_CONFIDENCE, LOW_CONFIDENCE, MAX_HEAT } from '@/pages/AnatomyPage/anatomy'
+import { HIGH_CONFIDENCE, MAX_HEAT } from '@/pages/AnatomyPage/anatomy'
+import { DAVID_ORIGIN } from './davidPlacement'
+import { REFLECTION_LAYER } from './StageLook'
 
 const DAVID_URL = `${process.env.PUBLIC_URL || ''}/static/david.glb`
 const LEAF_URL = `${process.env.PUBLIC_URL || ''}/static/fig-leaf.glb`
 const DRACO_URL = `${process.env.PUBLIC_URL || ''}/static/draco/`
 
 // Top of David's marble curls (measured from normalized david.glb vertices).
-const DAVID_CROWN = new THREE.Vector3(-0.108, 1.992, 0.002)
-const DAVID_CAMERA_TARGET = new THREE.Vector3(-0.03, 1.09, 0)
+const DAVID_CROWN = new THREE.Vector3(-0.108, 1.992, 0.002).add(DAVID_ORIGIN)
+const DAVID_CAMERA_TARGET = new THREE.Vector3(-0.03, 0.96, 0).add(DAVID_ORIGIN)
 const HIGHLIGHT = '#01ffff'
 const MARBLE = { color: '#e6e1d8', roughness: 0.56, metalness: 0 }
-
-const REVEAL_PARS = /* glsl */ `
-  uniform float uReveal;
-`
-
-// Screen-door dissolve: David materializes (and dissolves) pixel by pixel as uReveal runs 0 -> 1.
-const REVEAL_CLIP = /* glsl */ `
-  if (uReveal < 1.0) {
-    float revealNoise = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
-    if (revealNoise >= uReveal) discard;
-  }
-`
 
 const HEAT_PARS = /* glsl */ `
   uniform vec3 uHeatA[${MAX_HEAT}];
@@ -45,7 +35,7 @@ const HEAT_MAIN = /* glsl */ `
   float heat = 0.0;
   vec3 heatNormal = normalize(vHeatNormal);
   for (int i = 0; i < ${MAX_HEAT}; i++) {
-    if (i >= uHeatCount) break;
+    if (uHeatFade == 0.0 || i >= uHeatCount) break;
     vec3 ab = uHeatB[i] - uHeatA[i];
     float len = dot(ab, ab);
     float t = len < 1e-8 ? 0.0 : clamp(dot(vHeatPos - uHeatA[i], ab) / len, 0.0, 1.0);
@@ -59,10 +49,9 @@ const HEAT_MAIN = /* glsl */ `
   diffuseColor.rgb = mix(diffuseColor.rgb, uHeatColor, heat * 0.85);
 `
 
-function createRevealMarble(revealUniforms) {
+function createMarble() {
   const vectors = () => Array.from({ length: MAX_HEAT }, () => new THREE.Vector3())
   const uniforms = {
-    ...revealUniforms,
     uHeatA: { value: vectors() },
     uHeatB: { value: vectors() },
     uHeatO: { value: vectors() },
@@ -72,15 +61,14 @@ function createRevealMarble(revealUniforms) {
     uHeatColor: { value: new THREE.Color(HIGH_CONFIDENCE) }
   }
   const material = new THREE.MeshStandardMaterial(MARBLE)
-  material.customProgramCacheKey = () => 'david-reveal-marble-v1'
+  material.customProgramCacheKey = () => 'david-marble-v2'
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vHeatPos;\nvarying vec3 vHeatNormal;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeatPos = position;\nvHeatNormal = normal;')
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${REVEAL_PARS}\n${HEAT_PARS}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${REVEAL_CLIP}`)
+      .replace('#include <common>', `#include <common>\n${HEAT_PARS}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${HEAT_MAIN}`)
       .replace(
         '#include <emissivemap_fragment>',
@@ -90,33 +78,13 @@ function createRevealMarble(revealUniforms) {
   return { material, uniforms }
 }
 
-function createRevealLeafMaterial(revealUniforms) {
-  const material = new THREE.MeshStandardMaterial(MARBLE)
-  material.customProgramCacheKey = () => 'david-reveal-leaf-v1'
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, revealUniforms)
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${REVEAL_PARS}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${REVEAL_CLIP}`)
-  }
-  return material
-}
-
-function createRevealMarkerMaterial(revealUniforms) {
-  const material = new THREE.MeshBasicMaterial({
+function createMarkerMaterial() {
+  return new THREE.MeshBasicMaterial({
     toneMapped: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2
   })
-  material.customProgramCacheKey = () => 'david-reveal-markers-v1'
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, revealUniforms)
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${REVEAL_PARS}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${REVEAL_CLIP}`)
-  }
-  return material
 }
 
 function dress(scene, material) {
@@ -124,35 +92,42 @@ function dress(scene, material) {
     if (!(object instanceof THREE.Mesh)) return
     if (!object.geometry.getAttribute('normal')) object.geometry.computeVertexNormals()
     object.material = material
+    object.layers.enable(REFLECTION_LAYER)
     object.raycast = () => undefined
   })
 }
 
 const FLAT = new THREE.Vector3(0, 0, 1)
 
-function DavidMarker({ placement: { pos, normal, p }, highlighted }) {
-  const confidence = THREE.MathUtils.clamp((p - 0.15) / 0.7, 0, 1)
-  const [position, quaternion] = useMemo(() => {
-    const normalVector = new THREE.Vector3(...normal)
-    return [
-      new THREE.Vector3(...pos).addScaledVector(normalVector, 0.0015),
-      new THREE.Quaternion().setFromUnitVectors(FLAT, normalVector)
-    ]
-  }, [pos, normal])
-  const color = useMemo(
-    () => new THREE.Color(LOW_CONFIDENCE).lerp(new THREE.Color(HIGH_CONFIDENCE), confidence),
-    [confidence]
-  )
-
+// The tattoos are rigid in statue space. Upload only when their data or highlights change.
+const DavidMarkers = React.memo(function DavidMarkers({ placements, material, hoveredId, selectedId }) {
+  const mesh = useRef(null)
+  useLayoutEffect(() => {
+    const instances = mesh.current
+    const marker = new THREE.Object3D()
+    const axis = new THREE.Vector3()
+    const color = new THREE.Color()
+    placements.forEach(({ address, pos, normal, p }, index) => {
+      const highlighted = address === hoveredId || address === selectedId
+      const confidence = THREE.MathUtils.clamp((p - 0.15) / 0.7, 0, 1)
+      axis.fromArray(normal)
+      marker.position.fromArray(pos).addScaledVector(axis, 0.0015)
+      marker.quaternion.setFromUnitVectors(FLAT, axis)
+      marker.scale.setScalar((0.009 + 0.004 * confidence) * (highlighted ? 1.6 : 1))
+      marker.updateMatrix()
+      instances.setMatrixAt(index, marker.matrix)
+      instances.setColorAt(index, color.set(highlighted ? HIGHLIGHT : HIGH_CONFIDENCE))
+    })
+    instances.instanceMatrix.needsUpdate = true
+    instances.instanceColor.needsUpdate = true
+    instances.computeBoundingSphere()
+  }, [placements, hoveredId, selectedId])
   return (
-    <Instance
-      position={position}
-      quaternion={quaternion}
-      color={highlighted ? HIGHLIGHT : color}
-      scale={(0.009 + 0.004 * confidence) * (highlighted ? 1.6 : 1)}
-    />
+    <instancedMesh ref={mesh} args={[undefined, material, placements.length]}>
+      <circleGeometry args={[1, 24]} />
+    </instancedMesh>
   )
-}
+})
 
 const TAP_SLOP = 6
 const MOUSE_REACH = 10
@@ -167,7 +142,7 @@ function DavidPointer({ placements, stageRef, onHover, onSelect }) {
   const marks = useMemo(
     () => placements.map(({ address, pos, normal }) => ({
       address,
-      position: new THREE.Vector3(...pos),
+      position: new THREE.Vector3(...pos).add(DAVID_ORIGIN),
       normal: new THREE.Vector3(...normal)
     })),
     [placements]
@@ -302,27 +277,28 @@ function DavidStage({
 }) {
   const { scene: davidGltf } = useGLTF(DAVID_URL, DRACO_URL)
   const { scene: leafGltf } = useGLTF(LEAF_URL, DRACO_URL)
-  const groupRef = useRef(null)
-  const activeHeat = useRef(false)
 
   const davidScene = useMemo(() => davidGltf.clone(true), [davidGltf])
   const leafScene = useMemo(() => leafGltf.clone(true), [leafGltf])
 
-  const revealUniforms = useMemo(() => ({ uReveal: { value: 0 } }), [])
-
   const { material: marbleMaterial, uniforms: marbleUniforms } = useMemo(
-    () => createRevealMarble(revealUniforms),
-    [revealUniforms]
+    () => createMarble(),
+    []
   )
-  const leafMaterial = useMemo(() => createRevealLeafMaterial(revealUniforms), [revealUniforms])
-  const markerMaterial = useMemo(() => createRevealMarkerMaterial(revealUniforms), [revealUniforms])
+  const leafMaterial = useMemo(() => new THREE.MeshStandardMaterial(MARBLE), [])
+  const markerMaterial = useMemo(() => createMarkerMaterial(), [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Low-tier reflections reuse the leaf's plain marble, skipping the heat loop.
+    marbleMaterial.userData.reflectionMaterial = leafMaterial
     dress(davidScene, marbleMaterial)
     dress(leafScene, leafMaterial)
+  }, [davidScene, leafScene, marbleMaterial, leafMaterial])
+
+  useEffect(() => {
     onReady?.(true)
     return () => onReady?.(false)
-  }, [davidScene, leafScene, marbleMaterial, leafMaterial, onReady])
+  }, [onReady])
 
   useEffect(() => () => {
     marbleMaterial.dispose()
@@ -331,7 +307,6 @@ function DavidStage({
   }, [marbleMaterial, leafMaterial, markerMaterial])
 
   useEffect(() => {
-    activeHeat.current = heat.length > 0
     if (!heat.length) return
     heat.forEach(({ a, b, o, r, cos, m, weight }, index) => {
       marbleUniforms.uHeatA.value[index].fromArray(a)
@@ -344,35 +319,28 @@ function DavidStage({
 
   useFrame((_, delta) => {
     const s = stageRef.current
-    const group = groupRef.current
-    if (!group) return
-
-    group.visible = s.davidReveal > 0.001
-    revealUniforms.uReveal.value = s.davidReveal
-
     const fade = marbleUniforms.uHeatFade
-    fade.value = THREE.MathUtils.damp(fade.value, activeHeat.current && s.davidInteractive ? 1 : 0, 8, delta)
+    const target = heat.length && s.davidInteractive ? 1 : 0
+    if (fade.value !== target) {
+      fade.value = Math.abs(target - fade.value) < 0.001
+        ? target
+        : THREE.MathUtils.damp(fade.value, target, 8, delta)
+    }
+    s.davidHeat = heat
+    s.davidHeatFade = fade.value
   })
 
   return (
-    <group ref={groupRef} visible={false}>
+    <group position={DAVID_ORIGIN}>
       <primitive object={davidScene} />
       <primitive object={leafScene} />
       {placements.length > 0 && (
-        <Instances
-          limit={Math.max(1, placements.length)}
-          range={placements.length}
+        <DavidMarkers
+          placements={placements}
           material={markerMaterial}
-        >
-          <circleGeometry args={[1, 24]} />
-          {placements.map((placement) => (
-            <DavidMarker
-              key={placement.address}
-              placement={placement}
-              highlighted={placement.address === hoveredId || placement.address === selectedId}
-            />
-          ))}
-        </Instances>
+          hoveredId={hoveredId}
+          selectedId={selectedId}
+        />
       )}
       <DavidPointer
         placements={placements}

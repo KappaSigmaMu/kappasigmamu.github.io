@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react'
 import { Badge, Col } from 'react-bootstrap'
 import styled from 'styled-components'
 import { useAccount } from '@/account/AccountContext'
+import type { StatusChangeHandler } from '@/chain/society/tx'
 import { isSameAddress } from '@/chain/ss58'
-import type { AccountId, ExtrinsicResult, SocietyMember } from '@/chain/types'
+import type { AccountId, SocietyMember } from '@/chain/types'
 import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { AccountIdentity } from '@/components/AccountIdentity'
 import { AccountIndex } from '@/components/AccountIndex'
@@ -12,7 +13,6 @@ import { AccountProofOfInk } from '@/components/AccountProofOfInk'
 import { DataHeaderRow, DataRow } from '@/components/base'
 import { VoteButton } from '@/pages/explore/CandidatesPage/components/VoteButton'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
-import { toastByStatus } from '@/pages/explore/helpers'
 
 const StyledDataRow = styled(DataRow)`
   background-color: ${(props) => (props.$isDefender ? props.theme.colors.black : '')};
@@ -57,10 +57,7 @@ const MembersList = ({ members, activeAccount, handleUpdate }: Props): JSX.Eleme
       members.some((member) => member.isDefenderVoter && isSameAddress(member.accountId, activeAccount?.address))
     )
   }, [members, activeAccount])
-  const showMessage = (result: ExtrinsicResult) => {
-    setDisabledVote(result.status === 'loading')
-    toastByStatus[result.status](result.message, { id: result.message })
-  }
+  const onStatusChange: StatusChangeHandler = ({ status }) => setDisabledVote(status === 'loading')
   if (activeAccount && (isLevelLoading || isSignerLoading)) return <LoadingSpinner />
   if (members.length === 0) return <>No members</>
   return (
@@ -142,9 +139,7 @@ const MembersList = ({ members, activeAccount, handleUpdate }: Props): JSX.Eleme
               <>
                 <VoteButton
                   disabled={disabledVote}
-                  showMessage={showMessage}
-                  successText="Approval vote sent."
-                  waitingText="Request sent. Waiting for response..."
+                  onStatusChange={onStatusChange}
                   vote={{ approve: true, voterAccount: activeAccount!, accountId: member.accountId, type: 'defender' }}
                   icon="approve"
                   handleUpdate={handleUpdate}
@@ -152,9 +147,7 @@ const MembersList = ({ members, activeAccount, handleUpdate }: Props): JSX.Eleme
                 />
                 <VoteButton
                   disabled={disabledVote}
-                  showMessage={showMessage}
-                  successText="Rejection vote sent."
-                  waitingText="Request sent. Waiting for response..."
+                  onStatusChange={onStatusChange}
                   vote={{ approve: false, voterAccount: activeAccount!, accountId: member.accountId, type: 'defender' }}
                   icon="reject"
                   handleUpdate={handleUpdate}

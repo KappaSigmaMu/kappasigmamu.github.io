@@ -1,17 +1,20 @@
 import { Badge, Col, Container, Row } from 'react-bootstrap'
 import styled from 'styled-components'
+import { useJourneyStatus } from '@/account/useProfile'
 import { Level } from '@/components/Level'
 import { LinkWithQuery } from '@/components/LinkWithQuery'
 import { SocialIcons } from '@/components/SocialIcons'
+import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
 import MapIcon from '@/static/map-icon.svg'
 
 const WelcomePage = (): JSX.Element => {
+  const { level, account, loading, error } = useJourneyStatus()
   return (
     <>
       <LevelContainer>
         <Row>
           <Col>
-            <Level />
+            {loading ? <LoadingSpinner /> : <Level level={level} current={Boolean(account.activeAccount && !error)} />}
           </Col>
         </Row>
       </LevelContainer>
@@ -93,13 +96,7 @@ const LevelContainer = styled(Container)`
   display: flex;
   flex-direction: column;
   justify-content: center;
-
-  @media (max-width: 767.98px) {
-    img {
-      max-width: 84vw;
-      height: auto;
-    }
-  }
+  .col { min-width: 0; }
 `
 
 export { WelcomePage }

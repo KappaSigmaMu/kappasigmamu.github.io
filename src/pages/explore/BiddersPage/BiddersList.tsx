@@ -4,9 +4,9 @@ import { Badge, Col } from 'react-bootstrap'
 import styled from 'styled-components'
 import { useAccount } from '@/account/AccountContext'
 import { useAssetHub } from '@/chain/ChainProvider'
-import { submitTx } from '@/chain/society/tx'
+import { submitTx, type StatusChangeHandler } from '@/chain/society/tx'
 import { isSameAddress } from '@/chain/ss58'
-import type { AccountId, ExtrinsicResult } from '@/chain/types'
+import type { AccountId } from '@/chain/types'
 import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
 import { AccountIdentity } from '@/components/AccountIdentity'
 import { DataHeaderRow, DataRow } from '@/components/base'
@@ -17,24 +17,21 @@ import { Identicon } from '@/pages/explore/components/Identicon'
 type Props = {
   bids: DisplayBidRow[]
   activeAccount: WalletAccount | undefined
-  handleResult: (result: ExtrinsicResult) => void
 }
 
-const BiddersList = ({ bids, activeAccount, handleResult }: Props): JSX.Element => {
+const BiddersList = ({ bids, activeAccount }: Props): JSX.Element => {
   const { api } = useAssetHub()
   const { txCreator } = useAccount()
   const [loading, setLoading] = useState(false)
   const [selectedAccount, setSelectedAccount] = useState<AccountId | null>(null)
 
-  const onStatusChange = ({ loading: nextLoading, message, status }: ExtrinsicResult) => {
-    setLoading(Boolean(nextLoading))
-    handleResult({ message, status })
-  }
+  const onStatusChange: StatusChangeHandler = ({ status }) => setLoading(status === 'loading')
 
   const handleUnbid = () => {
     if (!api) return
     void submitTx(api.tx.Society.unbid(), txCreator, {
-      finalizedText: 'Bid removed successfully. You became Human again.',
+      label: 'Remove bid',
+      successText: 'Bid removed. You are Human again',
       onStatusChange
     })
   }
@@ -42,7 +39,8 @@ const BiddersList = ({ bids, activeAccount, handleResult }: Props): JSX.Element 
   const handleUnvouch = () => {
     if (!api) return
     void submitTx(api.tx.Society.unvouch(), txCreator, {
-      finalizedText: 'Vouch removed successfully.',
+      label: 'Remove vouch',
+      successText: 'Vouch removed',
       onStatusChange
     })
   }

@@ -15,12 +15,6 @@ jest.mock('../../account/AccountContext', () => ({
   })
 }))
 
-jest.mock('../SettingsDropdown', () => ({
-  SettingsDropdown: ({ mobile = false }: { mobile?: boolean }) => (
-    <button>{mobile ? 'Mobile settings' : 'Settings'}</button>
-  )
-}))
-
 jest.mock('../SocialIcons', () => ({ SocialIcons: () => null }))
 jest.mock('../SelectedAccount', () => ({ SelectedAccount: () => <>Member</> }))
 jest.mock('../Wallets', () => {
@@ -33,6 +27,12 @@ jest.mock('../Wallets', () => {
     )
   }
 })
+jest.mock('../../notifications/NavbarStatus', () => ({
+  NavbarNetwork: () => null,
+  NavbarNotifications: ({ onIndexAction }: { onIndexAction: () => void }) => (
+    <button onClick={onIndexAction}>Choose an index</button>
+  )
+}))
 jest.mock('../IndexSelectorModal', () => ({
   IndexSelectorModal: ({ show }: { show: boolean }) =>
     show ? <div data-test="index-selector-modal">Index modal</div> : null
@@ -78,7 +78,6 @@ describe('Navbar', () => {
     expect(menuButton).not.toBeNull()
     fireEvent.click(menuButton!)
     expect(screen.getByLabelText('Mobile navigation')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Mobile settings' })).toBeInTheDocument()
 
     fireEvent.keyDown(document, { key: 'Escape', keyCode: 27 })
     await waitFor(() => expect(screen.queryByLabelText('Mobile navigation')).not.toBeInTheDocument())
@@ -140,10 +139,10 @@ describe('Navbar', () => {
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('opens the account index selector from the warning button', () => {
+  it('opens the account index selector from the notification center', () => {
     const { container } = renderNavbar()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open account index selector' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Choose an index' }))
     expect(container.querySelector('[data-test="index-selector-modal"]')).toBeInTheDocument()
   })
 })

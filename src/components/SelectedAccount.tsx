@@ -8,7 +8,9 @@ import { truncateMiddle } from '@/helpers/truncate'
 import { Identicon } from '@/pages/explore/components/Identicon'
 
 const Title = ({ activeAccount }: { activeAccount: WalletAccount }) => {
-  const { level } = useAccount()
+  const { level, isLevelLoading } = useAccount()
+  const { state } = useAssetHub()
+  const levelPending = state !== ChainState.ready || isLevelLoading
   return (
     <div className="d-flex align-items-center" role="button">
       <div className="align-top d-inline-block me-2">
@@ -17,7 +19,11 @@ const Title = ({ activeAccount }: { activeAccount: WalletAccount }) => {
       <label style={{ fontSize: '10px', cursor: 'pointer', lineHeight: '15px' }}>
         <SelectedAccountDiv className="text-start">{truncateMiddle(activeAccount.name || '', 20)}</SelectedAccountDiv>
         <LevelStatusDiv data-test="account-balance">
-          <label data-test="account-level">{level.toUpperCase()}</label>
+          {levelPending ? (
+            <Spinner animation="border" variant="primary" size="sm" style={{ width: 12, height: 12, borderWidth: 2 }} />
+          ) : (
+            <label data-test="account-level">{level.toUpperCase()}</label>
+          )}
         </LevelStatusDiv>
       </label>
       <FaChevronDown className="ms-2" />
@@ -26,9 +32,8 @@ const Title = ({ activeAccount }: { activeAccount: WalletAccount }) => {
 }
 
 const SelectedAccount = () => {
-  const { activeAccount, isLevelLoading, isSignerLoading } = useAccount()
-  const { state } = useAssetHub()
-  return state !== ChainState.ready || !activeAccount || isLevelLoading || isSignerLoading ? (
+  const { activeAccount, isSignerLoading } = useAccount()
+  return !activeAccount || isSignerLoading ? (
     <Spinner animation="border" variant="primary" />
   ) : (
     <Title activeAccount={activeAccount} />

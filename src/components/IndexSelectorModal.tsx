@@ -27,7 +27,6 @@ import {
 import { submitTx, type StatusChangeHandler } from '@/chain/society/tx'
 import { accountIndexToString, isSameAddress } from '@/chain/ss58'
 import { FormatBalance } from '@/components/FormatBalance'
-import { toastByStatus } from '@/pages/explore/helpers'
 
 type IndexSelectorModalProps = {
   show: boolean
@@ -45,8 +44,6 @@ type ListItem = {
 const MAX_PAGE = Math.floor(0xffffffff / INDICES_PAGE_SIZE)
 
 const TOTAL_INDEX_SPACE = 0x100000000
-
-const TX_TOAST_ID = 'index-selector-tx'
 
 function nthAvailableIndex(claimedSorted: number[], n: number): number {
   let low = 0
@@ -182,79 +179,58 @@ const IndexSelectorModal = ({ show, onHide, onIndexChange }: IndexSelectorModalP
   const handleClaim = async () => {
     if (!api || selectedIndex === null || !canClaim) return
 
-    const onStatusChange: StatusChangeHandler = ({ loading, message, status }) => {
-      setClaimLoading(Boolean(loading))
-      toastByStatus[status](message, { id: TX_TOAST_ID })
-      if (!loading && status === 'success') {
+    const onStatusChange: StatusChangeHandler = ({ status }) => {
+      setClaimLoading(status === 'loading')
+      if (status === 'success') {
         setClaimedIndex(selectedIndex)
         refreshIndices()
         onIndexChange?.()
       }
     }
 
-    try {
-      await submitTx(claimIndexTx(api, selectedIndex), txCreator, {
-        finalizedText: `Index ${selectedIndex} claimed successfully.`,
-        waitingText: 'Claim submitted. Waiting for confirmation...',
-        onStatusChange
-      })
-    } catch (error) {
-      console.error(error)
-      toastByStatus.error(error instanceof Error ? error.message : String(error), { id: TX_TOAST_ID })
-      setClaimLoading(false)
-    }
+    await submitTx(claimIndexTx(api, selectedIndex), txCreator, {
+      label: `Claim index ${selectedIndex}`,
+      successText: `Index ${selectedIndex} claimed`,
+      onStatusChange
+    })
   }
 
   const handleFreeze = async () => {
     if (!api || selectedIndex === null || !canFreeze) return
 
-    const onStatusChange: StatusChangeHandler = ({ loading, message, status }) => {
-      setFreezeLoading(Boolean(loading))
-      toastByStatus[status](message, { id: TX_TOAST_ID })
-      if (!loading && status === 'success') {
+    const onStatusChange: StatusChangeHandler = ({ status }) => {
+      setFreezeLoading(status === 'loading')
+      if (status === 'success') {
         setClaimedIndex(null)
         refreshIndices()
         onIndexChange?.()
       }
     }
 
-    try {
-      await submitTx(freezeIndexTx(api, selectedIndex), txCreator, {
-        finalizedText: `Index ${selectedIndex} frozen permanently.`,
-        waitingText: 'Freeze submitted. Waiting for confirmation...',
-        onStatusChange
-      })
-    } catch (error) {
-      console.error(error)
-      toastByStatus.error(error instanceof Error ? error.message : String(error), { id: TX_TOAST_ID })
-      setFreezeLoading(false)
-    }
+    await submitTx(freezeIndexTx(api, selectedIndex), txCreator, {
+      label: `Freeze index ${selectedIndex}`,
+      successText: `Index ${selectedIndex} frozen permanently`,
+      onStatusChange
+    })
   }
 
   const handleFree = async () => {
     if (!api || selectedIndex === null || !canFree) return
 
-    const onStatusChange: StatusChangeHandler = ({ loading, message, status }) => {
-      setFreeLoading(Boolean(loading))
-      toastByStatus[status](message, { id: TX_TOAST_ID })
-      if (!loading && status === 'success') {
+    const onStatusChange: StatusChangeHandler = ({ status }) => {
+      setFreeLoading(status === 'loading')
+      if (status === 'success') {
         setClaimedIndex(null)
         refreshIndices()
         onIndexChange?.()
       }
     }
 
-    try {
-      await submitTx(freeIndexTx(api, selectedIndex), txCreator, {
-        finalizedText: `Index ${selectedIndex} freed.`,
-        waitingText: 'Free submitted. Waiting for confirmation...',
-        onStatusChange
-      })
-    } catch (error) {
-      console.error(error)
-      toastByStatus.error(error instanceof Error ? error.message : String(error), { id: TX_TOAST_ID })
-      setFreeLoading(false)
-    }
+    await submitTx(freeIndexTx(api, selectedIndex), txCreator, {
+      label: `Free index ${selectedIndex}`,
+      successText: `Index ${selectedIndex} freed`,
+      onStatusChange
+    })
   }
 
   const handleHide = () => {

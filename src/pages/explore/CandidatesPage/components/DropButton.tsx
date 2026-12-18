@@ -6,15 +6,13 @@ import { styled } from 'styled-components'
 import { useAccount } from '@/account/AccountContext'
 import { useAssetHub } from '@/chain/ChainProvider'
 import { submitTx, type StatusChangeHandler } from '@/chain/society/tx'
-import type { AccountId, ExtrinsicResult } from '@/chain/types'
+import type { AccountId } from '@/chain/types'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
 
 type DropButtonProps = {
   drop: Drop
-  showMessage: (args: ExtrinsicResult) => void
+  onStatusChange: StatusChangeHandler
   handleUpdate: () => void
-  successText: string
-  waitingText: string
 } & React.ComponentProps<typeof Button>
 
 export interface Drop {
@@ -25,31 +23,25 @@ export interface Drop {
 export function DropButton({
   drop,
   disabled,
-  showMessage,
+  onStatusChange,
   handleUpdate,
-  successText,
-  waitingText,
   ...buttonProps
 }: DropButtonProps) {
   const { api } = useAssetHub()
   const { txCreator, isSignerLoading } = useAccount()
   const [loading, setLoading] = useState(false)
-  const onStatusChange: StatusChangeHandler = ({ loading: nextLoading, message, status }) => {
-    setLoading(Boolean(nextLoading))
-    showMessage({ status, message })
-    handleUpdate()
+  const handleStatusChange: StatusChangeHandler = (result) => {
+    setLoading(result.status === 'loading')
+    onStatusChange(result)
+    if (result.status === 'success') handleUpdate()
   }
   const handleDrop = async () => {
     if (!api) return
-    try {
-      await submitTx(api.tx.Society.drop_candidate({ candidate: drop.accountId }), txCreator, {
-        finalizedText: successText,
-        waitingText,
-        onStatusChange
-      })
-    } catch (error) {
-      console.error(error)
-    }
+    await submitTx(api.tx.Society.drop_candidate({ candidate: drop.accountId }), txCreator, {
+      label: 'Drop candidate',
+      successText: 'Candidate dropped',
+      onStatusChange: handleStatusChange
+    })
   }
   if (loading || isSignerLoading)
     return (

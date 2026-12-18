@@ -37,7 +37,12 @@ const ExplorePage = (): JSX.Element => {
       <Row>
         <Col>
           {chainState !== ChainState.ready ? (
-            <LoadingSpinner />
+            <div
+              className="d-flex align-items-center justify-content-center"
+              style={{ minHeight: 'calc(100vh - 160px)' }}
+            >
+              <LoadingSpinner center={false} />
+            </div>
           ) : (
             <div data-test="blockchain-data">
               <Routes>

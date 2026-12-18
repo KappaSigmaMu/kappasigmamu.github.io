@@ -10,7 +10,6 @@ import {
 } from '@/account/profile'
 import { useAssetHub } from '@/chain/ChainProvider'
 import { submitTx, type StatusChangeHandler } from '@/chain/society/tx'
-import { toastByStatus } from '@/pages/explore/helpers'
 
 const ACTIONS: Record<ProfileAction, { label: string; to?: string }> = {
   bid: { label: 'Submit a Bid', to: '/explore/bidders' },
@@ -34,17 +33,16 @@ const NextStep = ({ level, state, onConnect }: {
   const claimSearch = new URLSearchParams(search)
   claimSearch.set('claim', 'true')
   const [loading, setLoading] = useState(false)
-  const onStatusChange: StatusChangeHandler = ({ loading: nextLoading, message, status }) => {
-    setLoading(Boolean(nextLoading))
-    toastByStatus[status](message, { id: message })
-  }
+  const onStatusChange: StatusChangeHandler = ({ status }) => setLoading(status === 'loading')
   const handleTransaction = async (action: ProfileAction) => {
     if (!api || loading || !canUseProfileAction(action, level, state)) return
-    setLoading(true)
-    await submitTx(action === 'claim' ? api.tx.Society.claim_membership() : api.tx.Society.unbid(), txCreator, {
-      finalizedText: action === 'claim' ? 'Claim request sent.' : 'Bid removed successfully. You became Human again.',
-      onStatusChange
-    })
+    await submitTx(
+      action === 'claim' ? api.tx.Society.claim_membership() : api.tx.Society.unbid(),
+      txCreator,
+      action === 'claim'
+        ? { label: 'Claim membership', successText: 'Claim request sent', onStatusChange }
+        : { label: 'Remove bid', successText: 'Bid removed. You are Human again', onStatusChange }
+    )
   }
 
   return (

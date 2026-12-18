@@ -79,7 +79,6 @@ describe('Membership Claim', () => {
 
       cy.getBySel('claim-membership-button').click()
 
-      cy.contains(/awaiting signature/i, { timeout: 30000 }).should('be.visible')
       cy.approvePendingTransaction()
       cy.waitForTransactionInclusion({ timeout: CHOPSTICKS_TASK_TIMEOUT })
       cy.verifyAccountLevel('Cyborg', 60000)

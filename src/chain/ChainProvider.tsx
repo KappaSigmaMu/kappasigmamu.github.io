@@ -9,7 +9,6 @@ import {
   type PeopleApi
 } from './client'
 import { type ChainName } from './endpoints'
-import { LoadingContainer } from '@/components/LoadingContainer'
 
 export enum ChainState {
   initializing,
@@ -47,12 +46,10 @@ const statusEndpoint = (status: StatusChange): string | null => ('uri' in status
 
 export function ChainProvider({
   chain,
-  children,
-  showLoading = false
+  children
 }: {
   chain: ChainName
   children: React.ReactNode
-  showLoading?: boolean
 }) {
   const parentContext = useContext(ChainContext)
   const [connection, setConnection] = useState<ChainConnection>(initialConnection)
@@ -126,12 +123,7 @@ export function ChainProvider({
 
   const context = useMemo(() => ({ ...parentContext, [chain]: connection }), [parentContext, chain, connection])
 
-  return (
-    <ChainContext.Provider value={context}>
-      {showLoading && <LoadingContainer state={connection} />}
-      {children}
-    </ChainContext.Provider>
-  )
+  return <ChainContext.Provider value={context}>{children}</ChainContext.Provider>
 }
 
 export function useChain(chain: ChainName): ChainConnection {

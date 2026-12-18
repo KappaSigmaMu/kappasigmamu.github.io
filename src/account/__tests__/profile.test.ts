@@ -22,24 +22,33 @@ it('maps only the defending member to Defender, including another SS58 prefix', 
   expect(getProfileLevel(undefined, 'cyborg', ALICE)).toBe('human')
 })
 
+it('keeps ranked membership independent of temporary challenges', () => {
+  expect(getProfileLevel(ALICE, 'cyborg', BOB, 0)).toBe('cyborg')
+  expect(getProfileLevel(ALICE, 'cyborg', BOB, 1)).toBe('ranked')
+  expect(getProfileLevel(ALICE, 'cyborg', normalizeAddress(ALICE, 2), 1)).toBe('defender')
+  expect(getProfileLevel(ALICE, 'cyborg', undefined, 2)).toBe('ranked')
+  expect(getProfileLevel(ALICE, 'candidate', BOB, 1)).toBe('candidate')
+})
+
 it.each<[ProfileLevel, ProfileAction[]]>([
   ['human', ['bid']],
   ['bidder', ['unbid']],
   ['candidate', ['proof', 'claim']],
   ['cyborg', ['vote', 'defenderVote', 'vouch', 'payouts']],
+  ['ranked', ['vote', 'defenderVote', 'vouch', 'payouts']],
   ['defender', ['proof', 'vote', 'vouch', 'payouts']]
 ])('enables only actions belonging to the current %s stage', (level, allowed) => {
   for (const action of actions) {
     expect(canUseProfileAction(action, level, state(level))).toBe(allowed.includes(action))
   }
-  for (const preview of PROFILE_LEVELS.filter((stage) => stage !== level)) {
+  for (const preview of [...PROFILE_LEVELS, 'defender' as const].filter((stage) => stage !== level)) {
     for (const action of actions) {
       expect(canUseProfileAction(action, preview, state(level))).toBe(false)
     }
   }
 })
 
-it.each(PROFILE_LEVELS)('disables %s actions without an account or current chain data', (level) => {
+it.each([...PROFILE_LEVELS, 'defender' as const])('disables %s actions without an account or chain data', (level) => {
   for (const action of actions) {
     expect(canUseProfileAction(action, level, { ...state(level), connected: false })).toBe(false)
     expect(canUseProfileAction(action, level, { ...state(level), ready: false })).toBe(false)

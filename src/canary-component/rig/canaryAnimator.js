@@ -430,7 +430,7 @@ class CanaryAnimator {
     to.timeScale = next === 'flap' ? this._flapRate : 1
     to.play()
 
-    if (from && fade > 0) {
+    if (from && from !== to && fade > 0) {
       const crossover = from.getClip().userData?.crossover
       if (
         pauseFromAt === undefined &&
@@ -447,7 +447,7 @@ class CanaryAnimator {
       from.crossFadeTo(to, fade, false)
       this._fade = { from, to, remaining: fade }
     } else {
-      if (from) from.stop()
+      if (from && from !== to) from.stop()
       this._fade = null
     }
 

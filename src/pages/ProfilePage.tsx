@@ -2,20 +2,21 @@ import { useState } from 'react'
 import { Alert, Badge, Button } from 'react-bootstrap'
 import { FaCheck, FaCopy } from 'react-icons/fa6'
 import styled from 'styled-components'
-import { PROFILE_LEVELS, PROFILE_STAGES, type ProfileLevel } from '@/account/profile'
+import { journeyStep, PROFILE_LEVELS, PROFILE_STAGES, type ProfileLevel } from '@/account/profile'
 import { useProfile, type ProfileState } from '@/account/useProfile'
 import { useAssetHub } from '@/chain/ChainProvider'
 import { useChainQuery } from '@/chain/hooks'
 import { clearIndicesCache, getAccountIndex } from '@/chain/indices'
 import { AccountIdentity } from '@/components/AccountIdentity'
 import { IndexSelectorModal } from '@/components/IndexSelectorModal'
+import { JourneyCanary } from '@/components/JourneyCanary'
 import { Level } from '@/components/Level'
 import { LinkWithQuery } from '@/components/LinkWithQuery'
 import { NextStep } from '@/components/NextStep'
 import { Wallets } from '@/components/Wallets'
+import { notify } from '@/notifications/store'
 import { Identicon } from '@/pages/explore/components/Identicon'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
-import { toastByStatus } from '@/pages/explore/helpers'
 
 const ProfilePage = () => {
   const profile = useProfile()
@@ -44,10 +45,29 @@ const ProfileContent = ({ profile }: { profile: ProfileState }) => {
       await navigator.clipboard.writeText(activeAccount.address)
       setCopied(true)
     } catch {
-      toastByStatus.error('Could not copy the address. Select and copy it below.', { id: 'copy-profile-address' })
+      notify.message('error', 'Could not copy the address', {
+        detail: 'Select and copy it below.',
+        id: 'copy-profile-address'
+      })
     }
   }
-  const selectedIndex = PROFILE_LEVELS.indexOf(viewedLevel)
+  const selectedIndex = journeyStep(viewedLevel) - 1
+  const previous = viewedLevel === 'defender' ? 'cyborg' : PROFILE_LEVELS[selectedIndex - 1]
+  const current = activeAccount && !error ? level : undefined
+  const stageButton = (stage: ProfileLevel) => (
+    <StageButton
+      type="button"
+      $selected={viewedLevel === stage}
+      aria-pressed={viewedLevel === stage}
+      aria-current={current === stage ? 'step' : undefined}
+      onClick={() => setViewedLevel(stage)}
+    >
+      <JourneyCanary level={stage} current={current === stage} thumbnail />
+      <span className="small">{stage === 'defender' ? 'Side path' : `Step ${journeyStep(stage)}`}</span>
+      <strong>{PROFILE_STAGES[stage].name}</strong>
+      {current === stage && <span className="small">You are here</span>}
+    </StageButton>
+  )
 
   return (
     <Page as="main">
@@ -66,7 +86,7 @@ const ProfileContent = ({ profile }: { profile: ProfileState }) => {
         <>
           <ProfileGrid>
             <Artwork>
-              <Level level={viewedLevel} />
+              <Level level={viewedLevel} current={current === viewedLevel} />
               <LinkWithQuery to="/explore/poi/gallery" className="btn btn-outline-light w-100 mt-3">
                 View Gallery
               </LinkWithQuery>
@@ -133,19 +153,10 @@ const ProfileContent = ({ profile }: { profile: ProfileState }) => {
               )}
             </div>
             <Stages aria-label="Journey levels">
-              {PROFILE_LEVELS.map((stage, step) => (
+              {PROFILE_LEVELS.map((stage) => (
                 <li key={stage}>
-                  <StageButton
-                    type="button"
-                    $selected={viewedLevel === stage}
-                    aria-pressed={viewedLevel === stage}
-                    aria-current={activeAccount && stage === level ? 'step' : undefined}
-                    onClick={() => setViewedLevel(stage)}
-                  >
-                    <span className="small">Step {step + 1}</span>
-                    <strong>{PROFILE_STAGES[stage].name}</strong>
-                    {activeAccount && stage === level && <span className="small">You are here</span>}
-                  </StageButton>
+                  {stageButton(stage)}
+                  {stage === 'cyborg' && <Branch>{stageButton('defender')}</Branch>}
                 </li>
               ))}
             </Stages>
@@ -153,7 +164,7 @@ const ProfileContent = ({ profile }: { profile: ProfileState }) => {
               <Button
                 variant="outline-light"
                 disabled={selectedIndex === 0}
-                onClick={() => setViewedLevel(PROFILE_LEVELS[selectedIndex - 1])}
+                onClick={() => setViewedLevel(previous)}
               >
                 Previous level
               </Button>
@@ -236,25 +247,65 @@ const Stages = styled.ol`
   padding: 0;
   margin: 0;
   list-style: none;
-  @media (max-width: 575px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  li { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
+  @media (max-width: 767px) {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    li { display: block; grid-row: auto; }
+  }
 `
 
 const StageButton = styled.button<{ $selected: boolean }>`
   width: 100%;
-  height: 100%;
-  min-height: 112px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 4px;
-  padding: 16px;
-  text-align: left;
+  padding: 16px 8px;
   border-radius: 12px;
   color: ${(props) => props.theme.colors.white};
   border: 1px solid ${(props) => props.$selected ? props.theme.colors.secondary : props.theme.colors.lightGrey};
   background: ${(props) => props.$selected ? props.theme.colors.darkGrey : 'transparent'};
+  @media (max-width: 767px) {
+    --thumbnail: 44px;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 10px;
+    strong { margin-right: auto; }
+    &[aria-current='step'] span:last-child { margin-left: auto; }
+  }
   &[aria-current='step'] strong { color: ${(props) => props.theme.colors.secondary}; }
   &:focus-visible { outline: 2px solid ${(props) => props.theme.colors.secondary}; outline-offset: 3px; }
+`
+
+const Branch = styled.div`
+  position: relative;
+  padding-left: 20px;
+  &::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: -12px;
+    width: 14px;
+    height: calc(50% + 12px);
+    border: dashed ${(props) => props.theme.colors.secondary};
+    border-width: 0 0 1px 1px;
+    border-radius: 0 0 0 10px;
+  }
+  ${StageButton} {
+    --thumbnail: 42px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px;
+    column-gap: 8px;
+  }
+  @media (max-width: 767px) {
+    margin-top: 10px;
+    ${StageButton} { justify-content: flex-start; }
+  }
 `
 
 export { ProfilePage }

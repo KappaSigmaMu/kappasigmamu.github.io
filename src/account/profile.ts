@@ -1,11 +1,21 @@
 import type { SocietyAccountLevel } from '@/chain/society/queries'
 import { isSameAddress } from '@/chain/ss58'
-import CanaryLevel1 from '@/static/canary-level-1.svg'
+import BidderCanary from '@/static/canary-bidder.webp'
+import CandidateCanary from '@/static/canary-candidate.webp'
+import CyborgCanary from '@/static/canary-cyborg.webp'
+import DefenderCanary from '@/static/canary-defender.webp'
+import HumanCanary from '@/static/canary-human.webp'
+import RankedCanary from '@/static/canary-ranked.webp'
 
-export type ProfileLevel = SocietyAccountLevel | 'defender'
+export type ProfileLevel = SocietyAccountLevel | 'ranked' | 'defender'
 export type ProfileAction = 'bid' | 'unbid' | 'proof' | 'claim' | 'vouch' | 'vote' | 'defenderVote' | 'payouts'
 
-export const PROFILE_LEVELS: ProfileLevel[] = ['human', 'bidder', 'candidate', 'cyborg', 'defender']
+export const PROFILE_LEVELS: ProfileLevel[] = ['human', 'bidder', 'candidate', 'cyborg', 'ranked']
+
+export const journeyStep = (level: ProfileLevel) =>
+  PROFILE_LEVELS.indexOf(level === 'defender' ? 'cyborg' : level) + 1
+
+const memberActions: ProfileAction[] = ['vote', 'defenderVote', 'vouch', 'payouts']
 
 export const PROFILE_STAGES: Record<ProfileLevel, {
   name: string
@@ -15,31 +25,37 @@ export const PROFILE_STAGES: Record<ProfileLevel, {
 }> = {
   human: {
     name: 'Human',
-    canary: CanaryLevel1,
+    canary: HumanCanary,
     description: 'Your journey starts here. Submit a bid to join the Kusama Society.',
     actions: ['bid']
   },
   bidder: {
     name: 'Bidder',
-    canary: CanaryLevel1,
+    canary: BidderCanary,
     description: 'Your bid is waiting to be accepted. Once selected, you become a Candidate.',
     actions: ['unbid']
   },
   candidate: {
     name: 'Candidate',
-    canary: CanaryLevel1,
+    canary: CandidateCanary,
     description: 'Provide Proof of Ink for members to review. If approved, claim membership after the voting period.',
     actions: ['proof', 'claim']
   },
   cyborg: {
     name: 'Cyborg',
-    canary: CanaryLevel1,
+    canary: CyborgCanary,
     description: 'Welcome to the Kusama Society. Vote on candidates, vouch for new members and join the collective.',
-    actions: ['vote', 'defenderVote', 'vouch', 'payouts']
+    actions: memberActions
+  },
+  ranked: {
+    name: 'Ranked',
+    canary: RankedCanary,
+    description: 'You’re a ranked member of the Society. Vote on candidates, vouch for bidders and review challenges.',
+    actions: memberActions
   },
   defender: {
     name: 'Defender',
-    canary: CanaryLevel1,
+    canary: DefenderCanary,
     description: 'Your membership is being challenged. Show members that your Proof of Ink still exists.',
     actions: ['proof', 'vote', 'vouch', 'payouts']
   }
@@ -48,10 +64,13 @@ export const PROFILE_STAGES: Record<ProfileLevel, {
 export function getProfileLevel(
   address: string | undefined,
   level: SocietyAccountLevel,
-  defender?: string
+  defender?: string,
+  rank = 0
 ): ProfileLevel {
   if (!address) return 'human'
-  return level === 'cyborg' && isSameAddress(address, defender) ? 'defender' : level
+  if (level !== 'cyborg') return level
+  if (isSameAddress(address, defender)) return 'defender'
+  return rank > 0 ? 'ranked' : 'cyborg'
 }
 
 export type ProfileActionState = {

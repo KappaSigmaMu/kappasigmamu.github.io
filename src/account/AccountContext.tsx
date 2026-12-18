@@ -5,7 +5,7 @@ import React, { useContext, useEffect, useMemo, useState } from 'react'
 import { getAccountLevelFromCollections, type SocietyAccountLevel } from '@/chain/society/queries'
 import { useSociety } from '@/chain/society/SocietyContext'
 import { wallets } from '@/helpers/wallets'
-import { toastByStatus } from '@/pages/explore/helpers'
+import { notify } from '@/notifications/store'
 
 const localStorageAccount = localStorage.getItem('activeAccount')
 
@@ -77,7 +77,10 @@ const AccountContextProvider = ({ children }: { children: React.ReactNode }) => 
         if (!cancelled) {
           setTxCreator(undefined)
           setIsSignerLoading(false)
-          toastByStatus.error(error instanceof Error ? error.message : String(error), {})
+          notify.message('error', 'Wallet signer unavailable', {
+            detail: error instanceof Error ? error.message : String(error),
+            id: 'wallet-signer'
+          })
         }
       }
     }

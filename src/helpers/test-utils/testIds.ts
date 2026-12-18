@@ -1,4 +1,4 @@
-import type { Toast } from 'react-hot-toast'
+import type { ActivityEntry } from '@/notifications/store'
 
 function normalizeTestId(str: string): string {
   return str
@@ -13,13 +13,7 @@ export function walletTestId(walletTitle: string): string {
   return `wallet-${normalized}`
 }
 
-export function toastTestId(t: Toast): string | undefined {
-  if (t.type === 'success') return 'tx-success'
-  if (t.type === 'error') return 'tx-error'
-  if (t.type !== 'loading') return undefined
-
-  if (typeof t.message !== 'string') return 'tx-pending'
-  if (!t.message.includes('Awaiting signature')) return 'tx-pending'
-
-  return 'tx-signing'
+export function txTestId(entry: ActivityEntry): string {
+  if (entry.status === 'pending') return entry.stage === 'signing' ? 'tx-signing' : 'tx-pending'
+  return `tx-${entry.status}`
 }

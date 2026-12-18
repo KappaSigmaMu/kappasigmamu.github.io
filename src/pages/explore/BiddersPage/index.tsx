@@ -1,24 +1,17 @@
-import { useCallback } from 'react'
 import { Col, Row } from 'react-bootstrap'
 import styled from 'styled-components'
 import { BiddersList } from './BiddersList'
 import { BidVouch } from './BidVouch'
 import { useAccount } from '@/account/AccountContext'
 import { useSociety } from '@/chain/society/SocietyContext'
-import type { ExtrinsicResult } from '@/chain/types'
 import { mapBidToRow } from '@/helpers/bidKind'
 import { ChainError } from '@/pages/explore/components/ChainError'
 import { LoadingSpinner } from '@/pages/explore/components/LoadingSpinner'
-import { toastByStatus } from '@/pages/explore/helpers'
 
 const BiddersPage = (): JSX.Element => {
   const { activeAccount } = useAccount()
   const state = useSociety().bids
   const bids = state.data?.map(mapBidToRow)
-
-  const handleResult = useCallback((nextResult: ExtrinsicResult) => {
-    toastByStatus[nextResult.status](nextResult.message, { id: nextResult.message })
-  }, [])
 
   if (state.error) return <ChainError error={state.error} onRetry={state.refetch} />
   if (!bids) return <LoadingSpinner />
@@ -27,11 +20,11 @@ const BiddersPage = (): JSX.Element => {
     <Row>
       <Col xs={12} lg={3}>
         <BidPanel>
-          <BidVouch dashboard handleResult={handleResult} />
+          <BidVouch dashboard />
         </BidPanel>
       </Col>
       <Col xs={12} lg={9}>
-        <BiddersList bids={bids} activeAccount={activeAccount} handleResult={handleResult} />
+        <BiddersList bids={bids} activeAccount={activeAccount} />
       </Col>
     </Row>
   )

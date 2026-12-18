@@ -82,12 +82,26 @@ jest.mock('../../canary-component', () => ({
     onNodeSelect,
     onDavidHover,
     onDavidSelect,
-    onPhaseChange
+    onPhaseChange,
+    look,
+    onAnimationsChange,
+    onAnimationStateChange
   }: HomeStageProps) => {
     if (mockModelError) throw new Error('THREE.WebGLRenderer: Error creating WebGL context')
     return (
-      <div data-testid="mock-home-stage" data-mode={mode}>
+      <div data-testid="mock-home-stage" data-mode={mode} data-look={JSON.stringify(look)}>
         <canvas aria-label="Canary model surface" />
+        <button
+          onClick={() => {
+            onAnimationsChange?.(['idle', 'walk', 'hop', 'takeoff', 'flap', 'glide', 'land', 'bank_left'])
+            onAnimationStateChange?.('idle')
+          }}
+        >
+          Load rig
+        </button>
+        {(['takeoff', 'flap', 'land', 'idle'] as const).map((state) => (
+          <button key={state} onClick={() => onAnimationStateChange?.(state)}>Rig enters {state}</button>
+        ))}
         <button onClick={() => onPhaseChange?.(mode)}>Settle phase</button>
         {mode !== 'david' ? (
           <>
@@ -155,6 +169,210 @@ const canary = () => (
 const renderCanary = () => render(canary())
 
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+it('tunes each view through the view settings panel', () => {
+  renderCanary()
+  const stage = screen.getByTestId('mock-home-stage')
+  const look = () => JSON.parse(stage.getAttribute('data-look') ?? '{}')
+  const toggle = screen.getByTestId('view-studio-toggle')
+  const panel = screen.getByTestId('view-studio-panel')
+
+  expect(panel).not.toBeVisible()
+  fireEvent.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(panel).toHaveAccessibleName('3D view settings')
+  expect(look()).toMatchObject({ surface: 'wireframe', animation: 'none', floor: 'water' })
+  expect(screen.getByRole('radio', { name: 'Water' })).toBeChecked()
+  expect(screen.getByTestId('stage-backdrop')).toHaveAttribute('data-backdrop', 'aurora')
+
+  // Rig-backed surfaces and clips wait for the animated canary to load.
+  expect(screen.getByRole('radio', { name: 'Realistic' })).toBeDisabled()
+  click('Load rig')
+  fireEvent.click(screen.getByRole('radio', { name: 'Realistic' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Sunset' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Square grid' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Dusk' }))
+  click('Glitch')
+  expect(look()).toMatchObject({ surface: 'realistic', lighting: 'sunset', floor: 'square', glitchNonce: 1 })
+  expect(screen.getByTestId('stage-backdrop')).toHaveAttribute('data-backdrop', 'dusk')
+
+  // Moves follow the flight state: flight moves wait for a takeoff, ground moves for a landing.
+  const move = (name: string) => screen.getByRole('radio', { name })
+  expect(screen.getByTestId('canary-phase')).toHaveTextContent('On the ground')
+  expect(move('Walk')).toBeEnabled()
+  expect(move('Bank left')).toBeDisabled()
+  expect(move('Glide')).toBeDisabled()
+  expect(move('Land')).toBeDisabled()
+  fireEvent.click(move('Takeoff'))
+  click('Rig enters takeoff')
+  expect(move('Walk')).toBeDisabled()
+  expect(move('Glide')).toBeDisabled()
+  click('Rig enters flap')
+  expect(look()).toMatchObject({ animation: 'flap' })
+  expect(move('Takeoff')).toBeDisabled()
+  expect(move('Hop')).toBeDisabled()
+  expect(move('Bank left')).toBeEnabled()
+  fireEvent.click(move('Land'))
+  click('Rig enters land')
+  click('Rig enters idle')
+  expect(look()).toMatchObject({ animation: 'idle' })
+  expect(move('Hop')).toBeEnabled()
+  expect(move('Flap')).toBeDisabled()
+
+  click('Show 2D')
+  expect(panel).toHaveAccessibleName('2D view settings')
+  fireEvent.click(screen.getByRole('radio', { name: 'Blueprint' }))
+  expect(look()).toMatchObject({ palette2d: 'blueprint' })
+
+  click('Show David')
+  expect(panel).toHaveAccessibleName('David view settings')
+  click('Poke canary')
+  expect(look()).toMatchObject({ pokeNonce: 1 })
+
+  fireEvent.keyDown(panel, { key: 'Escape' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+})
+
+it('keeps chosen lighting and intensity through moves, settlement and mode changes', () => {
+  renderCanary()
+  const stage = screen.getByTestId('mock-home-stage')
+  const look = () => JSON.parse(stage.getAttribute('data-look') ?? '{}')
+  const move = (name: string) => screen.getByRole('radio', { name })
+  const lit = { lighting: 'sunset', lightIntensity: 1.7 }
+  const base = { ...lit, davidLighting: 'noir' }
+
+  fireEvent.click(screen.getByTestId('view-studio-toggle'))
+  click('Load rig')
+  fireEvent.click(screen.getByRole('radio', { name: 'Sunset' }))
+  fireEvent.change(screen.getByRole('slider'), { target: { value: '1.7' } })
+  expect(look()).toMatchObject({ lighting: 'sunset', lightIntensity: 1.7 })
+  const marker = stage.firstElementChild
+
+  fireEvent.click(move('Walk'))
+  expect(look()).toMatchObject({ ...lit, animation: 'walk' })
+  fireEvent.click(move('Takeoff'))
+  click('Rig enters takeoff')
+  click('Rig enters flap')
+  expect(look()).toMatchObject({ ...lit, animation: 'flap' })
+  fireEvent.click(move('Land'))
+  click('Rig enters land')
+  click('Rig enters idle')
+  expect(look()).toMatchObject({ ...lit, animation: 'idle' })
+
+  click('Show David')
+  fireEvent.click(screen.getByRole('radio', { name: 'Noir' }))
+  click('Settle phase')
+  expect(look()).toMatchObject({ ...base, animation: 'idle' })
+  click('Show 3D')
+  click('Settle phase')
+  expect(look()).toMatchObject({ ...base, animation: 'idle' })
+  // Same stage instance throughout: nothing remounted.
+  expect(screen.getByTestId('mock-home-stage')).toBe(stage)
+  expect(stage.firstElementChild).toBe(marker)
+})
+
+describe('global Quality control', () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  const setup = () => {
+    renderCanary()
+    const stage = screen.getByTestId('mock-home-stage')
+    const look = () => JSON.parse(stage.getAttribute('data-look') ?? '{}')
+    fireEvent.click(screen.getByTestId('view-studio-toggle'))
+    const quality = (name: string) =>
+      within(screen.getByRole('group', { name: 'Quality' })).getByRole('radio', { name })
+    return { look, quality }
+  }
+
+  it('defaults to Medium and applies Low without confirmation', () => {
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false)
+    const { look, quality } = setup()
+
+    expect(look()).toMatchObject({ quality: 'medium' })
+    expect(quality('Medium')).toBeChecked()
+    fireEvent.click(quality('Low'))
+    expect(look()).toMatchObject({ quality: 'low' })
+    expect(quality('Low')).toBeChecked()
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('warns about hardware before Max and keeps the previous choice when declined', () => {
+    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false)
+    const { look, quality } = setup()
+
+    fireEvent.click(quality('Low'))
+    fireEvent.click(quality('Max'))
+    expect(confirm).toHaveBeenCalledTimes(1)
+    expect(confirm.mock.calls[0][0]).toMatch(/hardware/i)
+    expect(look()).toMatchObject({ quality: 'low' })
+    expect(quality('Low')).toBeChecked()
+    expect(quality('Max')).not.toBeChecked()
+  })
+
+  it.each([
+    ['3D', null],
+    ['2D', 'Show 2D'],
+    ['David', 'Show David']
+  ])('applies accepted Max from %s across scenes without resetting other settings', (_label, show) => {
+    jest.spyOn(window, 'confirm').mockReturnValue(true)
+    const { look, quality } = setup()
+
+    click('Load rig')
+    fireEvent.click(screen.getByRole('radio', { name: 'Sunset' }))
+    if (show) click(show)
+    fireEvent.click(quality('Max'))
+    expect(look()).toMatchObject({ quality: 'max', lighting: 'sunset' })
+    expect(quality('Max')).toBeChecked()
+
+    for (const [name, mode] of [['Show 3D', '3d'], ['Show 2D', '2d'], ['Show David', 'david']]) {
+      click(name)
+      click('Settle phase')
+      expect(screen.getByTestId('mock-home-stage')).toHaveAttribute('data-mode', mode)
+      expect(look()).toMatchObject({ quality: 'max', lighting: 'sunset' })
+      expect(quality('Max')).toBeChecked()
+    }
+  })
+})
+
+it('defaults David to neon and keeps an explicit Gallery choice across revisits', () => {
+  renderCanary()
+  const stage = screen.getByTestId('mock-home-stage')
+  const look = () => JSON.parse(stage.getAttribute('data-look') ?? '{}')
+
+  fireEvent.click(screen.getByTestId('view-studio-toggle'))
+  expect(look()).toMatchObject({ davidLighting: 'neon', lighting: 'storm' })
+  click('Show David')
+  expect(screen.getByRole('radio', { name: 'Neon' })).toBeChecked()
+  fireEvent.click(screen.getByRole('radio', { name: 'Gallery' }))
+  expect(look()).toMatchObject({ davidLighting: 'gallery', lighting: 'storm' })
+
+  click('Show 3D')
+  click('Show David')
+  expect(look()).toMatchObject({ davidLighting: 'gallery', lighting: 'storm' })
+  expect(screen.getByRole('radio', { name: 'Gallery' })).toBeChecked()
+})
+
+it('defaults wireframe to mirror and keeps the chosen style through surface changes', () => {
+  renderCanary()
+  const stage = screen.getByTestId('mock-home-stage')
+  const look = () => JSON.parse(stage.getAttribute('data-look') ?? '{}')
+
+  fireEvent.click(screen.getByTestId('view-studio-toggle'))
+  click('Load rig')
+  expect(look()).toMatchObject({ surface: 'wireframe', wireStyle: 'mirror' })
+  expect(screen.getByRole('radio', { name: 'Mirror' })).toBeChecked()
+
+  fireEvent.click(screen.getByRole('radio', { name: 'X-ray' }))
+  expect(look()).toMatchObject({ surface: 'wireframe', wireStyle: 'xray' })
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Realistic' }))
+  expect(screen.queryByRole('radio', { name: 'X-ray' })).not.toBeInTheDocument()
+  expect(look()).toMatchObject({ surface: 'realistic', wireStyle: 'xray' })
+
+  fireEvent.click(screen.getByRole('radio', { name: 'Wireframe' }))
+  expect(screen.getByRole('radio', { name: 'X-ray' })).toBeChecked()
+  expect(look()).toMatchObject({ surface: 'wireframe', wireStyle: 'xray' })
+})
 
 it('starts in 3d, rotates through david -> 2d -> 3d and clears open previews', () => {
   renderCanary()

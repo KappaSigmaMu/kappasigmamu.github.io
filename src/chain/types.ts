@@ -98,8 +98,7 @@ export type NavRouteProps = {
   showSocialIcons?: boolean
 }
 
+/** Local progress of a submitted transaction; user-facing messages live in the notification center. */
 export type ExtrinsicResult = {
-  message: string
   status: 'success' | 'loading' | 'error'
-  loading?: boolean
 }

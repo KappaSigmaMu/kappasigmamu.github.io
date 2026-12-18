@@ -19,20 +19,28 @@ export type ProfileState = {
   actionState: ProfileActionState
 }
 
-export function useProfile(): ProfileState {
+export function useJourneyStatus() {
   const account = useAccount()
-  const { search } = useLocation()
-  const { state } = useAssetHub()
   const { info, bids, candidates, memberEntries } = useSociety()
-  const currentBlock = useRelayChainBlockNumber()
-  const { votingPeriod, claimPeriod } = useConsts()
   const address = account.activeAccount?.address
-  const level = getProfileLevel(address, account.level, info.data?.defender)
+  const member = account.level === 'cyborg'
+    ? memberEntries.data?.find(({ accountId }) => isSameAddress(accountId, address))?.member
+    : undefined
+  const level = getProfileLevel(address, account.level, info.data?.defender, member?.rank)
   const error = bids.error ?? candidates.error ?? memberEntries.error ?? info.error
   const loading = Boolean(address && (account.isLevelLoading || info.isLoading || !info.data))
+  return { account, level, member, error, loading, bids, info }
+}
+
+export function useProfile(): ProfileState {
+  const { account, level, member, error, loading, bids, info } = useJourneyStatus()
+  const address = account.activeAccount?.address
+  const { search } = useLocation()
+  const { state } = useAssetHub()
+  const currentBlock = useRelayChainBlockNumber()
+  const { votingPeriod, claimPeriod } = useConsts()
   const periodsReady = currentBlock !== undefined && currentBlock !== null && votingPeriod > 0 && claimPeriod > 0
   const voting = periodsReady && isVotingPeriod(votingPeriod, claimPeriod, currentBlock)
-  const member = memberEntries.data?.find(({ accountId }) => isSameAddress(accountId, address))?.member
   const actionState: ProfileActionState = {
     level,
     connected: Boolean(address),

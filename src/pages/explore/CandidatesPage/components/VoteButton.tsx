@@ -5,16 +5,14 @@ import { type Button } from 'react-bootstrap'
 import { useAccount } from '@/account/AccountContext'
 import { useAssetHub } from '@/chain/ChainProvider'
 import { submitTx, type StatusChangeHandler } from '@/chain/society/tx'
-import type { AccountId, ExtrinsicResult } from '@/chain/types'
+import type { AccountId } from '@/chain/types'
 import { IconButton } from '@/components/IconButton'
 
 type VoteButtonProps = {
   vote: Vote
-  showMessage: (args: ExtrinsicResult) => void
+  onStatusChange: StatusChangeHandler
   icon: string
-  handleUpdate: () => void
-  successText: string
-  waitingText: string
+  handleUpdate?: () => void
 } & React.ComponentProps<typeof Button>
 
 export interface Vote {
@@ -27,20 +25,18 @@ export interface Vote {
 export function VoteButton({
   vote,
   disabled,
-  showMessage,
+  onStatusChange,
   icon,
   handleUpdate,
-  successText,
-  waitingText,
   ...buttonProps
 }: VoteButtonProps) {
   const { api } = useAssetHub()
   const { txCreator, isSignerLoading } = useAccount()
   const [loading, setLoading] = useState(false)
-  const onStatusChange: StatusChangeHandler = ({ loading: nextLoading, message, status }) => {
-    setLoading(Boolean(nextLoading))
-    showMessage({ status, message })
-    handleUpdate()
+  const handleStatusChange: StatusChangeHandler = (result) => {
+    setLoading(result.status === 'loading')
+    onStatusChange(result)
+    if (result.status === 'success') handleUpdate?.()
   }
 
   const handleVote = async () => {
@@ -49,11 +45,11 @@ export function VoteButton({
       vote.type === 'candidate'
         ? api.tx.Society.vote({ candidate: MultiAddress.Id(vote.accountId), approve: vote.approve })
         : api.tx.Society.defender_vote({ approve: vote.approve })
-    try {
-      await submitTx(tx, txCreator, { finalizedText: successText, waitingText, onStatusChange })
-    } catch (error) {
-      console.error(error)
-    }
+    await submitTx(tx, txCreator, {
+      label: `${vote.approve ? 'Approve' : 'Reject'} ${vote.type}`,
+      successText: `${vote.approve ? 'Approval' : 'Rejection'} vote sent`,
+      onStatusChange: handleStatusChange
+    })
   }
 
   return (

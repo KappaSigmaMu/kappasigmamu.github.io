@@ -37,9 +37,6 @@ jest.mock('../../hooks/useAccountIdentity', () => ({
 jest.mock('../../components/NextStep', () => ({ NextStep: () => null }))
 jest.mock('../../components/Wallets', () => ({ Wallets: () => null }))
 jest.mock('../../pages/explore/components/Identicon', () => ({ Identicon: () => null }))
-jest.mock('../../pages/explore/helpers', () => ({
-  toastByStatus: { success: jest.fn(), error: jest.fn(), loading: jest.fn() }
-}))
 jest.mock('../../chain/society/tx', () => ({ submitTx: jest.fn() }))
 
 const renderProfile = () => render(
@@ -87,7 +84,7 @@ it.each(['Claim', 'Free'] as const)('updates the displayed index after %s with t
   fireEvent.click(await dialog.findByRole('button', { name: /ID: 7 / }))
   jest.mocked(submitTx).mockImplementation(async (_tx, _creator, { onStatusChange }) => {
     mockEntries = action === 'Claim' ? [assignment] : []
-    onStatusChange({ loading: false, status: 'success', message: 'Index updated' })
+    onStatusChange?.({ status: 'success' })
   })
   fireEvent.click(dialog.getByRole('button', { name: action }))
   await profile.findByText(action === 'Claim' ? accountIndexToString(7) : 'Not set')
@@ -106,7 +103,7 @@ it('refreshes the profile when a claim finishes after the selector is closed', a
   await screen.findByText('Not set')
   act(() => {
     mockEntries = [{ keyArgs: [7], value: [ADDRESS, 1n, false] }]
-    onStatusChange({ loading: false, status: 'success', message: 'Index claimed' })
+    onStatusChange?.({ status: 'success' })
   })
   await screen.findByText(accountIndexToString(7))
 })

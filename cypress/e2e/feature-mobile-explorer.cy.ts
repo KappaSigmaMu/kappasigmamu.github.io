@@ -23,12 +23,12 @@ viewports.forEach(({ name, width, height }) => {
       cy.contains('h1', /A NEW\s+SOCIETY/, { timeout: 20000 }).should('be.visible')
       cy.contains('a, button', 'Join Society').should('be.visible')
       cy.get('body').should('have.css', 'overflow', 'hidden')
+      cy.getBySel('network-menu').should('be.visible')
       cy.getBySel('mobile-menu-open').should('be.visible').click()
       cy.getBySel('mobile-menu').should('be.visible').and('not.have.class', 'offcanvas-toggling').within(() => {
         cy.getBySel('nav-link-home').should('be.visible')
         cy.getBySel('nav-link-explore').should('be.visible')
         cy.getBySel('nav-link-journey').should('have.attr', 'href', `/profile${RPC}`)
-        cy.getBySel('mobile-settings').should('be.visible')
         cy.contains('button', 'Connect Wallet').should('be.visible')
         cy.getBySel('nav-link-explore').click()
       })
