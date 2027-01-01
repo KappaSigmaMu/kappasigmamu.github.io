@@ -124,7 +124,7 @@
     "chopsticks": "yarn dlx -p @acala-network/chopsticks@1.5.0 -p sqlite3 chopsticks --config=config/kusama.yml",
     "chopsticks:test": "yarn dlx -p @acala-network/chopsticks@1.5.0 -p sqlite3 chopsticks --config=config/kusama.yml --runtime-log-level=0 --save-blocks=false",
     "dev": "start-server-and-test chopsticks http://localhost:8000 start:ready",
-    "deploy": "gh-pages -d build",
+    "deploy": "git fetch origin gh-pages && git archive FETCH_HEAD gamejam | tar -x -C build && gh-pages -d build",
     "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",
     "lint": "eslint \"src/**/*.{ts,tsx}\" --max-warnings=0",
     "start": "node scripts/start.js",
