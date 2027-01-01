@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.d025d5df.css",
-    "main.js": "/static/js/main.5da6a4df.js",
+    "main.js": "/static/js/main.603d8bba.js",
     "runtime-main.js": "/static/js/runtime-main.b97fa2ac.js",
     "static/js/883.ab6b34f2.chunk.js": "/static/js/883.ab6b34f2.chunk.js",
     "static/js/857.dbadb987.chunk.js": "/static/js/857.dbadb987.chunk.js",
@@ -27,7 +27,7 @@
     "static/media/twitter-logo.svg": "/static/media/twitter-logo.7a9247c3.svg",
     "static/media/copy-icon.svg": "/static/media/copy-icon.36929213.svg",
     "static/media/javascript,__webpack_public_path__ = __webpack_base_uri__ = htmlWebpackPluginPublicPath;": "/static/media/javascript,__webpack_public_path__ = __webpack_base_uri__ = htmlWebpackPluginPublicPath;.1feff74f.bin",
-    "main.5da6a4df.js.map": "/static/js/main.5da6a4df.js.map",
+    "main.603d8bba.js.map": "/static/js/main.603d8bba.js.map",
     "runtime-main.b97fa2ac.js.map": "/static/js/runtime-main.b97fa2ac.js.map",
     "883.ab6b34f2.chunk.js.map": "/static/js/883.ab6b34f2.chunk.js.map",
     "857.dbadb987.chunk.js.map": "/static/js/857.dbadb987.chunk.js.map",
@@ -39,6 +39,6 @@
     "static/js/runtime-main.b97fa2ac.js",
     "static/js/vendors.e4f69af0.js",
     "static/css/main.d025d5df.css",
-    "static/js/main.5da6a4df.js"
+    "static/js/main.603d8bba.js"
   ]
 }
