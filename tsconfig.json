@@ -26,7 +26,6 @@
     "node_modules",
     "build",
     "cypress",
-    "src/canary-component/**/*.js",
-    "src/pages/AnatomyPage/AnatomyScene.js"
+    "src/canary-component/**/*.js"
   ]
 }

@@ -27,8 +27,7 @@ type Anatomy = { regions: Record<string, Region>; placements: Placement[] }
 type HeatSource = Patch & { weight: number }
 
 const MAX_HEAT = 8
-// Mark colours, from the least to the most confident placement.
-const LOW_CONFIDENCE = '#7d6577'
+// Colour of the tattoo marks.
 const HIGH_CONFIDENCE = '#e6007a'
 
 let anatomy: Promise<Anatomy> | undefined
@@ -76,7 +75,7 @@ function sideLabel({ side, sideKnown, sideConfirmed }: Placement): string {
 
 const percent = (value: number) => `${Math.round(value * 100)}%`
 
-export type { Anatomy, HeatSource, Patch, Placement, Region, Side, Vec3 }
+export type { Anatomy, HeatSource, Placement }
 export {
-  HIGH_CONFIDENCE, LOW_CONFIDENCE, MAX_HEAT, heatSources, loadAnatomy, percent, sideLabel, sideWeights
+  HIGH_CONFIDENCE, MAX_HEAT, heatSources, loadAnatomy, percent, sideLabel
 }

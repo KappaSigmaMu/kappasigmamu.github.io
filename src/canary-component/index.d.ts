@@ -1,6 +1,6 @@
 import type { FC } from 'react'
 import type { CanaryState } from './canaryMoves'
-import type { HeatSource, Placement } from '@/pages/AnatomyPage/anatomy'
+import type { HeatSource, Placement } from './home/anatomy'
 
 export type { CanaryState }
 

@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { ThemeProvider } from 'styled-components'
 import type { HomeStageProps } from '@/canary-component'
+import type { Anatomy } from '@/canary-component/home/anatomy'
 import { InteractiveCanary } from '@/components/InteractiveCanary'
-import type { Anatomy } from '@/pages/AnatomyPage/anatomy'
 import { LandingPage } from '@/pages/LandingPage'
 import { Theme } from '@/styles/Theme'
 
@@ -401,8 +401,41 @@ it('starts in 3d, rotates through david -> 2d -> 3d and clears open previews', (
   expect(rotateButton).toHaveAttribute('data-mode', 'david')
   expect(stage).toHaveAttribute('data-mode', 'david')
   expect(screen.queryByTestId('member-preview-card')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'About this view' })).not.toBeInTheDocument()
   click('Settle phase')
+  const legendToggle = screen.getByRole('button', { name: 'About this view' })
+  expect(screen.queryByText('Placement confidence')).not.toBeInTheDocument()
+
+  // The legend opens on hover, focus or click and closes on Escape
+  fireEvent.pointerEnter(legendToggle)
   expect(screen.getByText('Placement confidence')).toBeInTheDocument()
+  expect(screen.getByText('low')).toBeInTheDocument()
+  expect(screen.getByText('high')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'David, Scan the World' }))
+    .toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl')
+  expect(screen.getByRole('link', { name: 'CC BY-SA 4.0' }))
+    .toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/4.0/')
+  expect(legendToggle).toHaveAttribute('aria-expanded', 'true')
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(legendToggle).toHaveAttribute('aria-expanded', 'false')
+  expect(legendToggle).toHaveFocus()
+  fireEvent.pointerLeave(legendToggle)
+
+  fireEvent.blur(legendToggle)
+  fireEvent.focus(legendToggle)
+  expect(legendToggle).toHaveAttribute('aria-expanded', 'true')
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(legendToggle).toHaveAttribute('aria-expanded', 'false')
+
+  fireEvent.click(legendToggle)
+  expect(legendToggle).toHaveAttribute('aria-expanded', 'true')
+  fireEvent.blur(legendToggle, { relatedTarget: rotateButton })
+  expect(legendToggle).toHaveAttribute('aria-expanded', 'false')
+  fireEvent.click(legendToggle)
+  expect(legendToggle).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByText('Placement confidence')).toBeInTheDocument()
+  fireEvent.pointerDown(document.body)
+  expect(legendToggle).toHaveAttribute('aria-expanded', 'false')
 
   // David tattoo interaction opens AnatomyCard and AccountDetailsOffcanvas
   click('Select tattoo 1')
@@ -419,6 +452,7 @@ it('starts in 3d, rotates through david -> 2d -> 3d and clears open previews', (
   expect(rotateButton).toHaveAttribute('data-mode', '2d')
   expect(stage).toHaveAttribute('data-mode', '2d')
   click('Settle phase')
+  expect(screen.queryByRole('button', { name: 'About this view' })).not.toBeInTheDocument()
   expect(screen.queryByText('Placement confidence')).not.toBeInTheDocument()
 
   // 2D -> back to 3D

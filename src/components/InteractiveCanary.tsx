@@ -1,7 +1,8 @@
 import {
   Component, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState
 } from 'react'
-import { FaRotate } from 'react-icons/fa6'
+import { Overlay, Popover } from 'react-bootstrap'
+import { FaQuestion, FaRotate } from 'react-icons/fa6'
 import styled from 'styled-components'
 import {
   type CanaryAnimation,
@@ -12,13 +13,13 @@ import {
   type VisualizationPhase
 } from '@/canary-component'
 import { settleMove } from '@/canary-component/canaryMoves'
+import { HIGH_CONFIDENCE, heatSources, loadAnatomy } from '@/canary-component/home/anatomy'
 import { useChainQuery } from '@/chain/hooks'
 import { useSociety } from '@/chain/society/SocietyContext'
 import { AccountDetailsOffcanvas } from '@/components/AccountDetailsOffcanvas'
+import { AnatomyCard } from '@/components/AnatomyCard'
 import { MemberPreviewCard } from '@/components/MemberPreviewCard'
 import { type Backdrop, DEFAULT_LOOK, ViewStudio } from '@/components/ViewStudio'
-import { HIGH_CONFIDENCE, heatSources, loadAnatomy } from '@/pages/AnatomyPage/anatomy'
-import { AnatomyCard } from '@/pages/AnatomyPage/AnatomyCard'
 import StaticCanary from '@/static/grid-canary-red.png'
 
 const MODES: readonly VisualizationMode[] = ['2d', '3d', 'david']
@@ -387,16 +388,7 @@ export function InteractiveCanary() {
           />
         </ViewSwitcher>
 
-        {isDavidSettled && (
-          <Legend>
-            <span>Placement confidence</span>
-            <ScaleRow><span>low</span><Scale aria-hidden="true"><i /><i /><i /><i /></Scale><span>high</span></ScaleRow>
-            <span>
-              Model: <a href={MODEL_SOURCE} target="_blank" rel="noopener noreferrer">David, Scan the World</a>
-              {' '}(<a href={MODEL_LICENSE} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)
-            </span>
-          </Legend>
-        )}
+        {isDavidSettled && <DavidLegend />}
 
         {memberPreview && (
           <CardPosition
@@ -454,6 +446,96 @@ export function InteractiveCanary() {
         />
       )}
     </>
+  )
+}
+
+// Legend of the David view: a `?` button whose popover stays open while the pointer crosses into it,
+// so its links can be clicked. It lives in the anchor's DOM, right after the button, so Tab reaches them.
+function DavidLegend() {
+  const [open, setOpen] = useState(false)
+  const anchorRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const openedAt = useRef(0)
+  const refocusing = useRef(false)
+  const popoverId = useId()
+
+  const show = useCallback(() => {
+    clearTimeout(closeTimer.current)
+    setOpen((value) => {
+      if (!value) openedAt.current = Date.now()
+      return true
+    })
+  }, [])
+  const hideSoon = useCallback(() => {
+    clearTimeout(closeTimer.current)
+    closeTimer.current = setTimeout(() => setOpen(false), 250)
+  }, [])
+
+  useEffect(() => () => clearTimeout(closeTimer.current), [])
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      // Returning focus to the button must not reopen what Escape just closed.
+      refocusing.current = true
+      buttonRef.current?.focus()
+      refocusing.current = false
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (!anchorRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [open])
+
+  return (
+    <LegendAnchor
+      ref={anchorRef}
+      // Touch drives it by tap; its emulated mouse events would close it right after opening.
+      onPointerEnter={(event) => { if (event.pointerType !== 'touch') show() }}
+      onPointerLeave={(event) => { if (event.pointerType !== 'touch') hideSoon() }}
+      onFocus={() => { if (!refocusing.current) show() }}
+      // Only a focus move elsewhere closes it: Safari taps on a link blur the button with no
+      // related target, and taps outside are handled by the pointerdown listener.
+      onBlur={(event) => {
+        const next = event.relatedTarget as Node | null
+        if (next && !event.currentTarget.contains(next)) setOpen(false)
+      }}
+    >
+      <LegendButton
+        ref={buttonRef}
+        type="button"
+        aria-label="About this view"
+        aria-expanded={open}
+        aria-controls={open ? popoverId : undefined}
+        data-testid="david-legend-toggle"
+        // A tap focuses the button first; the click of that same tap must not close it again.
+        onClick={() => setOpen((value) => !value || Date.now() - openedAt.current < 400)}
+      >
+        <FaQuestion aria-hidden="true" />
+      </LegendButton>
+      <Overlay target={buttonRef} container={anchorRef} show={open} placement="top-start">
+        <LegendPopover id={popoverId} aria-label="About this view">
+          <Popover.Body>
+            <span>Placement confidence</span>
+            <ScaleRow>
+              <span>low</span><Scale aria-hidden="true"><i /><i /><i /><i /></Scale><span>high</span>
+            </ScaleRow>
+            <span>
+              Model: <a href={MODEL_SOURCE} target="_blank" rel="noopener noreferrer">David, Scan the World</a>
+              {' '}(<a href={MODEL_LICENSE} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>)
+            </span>
+          </Popover.Body>
+        </LegendPopover>
+      </Overlay>
+    </LegendAnchor>
   )
 }
 
@@ -600,28 +682,91 @@ const ModeStep = styled.button<{ $active: boolean }>`
   }
 `
 
-const Legend = styled.div`
+const LegendAnchor = styled.div`
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   left: 16px;
   bottom: 16px;
-  display: flex;
-  width: 200px;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  color: ${(props) => props.theme.colors.grey};
-
-  a {
-    color: inherit;
-    text-decoration: underline;
-  }
 
   @media (max-width: 768px) {
     left: 12px;
     bottom: 12px;
-    width: auto;
-    font-size: 10px;
+  }
+`
+
+const LegendButton = styled.button`
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+  background: rgba(5, 5, 5, 0.82);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+
+  &:hover, &[aria-expanded='true'] {
+    border-color: ${(props) => props.theme.colors.secondary};
+    color: ${(props) => props.theme.colors.secondary};
+    box-shadow: 0 0 20px rgba(1, 255, 255, 0.22);
+  }
+
+  &:focus-visible {
+    outline: 1px solid ${(props) => props.theme.colors.secondary};
+    outline-offset: 1px;
+  }
+`
+
+const LegendPopover = styled(Popover)`
+  --bs-popover-bg: rgba(5, 5, 5, 0.92);
+  --bs-popover-border-color: rgba(255, 255, 255, 0.24);
+  --bs-popover-border-radius: 4px;
+  --bs-popover-inner-border-radius: 4px;
+  --bs-popover-max-width: 260px;
+  backdrop-filter: blur(8px);
+
+  /* Bridges the gap down to the button, so the pointer never leaves the anchor on its way up. */
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 14px;
+  }
+
+  .popover-arrow {
+    display: none;
+  }
+
+  .popover-body {
+    display: flex;
+    width: 220px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: ${(props) => props.theme.colors.grey};
+
+    @media (max-width: 768px) {
+      width: auto;
+      font-size: 10px;
+    }
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+
+    &:focus-visible {
+      outline: 1px solid ${(props) => props.theme.colors.secondary};
+      outline-offset: 1px;
+    }
   }
 `
 

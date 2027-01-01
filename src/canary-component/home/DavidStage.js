@@ -5,7 +5,7 @@ import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { HIGH_CONFIDENCE, MAX_HEAT } from '@/pages/AnatomyPage/anatomy'
+import { HIGH_CONFIDENCE, MAX_HEAT } from '@/canary-component/home/anatomy'
 import { DAVID_ORIGIN } from './davidPlacement'
 import { REFLECTION_LAYER } from './StageLook'
 
