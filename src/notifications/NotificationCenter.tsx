@@ -247,7 +247,6 @@ const NotificationCenter = ({
               <p className="empty">Nothing yet. Transactions and network events show up here.</p>
             )}
           </div>
-          <footer>Last 20 entries are kept on this device</footer>
         </Panel>
       )}
     </Root>
@@ -351,13 +350,6 @@ const Panel = styled.div`
     padding: 20px 16px;
     color: #adb5bd;
     font-size: 0.85rem;
-  }
-
-  footer {
-    padding: 8px 16px;
-    border-top: 1px solid #343a40;
-    font-size: 0.72rem;
-    color: #adb5bd;
   }
 
   .plain {
