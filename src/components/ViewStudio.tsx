@@ -16,7 +16,7 @@ export const DEFAULT_LOOK: HomeStageLook = {
   palette2d: 'paper',
   lines2d: 'fine',
   davidLighting: 'neon',
-  quality: 'medium',
+  quality: 'max',
   wireStyle: 'mirror',
   pokeNonce: 0,
   glitchNonce: 0
@@ -86,7 +86,8 @@ export function ViewStudio({
   onBackdropChange,
   davidSpin,
   onDavidSpinChange,
-  reducedMotion
+  reducedMotion,
+  laggedAt
 }: {
   mode: VisualizationMode
   look: HomeStageLook
@@ -98,8 +99,11 @@ export function ViewStudio({
   davidSpin: boolean
   onDavidSpinChange: (spin: boolean) => void
   reducedMotion: boolean
+  /** The quality the stage last ran slowly at, if any. */
+  laggedAt: HomeStageLook['quality'] | null
 }) {
   const [open, setOpen] = useState(false)
+  const [lagDismissed, setLagDismissed] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
@@ -136,13 +140,20 @@ export function ViewStudio({
       Glitch
     </Action>
   )
+  const particlesToggle = (
+    <Toggle>
+      <input
+        type="checkbox"
+        checked={look.particles}
+        onChange={(event) => onLookChange({ particles: event.target.checked })}
+      />
+      <span>Particles</span>
+    </Toggle>
+  )
 
-  const changeQuality = (quality: HomeStageLook['quality']) => {
-    if (quality === 'max' && !window.confirm(
-      'Max quality is hardware intensive and may impact performance. Proceed?'
-    )) return
-    onLookChange({ quality })
-  }
+  // Low has nothing lighter to offer. The open panel takes the hint's place.
+  const lighter = look.quality === 'max' ? 'medium' : 'low'
+  const showLagHint = laggedAt === look.quality && look.quality !== 'low' && !lagDismissed && !open
 
   let controls: ReactNode
   if (mode === '3d') {
@@ -224,14 +235,7 @@ export function ViewStudio({
           ]}
           onChange={(floor) => onLookChange({ floor })}
         />
-        <Toggle>
-          <input
-            type="checkbox"
-            checked={look.particles}
-            onChange={(event) => onLookChange({ particles: event.target.checked })}
-          />
-          <span>Particles</span>
-        </Toggle>
+        {particlesToggle}
         {glitchAction}
       </>
     )
@@ -281,6 +285,7 @@ export function ViewStudio({
           />
           <span>Auto-rotate</span>
         </Toggle>
+        {particlesToggle}
         <Action
           type="button"
           disabled={reducedMotion}
@@ -344,7 +349,7 @@ export function ViewStudio({
             { value: 'medium', label: 'Medium' },
             { value: 'max', label: 'Max' }
           ]}
-          onChange={changeQuality}
+          onChange={(quality) => onLookChange({ quality })}
         />
         <Choice
           legend="Backdrop"
@@ -358,6 +363,17 @@ export function ViewStudio({
           onChange={onBackdropChange}
         />
       </Panel>
+      {showLagHint && (
+        <LagHint role="status" data-testid="lag-hint">
+          <span>Running slow?</span>
+          <Action type="button" onClick={() => onLookChange({ quality: lighter })}>
+            Use {lighter === 'medium' ? 'Medium' : 'Low'} quality
+          </Action>
+          <DismissButton type="button" aria-label="Dismiss hint" onClick={() => setLagDismissed(true)}>
+            ×
+          </DismissButton>
+        </LagHint>
+      )}
     </Root>
   )
 }
@@ -421,6 +437,49 @@ const Panel = styled.div`
     label span {
       padding-block: 8px;
     }
+  }
+`
+
+const LagHint = styled.div`
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 6px 6px 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 4px;
+  background: rgba(5, 5, 5, 0.92);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+
+  > button {
+    align-self: center;
+  }
+
+  /* The switcher sits at the top of the stage on phones. */
+  @media (max-width: 768px) {
+    top: calc(100% + 8px);
+    bottom: auto;
+  }
+`
+
+const DismissButton = styled.button`
+  color: rgba(255, 255, 255, 0.6);
+
+  && {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  &:hover {
+    color: ${(props) => props.theme.colors.white};
   }
 `
 

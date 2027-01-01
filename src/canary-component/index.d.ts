@@ -82,6 +82,8 @@ export type HomeStageProps = {
   onAnimationsChange?: (animations: CanaryAnimation[]) => void
   /** The rigged canary's animator state as it changes; null while the rig is not loaded. */
   onAnimationStateChange?: (state: CanaryState | null) => void
+  /** The settled 3D or David scene stayed under 36 FPS for a few seconds at this quality. */
+  onSlow?: (quality: HomeStageLook['quality']) => void
   ariaLabel?: string
 }
 

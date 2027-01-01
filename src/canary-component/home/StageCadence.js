@@ -3,10 +3,14 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 
 const INPUT_EVENTS = ['pointerdown', 'pointermove', 'pointerup', 'pointerleave', 'wheel', 'keydown']
+// Windows under 36 FPS in a row before the stage reports lag: about 2.6 s.
+const LAG_WINDOWS = 4
 
 // Count only intervals for which we requested the next display frame. Timer gaps,
 // background time and the first frame after a wake tell us nothing about GPU load.
-function sample(c, now, adjustDpr) {
+// Returns true once a settled scene has stayed slow for LAG_WINDOWS windows.
+function sample(c, now, adjustDpr, settled) {
+  let lagging = false
   if (c.last) {
     // Bound the weight of a shader compile without ignoring sustained low FPS.
     c.elapsed += Math.min(now - c.last, 100)
@@ -15,6 +19,12 @@ function sample(c, now, adjustDpr) {
       const fps = c.frames * 1000 / c.elapsed
       c.fast = fps >= 55 ? c.fast + 1 : 0
       c.slow = fps < 36 ? c.slow + 1 : 0
+      // Loads and view changes compile shaders, which says nothing about steady load.
+      c.lag = settled && fps < 36 ? c.lag + 1 : 0
+      if (c.lag >= LAG_WINDOWS) {
+        lagging = true
+        c.lag = 0
+      }
       if (c.slow >= 2) {
         adjustDpr(-0.25)
         c.slow = 0
@@ -26,16 +36,19 @@ function sample(c, now, adjustDpr) {
       c.frames = 0
     }
   } else {
-    c.frames = c.elapsed = c.slow = c.fast = 0
+    c.frames = c.elapsed = c.slow = c.fast = c.lag = 0
   }
   c.last = now
+  return lagging
 }
 
-export function StageCadence({ stageRef, wrapperRef, reducedMotion, selectedNodeId, glitching, adjustDpr }) {
+export function StageCadence({
+  stageRef, wrapperRef, reducedMotion, selectedNodeId, glitching, adjustDpr, settled, onSlow
+}) {
   const invalidate = useThree(state => state.invalidate)
   const set = useThree(state => state.set)
   const clock = useThree(state => state.clock)
-  const cadence = useRef({ timer: 0, until: 0, last: 0, elapsed: 0, frames: 0, fast: 0, slow: 0 })
+  const cadence = useRef({ timer: 0, until: 0, last: 0, elapsed: 0, frames: 0, fast: 0, slow: 0, lag: 0 })
 
   useLayoutEffect(() => {
     const c = cadence.current
@@ -108,8 +121,9 @@ export function StageCadence({ stageRef, wrapperRef, reducedMotion, selectedNode
         clearTimeout(c.timer)
         c.timer = c.timerAt = 0
       }
-      if (s.phase !== '2d' || s.transition) sample(c, now, adjustDpr)
-      else c.last = 0
+      if (s.phase !== '2d' || s.transition) {
+        if (sample(c, now, adjustDpr, settled && !s.transition)) onSlow?.(look.quality)
+      } else c.last = 0
       invalidate()
     } else {
       c.last = 0

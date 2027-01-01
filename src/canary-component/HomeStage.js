@@ -214,6 +214,8 @@ function StudioLights({ stageRef }) {
 // flake below the surface, weighted by the water shader's own Fresnel and distance falloff,
 // so the reflection stays live without re-rendering the mirror each frame.
 const ASH_BOX = [9, 4.2, 8]
+// David's camera frames the whole field, where the 3D camera sits inside it.
+const DAVID_ASH_DENSITY = 0.4
 const ASH_VERTEX = /* glsl */ `
   attribute vec4 seed;
   uniform float uTime;
@@ -222,6 +224,8 @@ const ASH_VERTEX = /* glsl */ `
   uniform float uBaseCount;
   uniform float uExtraOpacity;
   uniform vec2 uCenter;
+  uniform vec2 uOrigin;
+  uniform float uDensity;
   uniform vec3 uMagenta;
   uniform vec3 uCyan;
   varying vec3 vColor;
@@ -239,7 +243,10 @@ const ASH_VERTEX = /* glsl */ `
     p.y = uFloor + mod(p.y - uTime * fall, box.y);
     p.x += uTime * 0.035 + sin(t * (0.35 + 0.3 * seed.y)) * 0.22;
     p.z += cos(t * (0.28 + 0.25 * seed.z)) * 0.16;
-    p.xz = mod(p.xz + box.xz * 0.5, box.xz) - box.xz * 0.5;
+    // The field repeats across the world; the box only picks the copy around the orbit target,
+    // so flakes hold their place while the camera flies to David.
+    p.xz = uOrigin + mod(p.xz - uOrigin + box.xz * 0.5, box.xz) - box.xz * 0.5;
+    vec2 edge = 1.0 - smoothstep(box.xz * 0.5 - 0.7, box.xz * 0.5, abs(p.xz - uOrigin));
     float height = p.y - uFloor;
     float reflectance = 1.0;
     #ifdef MIRROR
@@ -267,8 +274,10 @@ const ASH_VERTEX = /* glsl */ `
     float ground = smoothstep(0.0, 0.12, height);
     float top = 1.0 - smoothstep(box.y - 0.6, box.y, height);
     float far = 1.0 - smoothstep(6.0, 11.0, depth);
-    vAlpha = ground * top * far * (0.55 + 0.45 * seed.x) * reflectance;
+    vAlpha = ground * top * far * edge.x * edge.y * (0.55 + 0.45 * seed.x) * reflectance;
     if (float(gl_VertexID) >= uBaseCount) vAlpha *= uExtraOpacity;
+    // Each flake has its own cutoff, so thinning fades flakes out one by one.
+    vAlpha *= 1.0 - smoothstep(uDensity, uDensity + 0.08, fract(seed.x * 37.1 + seed.w * 11.3));
   }
 `
 
@@ -330,7 +339,9 @@ function AshRain({ isMobile, degraded, stageRef, reducedMotion }) {
       uOpacity: { value: 0 }, uTime: { value: 0 }, uFloor: { value: CANARY_FLOOR_Y }, uPixels: { value: 1 },
       uBaseCount: { value: isMobile ? 240 : 550 },
       uExtraOpacity: { value: -1 },
-      uCenter: { value: new THREE.Vector2() }
+      uCenter: { value: new THREE.Vector2() },
+      uOrigin: { value: new THREE.Vector2() },
+      uDensity: { value: 1 }
     }
     const make = (uniforms, defines) => new THREE.ShaderMaterial({
       uniforms, defines, vertexShader: ASH_VERTEX, fragmentShader: ASH_FRAGMENT, transparent: true, depthWrite: false
@@ -344,8 +355,8 @@ function AshRain({ isMobile, degraded, stageRef, reducedMotion }) {
   }, [material, mirrorMaterial])
   const { uniforms } = material
 
-  useFrame(({ clock, gl, camera, size }, delta) => {
-    const { look, particlesOpacity, gridOpacity, feet } = stageRef.current
+  useFrame(({ clock, gl, camera, size, controls }, delta) => {
+    const { look, particlesOpacity, gridOpacity, lightsDavid, feet } = stageRef.current
     const mesh = meshRef.current
     const mirror = mirrorRef.current
     mesh.visible = look.particles && particlesOpacity > 0.005
@@ -368,6 +379,8 @@ function AshRain({ isMobile, degraded, stageRef, reducedMotion }) {
     mirrorMaterial.uniforms.uOpacity.value = uniforms.uOpacity.value * gridOpacity
     // The water is centred on the bird's resting feet.
     if (feet) uniforms.uCenter.value.set(feet.x, feet.y)
+    if (controls) uniforms.uOrigin.value.set(controls.target.x, controls.target.z)
+    uniforms.uDensity.value = 1 - (1 - DAVID_ASH_DENSITY) * lightsDavid
     // Pixels per world unit at distance 1.
     uniforms.uPixels.value = size.height * gl.getPixelRatio() * 0.5 * camera.projectionMatrix.elements[5]
   })
@@ -613,7 +626,7 @@ function StageDirector({
       s.waterBlend = smoothstep(clear, 2.15, t)
       s.lights3d = 1 - smoothstep(FLIGHT.lift, 2.15, t)
     }
-    s.particlesOpacity = s.gridOpacity
+    s.particlesOpacity = 1
     s.lightsDavid = 1 - s.lights3d
   }
 
@@ -675,7 +688,7 @@ function StageDirector({
       s.node3dBlend = 1
       s.nodesOpacity = 0
       s.gridOpacity = 0
-      s.particlesOpacity = 0
+      s.particlesOpacity = 1
       s.lights3d = 0
       s.lightsDavid = 1
       s.canaryInteractive = false
@@ -981,6 +994,7 @@ function HomeStage({
   look,
   onAnimationsChange,
   onAnimationStateChange,
+  onSlow,
   ariaLabel
 }) {
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
@@ -1054,7 +1068,7 @@ function HomeStage({
     gridOpacity: mode === '3d' ? 1 : 0,
     waterBlend: mode === 'david' ? 1 : 0,
     waterOpacity: 1,
-    particlesOpacity: mode === '3d' ? 1 : 0,
+    particlesOpacity: mode === '2d' ? 0 : 1,
     lights3d: mode === '3d' ? 1 : 0,
     lightsDavid: mode === 'david' ? 1 : 0,
     canaryInteractive: mode !== 'david',
@@ -1278,6 +1292,8 @@ function HomeStage({
           selectedNodeId={selectedNodeId}
           glitching={glitching}
           adjustDpr={adjustDpr}
+          settled={!pending}
+          onSlow={onSlow}
         />
       </Canvas>
     </StageViewport>

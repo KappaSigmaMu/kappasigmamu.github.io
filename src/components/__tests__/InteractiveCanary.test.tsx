@@ -85,7 +85,8 @@ jest.mock('../../canary-component', () => ({
     onPhaseChange,
     look,
     onAnimationsChange,
-    onAnimationStateChange
+    onAnimationStateChange,
+    onSlow
   }: HomeStageProps) => {
     if (mockModelError) throw new Error('THREE.WebGLRenderer: Error creating WebGL context')
     return (
@@ -103,6 +104,7 @@ jest.mock('../../canary-component', () => ({
           <button key={state} onClick={() => onAnimationStateChange?.(state)}>Rig enters {state}</button>
         ))}
         <button onClick={() => onPhaseChange?.(mode)}>Settle phase</button>
+        <button onClick={() => onSlow?.(look.quality)}>Report slow</button>
         {mode !== 'david' ? (
           <>
             {nodes.map(({ hash }, index) => (
@@ -272,8 +274,6 @@ it('keeps chosen lighting and intensity through moves, settlement and mode chang
 })
 
 describe('global Quality control', () => {
-  afterEach(() => jest.restoreAllMocks())
-
   const setup = () => {
     renderCanary()
     const stage = screen.getByTestId('mock-home-stage')
@@ -284,53 +284,64 @@ describe('global Quality control', () => {
     return { look, quality }
   }
 
-  it('defaults to Medium and applies Low without confirmation', () => {
-    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false)
-    const { look, quality } = setup()
-
-    expect(look()).toMatchObject({ quality: 'medium' })
-    expect(quality('Medium')).toBeChecked()
-    fireEvent.click(quality('Low'))
-    expect(look()).toMatchObject({ quality: 'low' })
-    expect(quality('Low')).toBeChecked()
-    expect(confirm).not.toHaveBeenCalled()
-  })
-
-  it('warns about hardware before Max and keeps the previous choice when declined', () => {
-    const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false)
-    const { look, quality } = setup()
-
-    fireEvent.click(quality('Low'))
-    fireEvent.click(quality('Max'))
-    expect(confirm).toHaveBeenCalledTimes(1)
-    expect(confirm.mock.calls[0][0]).toMatch(/hardware/i)
-    expect(look()).toMatchObject({ quality: 'low' })
-    expect(quality('Low')).toBeChecked()
-    expect(quality('Max')).not.toBeChecked()
-  })
-
   it.each([
     ['3D', null],
     ['2D', 'Show 2D'],
     ['David', 'Show David']
-  ])('applies accepted Max from %s across scenes without resetting other settings', (_label, show) => {
-    jest.spyOn(window, 'confirm').mockReturnValue(true)
+  ])('keeps a quality picked in %s across scenes without resetting other settings', (_label, show) => {
     const { look, quality } = setup()
 
     click('Load rig')
     fireEvent.click(screen.getByRole('radio', { name: 'Sunset' }))
     if (show) click(show)
-    fireEvent.click(quality('Max'))
-    expect(look()).toMatchObject({ quality: 'max', lighting: 'sunset' })
-    expect(quality('Max')).toBeChecked()
+    fireEvent.click(quality('Low'))
+    expect(look()).toMatchObject({ quality: 'low', lighting: 'sunset' })
+    expect(quality('Low')).toBeChecked()
 
     for (const [name, mode] of [['Show 3D', '3d'], ['Show 2D', '2d'], ['Show David', 'david']]) {
       click(name)
       click('Settle phase')
       expect(screen.getByTestId('mock-home-stage')).toHaveAttribute('data-mode', mode)
-      expect(look()).toMatchObject({ quality: 'max', lighting: 'sunset' })
-      expect(quality('Max')).toBeChecked()
+      expect(look()).toMatchObject({ quality: 'low', lighting: 'sunset' })
+      expect(quality('Low')).toBeChecked()
     }
+  })
+})
+
+describe('low frame rate hint', () => {
+  const look = () => JSON.parse(screen.getByTestId('mock-home-stage').getAttribute('data-look') ?? '{}')
+  const hint = () => screen.queryByTestId('lag-hint')
+
+  it('steps down from Max one tier per report and stays quiet at Low', () => {
+    renderCanary()
+    expect(hint()).not.toBeInTheDocument()
+
+    click('Report slow')
+    click('Use Medium quality')
+    expect(look()).toMatchObject({ quality: 'medium' })
+    expect(hint()).not.toBeInTheDocument()
+
+    click('Report slow')
+    click('Use Low quality')
+    expect(look()).toMatchObject({ quality: 'low' })
+
+    click('Report slow')
+    expect(hint()).not.toBeInTheDocument()
+  })
+
+  it('yields to the open settings panel and stays away once dismissed', () => {
+    renderCanary()
+    const toggle = screen.getByTestId('view-studio-toggle')
+
+    click('Report slow')
+    expect(hint()).toBeInTheDocument()
+    fireEvent.click(toggle)
+    expect(hint()).not.toBeInTheDocument()
+    fireEvent.click(toggle)
+    click('Dismiss hint')
+    click('Report slow')
+    expect(hint()).not.toBeInTheDocument()
+    expect(look()).toMatchObject({ quality: 'max' })
   })
 })
 

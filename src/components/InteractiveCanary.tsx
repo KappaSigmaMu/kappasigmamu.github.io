@@ -72,6 +72,7 @@ export function InteractiveCanary() {
   )
   const [detailsId, setDetailsId] = useState<string | null>(null)
   const [look, setLook] = useState<HomeStageLook>(DEFAULT_LOOK)
+  const [laggedAt, setLaggedAt] = useState<HomeStageLook['quality'] | null>(null)
   const [animations, setAnimations] = useState<CanaryAnimation[]>([])
   const [canaryState, setCanaryState] = useState<CanaryState | null>(null)
   const [backdrop, setBackdrop] = useState<Backdrop>('aurora')
@@ -328,6 +329,7 @@ export function InteractiveCanary() {
               look={look}
               onAnimationsChange={setAnimations}
               onAnimationStateChange={onCanaryState}
+              onSlow={setLaggedAt}
               ariaLabel={
                 isDavid
                   ? 'Michelangelo\'s David marked with Proof-of-Ink placements and the Kusama canary'
@@ -381,6 +383,7 @@ export function InteractiveCanary() {
               if (spin) setDavidInteracted(false)
             }}
             reducedMotion={reducedMotion}
+            laggedAt={laggedAt}
           />
         </ViewSwitcher>
 
