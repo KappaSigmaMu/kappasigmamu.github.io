@@ -6,6 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { HIGH_CONFIDENCE, MAX_HEAT } from '@/canary-component/home/anatomy'
+import { requireDavidNormals } from './davidNormals'
 import { DAVID_ORIGIN } from './davidPlacement'
 import { REFLECTION_LAYER } from './StageLook'
 
@@ -76,6 +77,160 @@ function createMarble() {
       )
   }
   return { material, uniforms }
+}
+
+const BLOCK_INDICES = 512 * 3
+const JOIN_GAP = 3072 * 3
+
+// Test local boxes against row 4 ± each clip row. The reflected camera's
+// oblique near plane is already in its projection; don't normalize or divide by w.
+function marbleRanges(boxes, bounds, count, m, planes, ranges) {
+  // Skip planes that contain the entire statue, often all six for the main camera.
+  const { min, max } = bounds
+  let limit = 0
+  for (let row = 0; row < 3; row++) {
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const a = m[3] + sign * m[row]
+      const b = m[7] + sign * m[row + 4]
+      const c = m[11] + sign * m[row + 8]
+      const d = m[15] + sign * m[row + 12]
+      if (a * (a > 0 ? min.x : max.x) + b * (b > 0 ? min.y : max.y)
+        + c * (c > 0 ? min.z : max.z) + d >= 0) continue
+      planes[limit++] = a
+      planes[limit++] = b
+      planes[limit++] = c
+      planes[limit++] = d
+    }
+  }
+  if (!limit) return -1
+
+  let used = 0
+  blocks: for (let i = 0, start = 0; i < boxes.length; i += 6, start += BLOCK_INDICES) {
+    for (let p = 0; p < limit; p += 4) {
+      const a = planes[p]
+      const b = planes[p + 1]
+      const c = planes[p + 2]
+      const support = a * boxes[i + (a > 0 ? 3 : 0)] + b * boxes[i + (b > 0 ? 4 : 1)]
+        + c * boxes[i + (c > 0 ? 5 : 2)] + planes[p + 3]
+      if (support < -0.0001) continue blocks
+    }
+    if (!used || start - ranges[used - 1] > JOIN_GAP) {
+      if (used === ranges.length) return -1
+      ranges[used] = start
+      used += 2
+    }
+    ranges[used - 1] = Math.min(start + BLOCK_INDICES, count)
+  }
+  return used
+}
+
+function cullMarble(scene, material) {
+  const mesh = scene.getObjectByProperty('isMesh', true)
+  if (THREE.REVISION !== '187' || !mesh || mesh.isSkinnedMesh || mesh.isInstancedMesh || mesh.morphTargetInfluences) return
+  const { geometry } = mesh
+  const { index, attributes: { position } } = geometry
+  if (!index || geometry.groups.length || index.usage !== THREE.StaticDrawUsage || position.usage !== THREE.StaticDrawUsage) return
+  const indexVersion = index.version
+  const positionVersion = position.version
+  const boxes = new Float32Array(Math.ceil(index.count / BLOCK_INDICES) * 6)
+  const bounds = new THREE.Box3()
+  const planes = new Float64Array(6 * 4)
+  const box = new THREE.Box3()
+  const point = new THREE.Vector3()
+  const clip = new THREE.Matrix4()
+  const ranges = new Uint32Array(16) // Beyond eight runs prefer the single original draw.
+  const before = material.onBeforeRender
+  const after = mesh.onAfterRender
+  const view = new THREE.BufferGeometry()
+  const surfaces = [material]
+  surfaces.userData = material.userData // The low-tier mirror swaps the whole material.
+  const run = { start: 0, count: 0 }
+  let spare = { start: 0, count: Infinity, materialIndex: 0 }
+  let offset = 0
+
+  // r187 passes the render list's group by reference, after computing modelView.
+  // Submit earlier runs as explicit groups, never changing either drawRange.
+  function draw(renderer, root, camera, source, object, group) {
+    before.call(material, renderer, root, camera, source, object, group)
+    if (object !== mesh || source !== view || mesh.material !== surfaces || root.overrideMaterial || !group ||
+      camera.coordinateSystem !== THREE.WebGLCoordinateSystem || camera.reversedDepth ||
+      view.drawRange.start !== 0 || view.drawRange.count !== Infinity ||
+      view.index !== index || index.version !== indexVersion ||
+      view.attributes.position !== position || position.version !== positionVersion) return
+
+    clip.multiplyMatrices(camera.projectionMatrix, mesh.modelViewMatrix)
+    const used = marbleRanges(boxes, bounds, index.count, clip.elements, planes, ranges)
+    if (used < 0 || (used === 2 && ranges[0] === 0 && ranges[1] === index.count)) return
+    for (let i = 0; i + 2 < used; i += 2) {
+      run.start = ranges[i]
+      run.count = ranges[i + 1] - run.start
+      renderer.renderBufferDirect(camera, root, view, material, mesh, run)
+    }
+    // Detach the final group before narrowing it. Three skips onAfterRender
+    // on error, so the geometry must already expose a full group at that point.
+    if (view.groups[0] === group) {
+      spare.start = 0
+      spare.count = Infinity
+      view.groups[0] = spare
+      spare = group
+    }
+    group.start = used ? ranges[used - 2] : 0
+    group.count = used ? ranges[used - 1] - group.start : 0
+  }
+
+  function finish(renderer, root, camera, source, surface, group) {
+    // A parent pass may already have queued this group before the mirror ran.
+    if (source === view && group) {
+      group.start = 0
+      group.count = Infinity
+    }
+    after.call(mesh, renderer, root, camera, source, surface, group)
+  }
+
+  function build() {
+    const deadline = performance.now() + 0.5
+    const end = Math.min(boxes.length, offset + 24 * 6)
+    do {
+      box.makeEmpty()
+      const start = offset / 6 * BLOCK_INDICES
+      const stop = Math.min(start + BLOCK_INDICES, index.count)
+      for (let i = start; i < stop; i++) {
+        box.expandByPoint(point.fromBufferAttribute(position, index.getX(i)))
+      }
+      bounds.union(box)
+      box.min.toArray(boxes, offset)
+      box.max.toArray(boxes, offset + 3)
+      offset += 6
+    } while (offset < end && performance.now() < deadline)
+
+    if (offset < boxes.length) timer = setTimeout(build, 0)
+    else if (mesh.geometry === geometry && geometry.index === index && geometry.attributes.position === position &&
+      geometry.drawRange.start === 0 && geometry.drawRange.count === Infinity) {
+      view.index = index
+      view.attributes = geometry.attributes
+      view.boundingBox = geometry.boundingBox
+      view.boundingSphere = geometry.boundingSphere
+      view.addGroup(0, Infinity, 0)
+      mesh.geometry = view
+      mesh.material = surfaces
+      material.onBeforeRender = draw
+      mesh.onAfterRender = finish
+    }
+  }
+
+  let timer = setTimeout(build, 0)
+  return () => {
+    clearTimeout(timer)
+    material.onBeforeRender = before
+    mesh.onAfterRender = after
+    if (mesh.geometry === view) mesh.geometry = geometry
+    if (mesh.material === surfaces) mesh.material = material
+    // WebGLGeometries deletes every attached buffer on disposal. Only the
+    // VAOs belong to this view; the GLTF cache still owns the attributes.
+    view.index = null
+    view.attributes = {}
+    view.dispose()
+  }
 }
 
 function createMarkerMaterial() {
@@ -266,6 +421,7 @@ function DavidPointer({ placements, stageRef, onHover, onSelect }) {
 }
 
 function DavidStage({
+  normalOwner,
   stageRef,
   placements = [],
   heat = [],
@@ -278,8 +434,10 @@ function DavidStage({
   const { scene: davidGltf } = useGLTF(DAVID_URL, DRACO_URL)
   const { scene: leafGltf } = useGLTF(LEAF_URL, DRACO_URL)
 
-  const davidScene = useMemo(() => davidGltf.clone(true), [davidGltf])
-  const leafScene = useMemo(() => leafGltf.clone(true), [leafGltf])
+  const [davidScene, leafScene] = useMemo(() => {
+    requireDavidNormals(normalOwner, davidGltf, leafGltf)
+    return [davidGltf.clone(true), leafGltf.clone(true)]
+  }, [normalOwner, davidGltf, leafGltf])
 
   const { material: marbleMaterial, uniforms: marbleUniforms } = useMemo(
     () => createMarble(),
@@ -293,6 +451,7 @@ function DavidStage({
     marbleMaterial.userData.reflectionMaterial = leafMaterial
     dress(davidScene, marbleMaterial)
     dress(leafScene, leafMaterial)
+    return cullMarble(davidScene, marbleMaterial)
   }, [davidScene, leafScene, marbleMaterial, leafMaterial])
 
   useEffect(() => {

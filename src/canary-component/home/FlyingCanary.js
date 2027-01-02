@@ -19,6 +19,7 @@ import { CANARY_SCALE, CANARY_URL } from './PolygonalCanary'
 import { REFLECTION_LAYER } from './StageLook'
 
 const RIGGED_CANARY_URL = `${process.env.PUBLIC_URL || ''}/static/canary-rigged.glb`
+const DOWN_TEXTURE_URL = `${process.env.PUBLIC_URL || ''}/static/canary-down.webp`
 
 // On David the bird keeps real proportions: a domestic canary is about 13 cm beak to tail, an
 // adult head about 23.5 cm chin to crown, and David's head runs from y 1.735 to 2.0 in david.glb.
@@ -571,9 +572,9 @@ function endShowcase(r) {
 }
 
 function FlyingCanary({ stageRef, reducedMotion, onReady, onAnimationsChange, onAnimationStateChange }) {
-  const gltf = useGLTF(RIGGED_CANARY_URL)
-  const downTexture = useLoader(THREE.TextureLoader, `${process.env.PUBLIC_URL || ''}/static/canary-down.webp`)
-  const { nodes: staticNodes } = useGLTF(CANARY_URL)
+  const gltf = useGLTF(RIGGED_CANARY_URL, false)
+  const downTexture = useLoader(THREE.TextureLoader, DOWN_TEXTURE_URL)
+  const { nodes: staticNodes } = useGLTF(CANARY_URL, false)
   const { gl, camera } = useThree()
   const containerRef = useRef(null)
   const runtimeRef = useRef(null)
@@ -907,4 +908,4 @@ function FlyingCanary({ stageRef, reducedMotion, onReady, onAnimationsChange, on
   return <group ref={containerRef} />
 }
 
-export { FlyingCanary, RIGGED_CANARY_URL }
+export { DOWN_TEXTURE_URL, FlyingCanary, RIGGED_CANARY_URL }

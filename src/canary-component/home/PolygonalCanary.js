@@ -1,9 +1,9 @@
 // @ts-nocheck
 /* eslint-disable react/no-unknown-property */
 /* eslint-disable react/prop-types */
-import { Instance, Instances, useGLTF } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { brandPalette } from '../helpers'
 import { pickBodyVertices } from './nodeSampling'
@@ -279,7 +279,7 @@ const POLY_FRAGMENT_SHADER = /* glsl */ `
 `
 
 function PolygonalCanary({ stageRef }) {
-  const { nodes } = useGLTF(CANARY_URL)
+  const { nodes } = useGLTF(CANARY_URL, false)
   const polyMeshRef = useRef(null)
 
   const polyGeometry = useMemo(() => buildPolygonalGeometry(nodes.canary.geometry), [nodes.canary.geometry])
@@ -332,116 +332,9 @@ function PolygonalCanary({ stageRef }) {
   )
 }
 
-const tempColor = new THREE.Color()
-const targetColor = new THREE.Color()
-const nodeColor2d = new THREE.Color()
+const nodeColor = new THREE.Color()
 const nodeColor3d = new THREE.Color('#ffffff')
 const magentaColor = new THREE.Color(brandPalette.magenta)
-
-function CanaryNode({
-  nodeId,
-  pos2d,
-  pos3d,
-  active,
-  stageRef,
-  onNodeSelect,
-  onNodeHover,
-  gesture,
-  nodeRefs,
-  hitGeometry,
-  hitMaterial,
-  nodeScale
-}) {
-  const groupRef = useRef(null)
-  const instRef = useRef(null)
-  const primedRef = useRef(false)
-  const [hovered, setHover] = useState(false)
-  const baseScale3d = THREE.MathUtils.lerp(
-    THREE.MathUtils.lerp(nodeScale, 1, nodeScale),
-    1,
-    nodeScale
-  )
-  // Crisp vertex dot size on the flat white 2D polygonal canary.
-  const baseScale2d = baseScale3d * 1.15
-
-  useFrame((state) => {
-    const s = stageRef.current
-    const group = groupRef.current
-    const inst = instRef.current
-    if (!group || !inst) return
-
-    const blend = clamp01(s.node3dBlend)
-    const vis = clamp01(s.nodesOpacity)
-    group.visible = vis > 0.01
-    // Instances draws every instance regardless of `visible`, so a hidden node shrinks to nothing
-    // (not 0: Instances decomposes the matrix, and a zero scale turns it into NaN).
-    if (!group.visible) {
-      inst.scale.setScalar(1e-6)
-      return
-    }
-
-    if (s.rigShowcase) {
-      s.sampleRigNode(pos3d, group.position)
-    } else {
-      group.position.set(
-        pos2d[0] + (pos3d[0] - pos2d[0]) * blend,
-        pos2d[1] + (pos3d[1] - pos2d[1]) * blend,
-        pos2d[2] + (pos3d[2] - pos2d[2]) * blend
-      )
-    }
-
-    const baseScale = baseScale2d + (baseScale3d - baseScale2d) * blend
-    const pulse = active ? 1.65 + Math.sin(state.clock.getElapsedTime() * 4) * 0.22 : 1
-    const scaleMult = active ? pulse : hovered ? 1.85 : 1
-    inst.scale.setScalar(baseScale * scaleMult * vis)
-
-    if (active || hovered) {
-      targetColor.copy(magentaColor)
-    } else {
-      targetColor.copy(nodeColor2d.set(PALETTES_2D[s.look.palette2d].node)).lerp(nodeColor3d, blend)
-    }
-    // Instances start white; take the first colour outright instead of fading in from it.
-    inst.color.lerp(targetColor, !primedRef.current ? 1 : active || hovered ? 0.85 : 0.25)
-    primedRef.current = true
-  })
-
-  return (
-    <group
-      ref={(node) => {
-        groupRef.current = node
-        if (node) nodeRefs.set(nodeId, node)
-        else nodeRefs.delete(nodeId)
-      }}
-      position={pos2d}
-    >
-      <Instance ref={instRef} scale={baseScale2d} />
-      <mesh
-        geometry={hitGeometry}
-        material={hitMaterial}
-        scale={baseScale3d * 1.15}
-        onPointerOver={(e) => {
-          if (!stageRef.current.canaryInteractive) return
-          if (e.pointerType !== 'mouse' || gesture.pointers.size) return
-          e.stopPropagation()
-          setHover(true)
-          onNodeHover?.(nodeId)
-        }}
-        onPointerOut={(e) => {
-          if (e.pointerType !== 'mouse') return
-          setHover(false)
-          if (stageRef.current.canaryInteractive) onNodeHover?.(null)
-        }}
-        onPointerUp={(e) => {
-          if (!stageRef.current.canaryInteractive) return
-          e.stopPropagation()
-          if (!gesture.isTap(e)) return
-          gesture.hit = true
-          onNodeSelect?.(nodeId)
-        }}
-      />
-    </group>
-  )
-}
 
 function CanaryNodes({
   nodesData = [],
@@ -452,14 +345,17 @@ function CanaryNodes({
   stageRef,
   config
 }) {
-  const { nodes } = useGLTF(CANARY_URL)
+  const { nodes } = useGLTF(CANARY_URL, false)
   const { camera, gl } = useThree()
-  const nodeRefs = useMemo(() => new Map(), [])
-  const materialRef = useRef(null)
+  const instances = useRef(null)
   const geometry = nodes.canary?.geometry ?? null
   const positions = geometry?.attributes?.position ?? null
   const numPositions = positions?.count ?? 0
   const numNodes = numPositions ? nodesData.length : 0
+  const hits = useMemo(() => new Array(numNodes), [numNodes])
+  const nodeScale = config.nodeScale ?? 0.12
+  const scale3d = THREE.MathUtils.lerp(THREE.MathUtils.lerp(nodeScale, 1, nodeScale), 1, nodeScale)
+  const scale2d = scale3d * 1.15
 
   const { positions2d, positions3d } = useMemo(() => {
     if (!positions || !numNodes) return { positions2d: [], positions3d: [] }
@@ -474,10 +370,50 @@ function CanaryNodes({
     return { positions2d: p2d, positions3d: p3d }
   }, [geometry, positions, numPositions, numNodes, config.nodeSigns])
 
-  // Flat 2D draws every node over the white canary (transparent, so it sorts after the surface
-  // by renderOrder); 3D sorts them by depth again.
-  useFrame(() => {
-    if (materialRef.current) materialRef.current.depthTest = stageRef.current.node3dBlend > 0.5
+  useFrame(({ clock }) => {
+    const s = stageRef.current
+    const mesh = instances.current
+    const vis = clamp01(s.nodesOpacity)
+    mesh.visible = numNodes > 0 && vis > 0.01
+    if (!mesh.visible) return
+
+    const blend = clamp01(s.node3dBlend)
+    const baseScale = scale2d + (scale3d - scale2d) * blend
+    nodeColor.set(PALETTES_2D[s.look.palette2d].node).lerp(nodeColor3d, blend)
+    mesh.material.depthTest = blend > 0.5
+    const matrices = mesh.instanceMatrix.array
+    for (let i = 0; i < numNodes; i++) {
+      const { position, name, userData } = hits[i]
+      const pos3d = positions3d[i % positions3d.length]
+      if (s.rigShowcase) {
+        s.sampleRigNode(pos3d, position)
+      } else {
+        const pos2d = positions2d[i % positions2d.length]
+        position.set(
+          pos2d[0] + (pos3d[0] - pos2d[0]) * blend,
+          pos2d[1] + (pos3d[1] - pos2d[1]) * blend,
+          pos2d[2] + (pos3d[2] - pos2d[2]) * blend
+        )
+      }
+
+      const active = selectedNodeId === name
+      const scaleMult = active ? 1.65 + Math.sin(clock.getElapsedTime() * 4) * 0.22 : userData.hovered ? 1.85 : 1
+      // The hit targets and dots share a coordinate system. Only scale and translation
+      // change from the identity matrices initialized by InstancedMesh.
+      const offset = i * 16
+      matrices[offset] = matrices[offset + 5] = matrices[offset + 10] = baseScale * scaleMult * vis
+      matrices[offset + 12] = position.x
+      matrices[offset + 13] = position.y
+      matrices[offset + 14] = position.z
+
+      const highlighted = active || userData.hovered
+      const target = highlighted ? magentaColor : nodeColor
+      if (userData.color) userData.color.lerp(target, highlighted ? 0.85 : 0.25)
+      else userData.color = target.clone()
+      mesh.setColorAt(i, userData.color)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.instanceColor.needsUpdate = true
   })
 
   const hitGeometry = useMemo(() => new THREE.SphereGeometry(0.14, 8, 8), [])
@@ -491,12 +427,11 @@ function CanaryNodes({
   useEffect(() => {
     const projected = new THREE.Vector3()
     const getNodes = () => {
-      if (!stageRef.current.canaryInteractive) return []
+      if (!stageRef.current.canaryInteractive || !instances.current.visible) return []
       const rect = gl.domElement.getBoundingClientRect()
       const visibleNodes = []
       camera.updateMatrixWorld()
-      nodeRefs.forEach((node, hash) => {
-        if (!node.visible) return
+      hits.forEach((node) => {
         node.getWorldPosition(projected)
         projected.project(camera)
         if (
@@ -506,7 +441,7 @@ function CanaryNodes({
         const x = rect.left + ((projected.x + 1) * rect.width) / 2
         const y = rect.top + ((1 - projected.y) * rect.height) / 2
         if (x >= 0 && x <= window.innerWidth && y >= 0 && y <= window.innerHeight) {
-          visibleNodes.push({ hash, x, y })
+          visibleNodes.push({ hash: node.name, x, y })
         }
       })
       return visibleNodes
@@ -515,30 +450,41 @@ function CanaryNodes({
     return () => {
       if (stageRef.current.getCanaryNodes === getNodes) stageRef.current.getCanaryNodes = null
     }
-  }, [camera, gl, nodeRefs, stageRef])
+  }, [camera, gl, hits, stageRef])
 
   return (
-    <Instances key={numNodes} limit={Math.max(1, numNodes)} range={numNodes} renderOrder={14}>
-      <meshBasicMaterial ref={materialRef} transparent toneMapped={false} />
+    <instancedMesh key={numNodes} ref={instances} args={[undefined, undefined, numNodes]} renderOrder={14}>
+      <meshBasicMaterial transparent toneMapped={false} />
       <sphereGeometry args={[0.04, 14, 14]} />
-      {numNodes > 0 && nodesData.map((node, i) => (
-        <CanaryNode
-          key={node.hash}
-          nodeId={node.hash}
-          pos2d={positions2d[i % positions2d.length]}
-          pos3d={positions3d[i % positions3d.length]}
-          active={selectedNodeId === node.hash}
-          stageRef={stageRef}
-          onNodeSelect={onNodeSelect}
-          onNodeHover={onNodeHover}
-          gesture={gesture}
-          nodeRefs={nodeRefs}
-          hitGeometry={hitGeometry}
-          hitMaterial={hitMaterial}
-          nodeScale={config.nodeScale ?? 0.12}
+      {numNodes > 0 && nodesData.map(({ hash }, i) => (
+        <mesh
+          key={hash}
+          ref={hit => { hits[i] = hit }}
+          name={hash}
+          geometry={hitGeometry}
+          material={hitMaterial}
+          scale={scale2d}
+          onPointerOver={(e) => {
+            if (!stageRef.current.canaryInteractive || e.pointerType !== 'mouse' || gesture.pointers.size) return
+            e.stopPropagation()
+            e.object.userData.hovered = true
+            onNodeHover?.(hash)
+          }}
+          onPointerOut={(e) => {
+            if (e.pointerType !== 'mouse') return
+            e.object.userData.hovered = false
+            if (stageRef.current.canaryInteractive) onNodeHover?.(null)
+          }}
+          onPointerUp={(e) => {
+            if (!stageRef.current.canaryInteractive) return
+            e.stopPropagation()
+            if (!gesture.isTap(e)) return
+            gesture.hit = true
+            onNodeSelect?.(hash)
+          }}
         />
       ))}
-    </Instances>
+    </instancedMesh>
   )
 }
 

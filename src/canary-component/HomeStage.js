@@ -2,15 +2,16 @@
 /* eslint-disable react/no-unknown-property */
 /* eslint-disable react/prop-types */
 import { OrbitControls, useGLTF } from '@react-three/drei'
-import { Canvas, events, useFrame, useThree } from '@react-three/fiber'
-import { Bloom, EffectComposer, Glitch, Noise, ToneMapping, Vignette } from '@react-three/postprocessing'
-import { BlendFunction, Effect, GlitchMode, KernelSize, ToneMappingMode } from 'postprocessing'
+import { Canvas, events, extend, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { EffectComposer, Glitch, Noise, ToneMapping, Vignette } from '@react-three/postprocessing'
+import { BlendFunction, BloomEffect, Effect, GlitchMode, KernelSize, ToneMappingMode } from 'postprocessing'
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { brandPalette, defaultConfig } from './helpers'
 import { DAVID_CAMERA_TARGET, DAVID_CROWN, DAVID_URL, DRACO_URL, DavidStage, LEAF_URL } from './home/DavidStage'
 import { FLIGHT, flightCamera } from './home/davidFlight'
-import { FlyingCanary, RIGGED_CANARY_URL } from './home/FlyingCanary'
+import { useDavidNormals } from './home/davidNormals'
+import { DOWN_TEXTURE_URL, FlyingCanary, RIGGED_CANARY_URL } from './home/FlyingCanary'
 import { StageCadence } from './home/StageCadence'
 import { StageLoading, StageViewport } from './home/StageLoading'
 import { CANARY_FLOOR_Y, DAVID_ORIGIN } from './home/davidPlacement'
@@ -831,6 +832,63 @@ const PAPER_ALPHA = /* glsl */ `
   }
 `
 
+function matchesBloomTarget(target, output) {
+  return target.width === output.width && target.height === output.height &&
+    target.texture.type === output.texture.type && target.texture.format === output.texture.format &&
+    target.texture.minFilter === output.texture.minFilter && target.texture.magFilter === output.texture.magFilter
+}
+
+class StageBloomEffect extends BloomEffect {
+  constructor(config) {
+    super({ ...config, blendFunction: BlendFunction.ADD, mipmapBlur: false, kernelSize: KernelSize.SMALL })
+  }
+
+  update(renderer, inputBuffer, deltaTime) {
+    const map = this.uniforms.get('map')
+    if (!this.intensity) {
+      // Keep the composite shader linked through flight, even before the first nonzero frame.
+      map.value = null
+      return
+    }
+
+    const pass = this.blurPass
+    const { blurMaterial, copyMaterial, renderTargetA, renderTargetB } = pass
+    const output = this.renderTarget
+    // Three writes non-XR RGBA16F targets in working space, even when the
+    // package tags Bloom.Target as sRGB. Only bypass an identity copy.
+    if (!this.luminancePass.enabled || this.mipmapBlurPass.enabled || pass.renderToScreen ||
+      blurMaterial.kernelSize !== KernelSize.SMALL || copyMaterial.dithering || copyMaterial.channelWeights ||
+      copyMaterial.uniforms.opacity.value !== 1 || copyMaterial.depthWrite || !copyMaterial.colorWrite ||
+      copyMaterial.blending !== THREE.NoBlending || THREE.ColorManagement.workingColorSpace !== THREE.LinearSRGBColorSpace ||
+      output.texture.type !== THREE.HalfFloatType || output.texture.format !== THREE.RGBAFormat ||
+      !matchesBloomTarget(renderTargetA, output) || !matchesBloomTarget(renderTargetB, output)) {
+      map.value = this.texture
+      super.update(renderer, inputBuffer, deltaTime)
+      return
+    }
+
+    this.luminancePass.render(renderer, inputBuffer)
+    let source = this.luminancePass.renderTarget
+    const kernels = blurMaterial.kernelSequence
+    pass.fullscreenMaterial = blurMaterial
+    try {
+      for (let i = 0; i < kernels.length; i++) {
+        const destination = i % 2 === 0 ? renderTargetA : renderTargetB
+        blurMaterial.kernel = kernels[i]
+        blurMaterial.inputBuffer = source.texture
+        renderer.setRenderTarget(destination)
+        renderer.render(pass.scene, pass.camera)
+        source = destination
+      }
+      map.value = source.texture
+    } finally {
+      pass.fullscreenMaterial = copyMaterial
+    }
+  }
+}
+
+const StageBloom = extend(StageBloomEffect)
+
 function StagePost({ stageRef, config, degraded, glitching, multisampling, sceneEffects, low }) {
   // Changing the JSX sample count rebuilds the composer and its effects.
   // Resize only its render targets when the sample budget changes.
@@ -876,17 +934,9 @@ function StagePost({ stageRef, config, degraded, glitching, multisampling, scene
   })
 
   return (
-    <EffectComposer ref={configureSamples} multisampling={0}>
-      {bloomEnabled && bloomMounted && (
-        <Bloom
-          ref={bloom}
-          mipmapBlur={false}
-          kernelSize={KernelSize.SMALL}
-          luminanceThreshold={config.bloom.luminanceThreshold}
-          luminanceSmoothing={config.bloom.luminanceSmoothing}
-          intensity={config.bloom.intensity}
-        />
-      )}
+    // RenderPass clears the scene. The post passes overwrite their entire targets.
+    <EffectComposer ref={configureSamples} multisampling={0} autoClear={false}>
+      {bloomEnabled && bloomMounted && <StageBloom ref={bloom} args={[config.bloom]} />}
       {glitching && <Glitch active mode={GlitchMode.CONSTANT_WILD} strength={config.glitch.strength} />}
       <ToneMapping ref={tone} mode={ToneMappingMode.NEUTRAL} blendFunction={BlendFunction.NORMAL} />
       {sceneEffects && <Vignette ref={vignette} offset={0.3} darkness={0.55} />}
@@ -949,7 +999,9 @@ function FlightPrograms({ runtime, children, look, degraded }) {
       }
     } else {
       statue.current.traverse(object => {
-        if (object.isMesh && object.material.isMeshStandardMaterial) models.add(object.clone(false))
+        if (!object.isMesh) return
+        const material = Array.isArray(object.material) ? object.material[0] : object.material
+        if (material.isMeshStandardMaterial) models.add(object.clone(false))
       })
     }
 
@@ -1115,19 +1167,19 @@ function HomeStage({
     setRig(ready ? runtime : null)
   }, [])
 
+  const normalOwner = useDavidNormals(reducedMotion)
   const handleDavidReady = useCallback((ready) => {
     readyFlags.current.david = ready
   }, [])
 
-  // Preload rigged canary & David cleanly after mount so transitions start immediately.
+  // Start the texture and leaf alongside their models instead of waiting for
+  // Suspense retries. David and the leaf need Draco; neither canary does.
   useEffect(() => {
-    useGLTF.preload(CANARY_URL)
-    const timer = window.setTimeout(() => {
-      useGLTF.preload(RIGGED_CANARY_URL)
-      useGLTF.preload(DAVID_URL, DRACO_URL)
-      useGLTF.preload(LEAF_URL, DRACO_URL)
-    }, 300)
-    return () => window.clearTimeout(timer)
+    useGLTF.preload(CANARY_URL, false)
+    useGLTF.preload(RIGGED_CANARY_URL, false)
+    useLoader.preload(THREE.TextureLoader, DOWN_TEXTURE_URL)
+    useGLTF.preload(DAVID_URL, DRACO_URL)
+    useGLTF.preload(LEAF_URL, DRACO_URL)
   }, [])
 
   // Tap vs drag gesture tracking for 2D & 3D canary nodes (matches InteractiveModel.js).
@@ -1236,6 +1288,7 @@ function HomeStage({
         <Suspense fallback={null}>
           <FlightPrograms look={look}>
             <DavidStage
+              normalOwner={normalOwner}
               stageRef={stageRef}
               placements={placements}
               heat={heat}
