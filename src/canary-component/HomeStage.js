@@ -415,7 +415,14 @@ function StageDirector({
   onPhaseChange,
   readyFlags
 }) {
-  const { camera, size } = useThree()
+  const { camera, size, gl } = useThree()
+  // A restored context comes back with an opaque clear colour, and the scene pass
+  // no longer clears a second time, so re-apply the transparent one.
+  useEffect(() => {
+    const restoreClear = () => gl.setClearAlpha(gl.getClearAlpha())
+    gl.domElement.addEventListener('webglcontextrestored', restoreClear)
+    return () => gl.domElement.removeEventListener('webglcontextrestored', restoreClear)
+  }, [gl])
   const controlsRef = useRef(null)
   const focusAzimuthRef = useRef(null)
   const targetRef = useRef(mode)
